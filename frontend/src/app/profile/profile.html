@@ -2,7 +2,13 @@
 
 <!-- <body> -->
 <div class="profile-container">
-    <img src="/bg2.jpg" alt="profile" class="profile-pic">
+    <!-- <div *ngIf="filepath"> -->
+        <img [src]="'http://localhost:8080/' + filepath" alt="Profile Picture" class="profile-pic">
+        <!-- <img [src]="filepath" alt="Profile Picture" class="profile-pic"> -->
+    <!-- </div>
+    <div *ngIf="!filepath">
+        <img src="/bg2.jpg" alt="profile" class="profile-pic">
+    </div>  -->
     <h1>{{username}}</h1>
     <p>@{{username}}</p>
     <button class="edit">

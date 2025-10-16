@@ -30,6 +30,7 @@ export class Profile {
   shown = false;
   userIs = '';
   username = '';
+  filepath = '';
   constructor(
     private fb: FormBuilder,
     private postsService: Posts,
@@ -65,6 +66,10 @@ export class Profile {
       (res: any) => {
         console.log("data :", res)
         this.username = res.username
+        this.filepath = res.filepath
+        let temp = this.filepath.split("/")
+        this.filepath = "app-uploads/pfp/" + temp[temp.length - 1]
+        console.log("file path is : ", temp[temp.length - 1])
       },
       (err) => {
         console.error('Error : ', err)

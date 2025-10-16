@@ -128,6 +128,7 @@ public class AuthController {
         for (Users user : users) {
             userData.put("username", user.getUsername());
             userData.put("email", user.getEmail());
+            userData.put("filepath", user.getFile());
         }
         // Add more fields if needed
 

@@ -106,8 +106,8 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                .requestMatchers("*").permitAll()
-                .anyRequest().authenticated()
+                    .requestMatchers("*").permitAll()
+                    .anyRequest().authenticated()
                 )
                 .logout(logout -> logout
                 .logoutUrl("/spring-logout") // avoid conflict with your custom /logout
