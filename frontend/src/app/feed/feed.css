@@ -1,0 +1,211 @@
+/* html {
+    background-image: url(/background.svg);
+} */
+
+.create-post {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+    /* background-color: #fafdfd; */
+    margin-left: 30%;
+    margin-top: 2%;
+    width: 40%;
+    color: black;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 1px 1px 10px 1px rgb(189, 189, 189);
+    align-self: center;
+}
+
+.publish {
+    color: aliceblue;
+    background-color: blue;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    width: 15%;
+    right: 0;
+    padding: 5px;
+    height: 40px;
+    border: none;
+    border-radius: 10px;
+    box-shadow: 1px 1px 10px 3px rgb(151, 151, 151);
+    transition: ease-in 0.3s;
+}
+
+.publish:hover {
+    background-color: rgb(0, 0, 0);
+    /* box-shadow: 1px 1px 10px 3px rgb(0, 18, 180);     */
+    transition: ease-in 0.3s;
+
+}
+
+textarea {
+    border-radius: 15px;
+    margin-left: 5%;
+    padding: 5px;
+    width: 90%;
+    height: 100px;
+    resize: none;
+    font-size: 15px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+.post-title {
+    border-radius: 15px;
+    margin-left: 5%;
+    padding: 10px;
+    width: 80%;
+    resize: none;
+    font-size: 15px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+.comment {
+    font-size: 15px;
+    margin: 0;
+    padding: 5px;
+    gap: 0;
+    /* border-bottom: 1px solid black; */
+    border-left: 1px solid rgba(0, 0, 0, 0.329);
+}
+
+.container {
+    max-height: 250px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+}
+
+.like {
+    /* width: 20px;
+    height: 20px; */
+    border: none;
+    background: none;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.like:hover {
+    color: blue;
+}
+
+.comment-content {
+    width: 90%;
+    border-radius: 5px;
+    padding: 5px;
+    resize: none;
+    font-size: 12px;
+    background-color: rgba(89, 189, 235, 0.274);
+}
+
+.content-inside {
+    background-color: rgba(0, 0, 0, 0.11);
+    border-radius: 10px;
+    padding: 10px;
+    box-shadow: 1px 1px 7px 1px rgb(141, 139, 139);
+}
+
+.comment-creator {
+    color: rgb(38, 38, 201);
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    height: 30px;
+    padding: 5px;
+}
+
+.comment-creator img {
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+}
+
+.createComment {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+
+}
+
+.publish-comment {
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: none;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.publish-comment:hover {
+    color: blue;
+    transition: ease 0.5s;
+}
+
+.publisher {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+}
+
+.publisher img {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+}
+
+
+
+.content {
+    position: relative;
+    margin-left: 30%;
+    margin-top: 2%;
+    width: 40%;
+    height: fit-content;
+    color: black;
+    /* padding: 5px; */
+    /* border: 1px solid white; */
+    border-radius: 10px;
+    box-shadow: 1px 1px 10px 1px rgb(189, 189, 189);
+    /* row-gap: 2%; */
+}
+
+.post {
+    /* display: inline-block; */
+    /* width: 45%; */
+    padding: 10px;
+    position: relative;
+    margin-left: 30%;
+    margin-top: 1%;
+    width: 41%;
+    /* align-self: center;
+    justify-self: center; */
+    /* border: 1px solid rgb(0, 0, 0); */
+    background-color: rgb(255, 255, 255);
+    box-shadow: 1px 1px 10px 1px rgb(161, 161, 161);
+    height: auto;
+    /* margin: 2%; */
+    border-radius: 10px;
+}
+
+.post .creator {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+}
+
+.post .creator img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+}

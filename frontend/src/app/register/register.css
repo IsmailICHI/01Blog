@@ -1,0 +1,154 @@
+.register-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    align-self: center;
+    border-radius: 10px;
+    background-color: white;
+    /* color: aliceblue; */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 30px;
+    width: 25%;
+    height: 60%;
+    border: none;
+    /* box-shadow: 4px 4px 15px 0px rgb(0, 17, 255); */
+    box-shadow: 4px 4px 15px 0px rgb(0 36 95 / 87%);
+}
+
+/* From Uiverse.io by satyamchaudharydev */
+.form {
+    --width-of-input: 200px;
+    --border-height: 1px;
+    --border-before-color: rgba(221, 221, 221, 0.39);
+    --border-after-color: #5891ff;
+    --input-hovered-color: #4985e01f;
+    position: relative;
+    width: var(--width-of-input);
+}
+
+/* styling of Input */
+.input {
+    /* color: #fff; */
+    font-size: 0.9rem;
+    background-color: transparent;
+    width: 100%;
+    box-sizing: border-box;
+    padding-inline: 0.5em;
+    padding-block: 0.7em;
+    border: none;
+    border-bottom: var(--border-height) solid var(--border-before-color);
+}
+
+/* styling of animated border */
+.input-border {
+    position: absolute;
+    background: var(--border-after-color);
+    width: 0%;
+    height: 2px;
+    bottom: 0;
+    left: 0;
+    transition: 0.3s;
+}
+
+/* Hover on Input */
+input:hover {
+    background: var(--input-hovered-color);
+}
+
+input:focus {
+    outline: none;
+}
+
+/* here is code of animated border */
+input:focus~.input-border {
+    width: 100%;
+}
+
+/* === if you want to do animated border on typing === */
+/* remove input:focus code and uncomment below code */
+/* input:valid ~ .input-border{
+  width: 100%;
+} */
+
+/* input {
+    height: auto;
+    padding: 8px;
+    margin: 3%;
+    width: 100%;
+    opacity: 1.0;
+    border-radius: 10px;
+    border: 1px solid white;
+    box-shadow: 4px 4px 15px 0px rgb(0 36 95 / 87%);
+    background-color: rgba(255, 252, 252, 0.664);
+}
+
+input::placeholder {
+    color: rgb(1, 23, 124);
+    font-size: smaller;
+}
+
+input::after {
+    border: none;
+} */
+
+.register-button {
+    cursor: pointer;
+    height: 50px;
+    width: 100%;
+    background-color: rgb(11, 0, 160);
+    border-radius: 10px;
+    border: none;
+    color: white;
+    font-weight: 600;
+    text-align: center;
+    transition: ease 0.5s;
+
+}
+
+.register-button:hover {
+    background-color: black;
+    border: 1px solid white;
+    transition: ease 0.5s;
+}
+
+a {
+    /* color: aliceblue; */
+    text-decoration: none;
+    margin: 5%;
+}
+
+.title {
+    display: grid;
+    /* flex-direction: column; */
+    align-items: center;
+    justify-items: center;
+    padding: 0;
+}
+
+.circle1 {
+    background-color: blue;
+    border: none;
+    border-radius: 50%;
+    height: 152px;
+    width: 152px;
+}
+
+.circle2 {
+    background-color: blue;
+    border: none;
+    border-radius: 50%;
+    height: 100px;
+    width: 100px;
+}
+
+.circle3 {
+    background-color: blue;
+    border: none;
+    border-radius: 50%;
+    height: 50px;
+    width: 50px;
+}

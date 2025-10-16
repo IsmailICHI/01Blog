@@ -1,0 +1,48 @@
+<div class="circle1" style="position: relative; left: 70%;"></div>
+<div class="circle2" style="position: relative; left: 80%;"></div>
+<div class="circle3" style="position: relative; left: 12%;"></div>
+<div class="circle2" style="position: relative; left: 10%;"></div>
+<div class="circle3" style="position: relative; left: 70%;"></div>
+<div class="circle1" style="position: relative; top: 70%;"></div>
+<div class="circle2" style="position: relative; left: 50%;"></div>
+<div class="circle3" style="position: relative; top: 60%;left: 80%;"></div>
+
+
+<form class="register-container" style="color: rgb(6, 6, 114);" [formGroup]="registerForm" (ngSubmit)="register()"
+    enctype="multipart/form-data">
+    <div class="title">
+        <p>welcome to 01Blog</p>
+        <p>connect with your community and others</p>
+        <h1>Sign Up</h1>
+    </div>
+
+    <!-- Username Field -->
+    <div class="form">
+        <input formControlName="username" class="input" placeholder="username" type="text">
+        <span class="input-border"></span>
+    </div>
+
+    <!-- Email Field -->
+    <div class="form">
+        <input formControlName="email" class="input" placeholder="Email" type="email">
+        <span class="input-border"></span>
+    </div>
+
+    <!-- Password Field -->
+    <div class="form">
+        <input formControlName="password" class="input" placeholder="password" type="password">
+        <span class="input-border"></span>
+    </div>
+
+    <!-- File Upload Field -->
+    <div class="form">
+        <input class="input" accept="image/*" placeholder="select a photo" type="file" (change)="onFileChange($event)">
+    </div>
+
+    <a href="/">already have an account? click here</a>
+
+    <!-- Submit Button -->
+    <button [disabled]="registerForm.invalid" class="register-button" type="submit">
+        Register
+    </button>
+</form>

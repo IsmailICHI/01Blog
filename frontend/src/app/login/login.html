@@ -1,0 +1,31 @@
+<div class="circle1" style="position: relative; left: 50%;"></div>
+<div class="circle2"></div>
+<div class="circle3"></div>
+
+<div class="login-container">
+    <div style="color: rgb(13, 13, 143);display: flex;">
+        <h2>Welcome back!</h2>
+        <h1>Login</h1>
+    </div>
+    <div class="form">
+        <input [(ngModel)]="username" class="input" placeholder="Username" required="" type="username">
+        <span class="input-border"></span>
+    </div>
+    <div class="form">
+        <input [(ngModel)]="password" class="input" placeholder="password" required="" type="password">
+        <span class="input-border"></span>
+    </div>
+
+    <a href="/register">you don t have an account? click here</a>
+    <p *ngIf="errorMessage" style="color: red;">{{ errorMessage }}</p>
+    <p *ngIf="response" style="color: red;">{{ response }}</p>
+    <button (click)="login()" class="login-button" type="submit">Login</button>
+</div>
+<div class="circle1" style="position: relative; left: 70%;"></div>
+<div class="circle2" style="position: relative; left: 80%;"></div>
+<div class="circle3" style="position: relative; left: 12%;"></div>
+<div class="circle2" style="position: relative; left: 10%;"></div>
+<div class="circle3" style="position: relative; left: 70%;"></div>
+<div class="circle1" style="position: relative; top: 70%;"></div>
+<div class="circle2" style="position: relative; left: 50%;"></div>
+<div class="circle3" style="position: relative; top: 60%;left: 80%;"></div>

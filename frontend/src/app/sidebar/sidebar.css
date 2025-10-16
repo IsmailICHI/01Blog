@@ -1,0 +1,47 @@
+.container {
+    position: absolute;
+    top: 6.7%;
+    left: 0;
+    margin-top: 2%;
+    width: 25%;
+    height: fit-content;
+    color: black;
+    padding: 10px;
+    border: 1px solid white;
+    border-radius: 10px;
+    box-shadow: 1px 1px 10px 1px rgb(189, 189, 189);
+}
+
+.searching-bar {
+    width: 80%;
+    border-radius: 5px;
+    border: none;
+    height: 20px;
+    padding: 5px;
+    margin-bottom: 5%;
+}
+
+.user {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    margin: 1%;
+}
+
+.user:hover {
+    /* border: 1px solid white; */
+    border-radius: 15px;
+    background-color: rgba(0, 0, 255, 0.623);
+    color: aliceblue;
+    cursor: pointer;
+    transition: ease-out 0.2s;
+    box-shadow: 1px 1px 10px 1px rgb(189, 189, 189);
+
+}
+
+.user img {
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+}

@@ -1,0 +1,182 @@
+import { ChangeDetectorRef, Component } from '@angular/core';
+import { HomePage } from '../home-page/home-page';
+import { Post, Posts } from '../services/postsService/posts';
+import { CommonModule } from '@angular/common';
+import { NavigationEnd, Router } from '@angular/router';
+import { filter } from 'rxjs';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Comment, Comments } from '../services/postsService/comment-service';
+import { ProfileService } from '../services/profileService/profile-service';
+@Component({
+  standalone: true,
+  selector: 'app-profile',
+  imports: [HomePage, CommonModule, ReactiveFormsModule],
+  templateUrl: './profile.html',
+  styleUrl: './profile.css'
+})
+
+export class Profile {
+  followers = 300;
+  following = 1000;
+  posts: Post[] = [];
+  Totalposts = 0;
+  commentsMap: { [postId: number]: Comment[] } = {}; // store comments per post
+  postForm: FormGroup;
+  commentForm: FormGroup;
+  post_id = 0;
+  err = '';
+  errEmptyPost = '';
+  errEmptyCom = '';
+  shown = false;
+  userIs = '';
+  username = '';
+  constructor(
+    private fb: FormBuilder,
+    private postsService: Posts,
+    private profileService: ProfileService,
+    private commentsService: Comments,
+    private router: Router,
+    private cd: ChangeDetectorRef // optional, for change detection triggering
+  ) {
+    this.postForm = this.fb.group({
+      title: ['', Validators.required],
+      content: ['', Validators.required],
+    });
+    this.commentForm = this.fb.group({
+      content: ['', Validators.required],
+    });
+  }
+
+  ngOnInit(): void {
+    // Load posts initially
+    this.getPosts();
+    this.getProfileData();
+    // Reload posts on route navigation to /feed
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd)
+    ).subscribe((event: NavigationEnd) => {
+      if (event.urlAfterRedirects === '/feed') {
+        this.getPosts();
+      }
+    });
+  }
+  getProfileData() {
+    this.profileService.getClientData().subscribe(
+      (res: any) => {
+        console.log("data :", res)
+        this.username = res.username
+      },
+      (err) => {
+        console.error('Error : ', err)
+      }
+    );
+  }
+
+
+  getPosts() {
+    this.postsService.getPosts().subscribe(
+      (res: Post[]) => {
+        if (!res) {
+          this.err = "No Posts available.";
+          this.posts = [];
+          this.commentsMap = {};
+          return;
+        }
+        this.posts = res;
+        this.Totalposts = this.posts.length;
+        this.commentsMap = {}; // reset comments map
+
+        // Fetch comments for each post
+        this.posts.forEach(post => {
+          this.commentsService.getcomments(post.id).subscribe(
+            (comments: Comment[]) => {
+              this.commentsMap[post.id] = comments || [];
+              console.log("comments map ==> ", this.commentsMap)
+              this.cd.detectChanges(); // trigger change detection if needed
+            },
+            err => {
+              console.error(`Error loading comments for post ${post.id}:`, err);
+            }
+          );
+        });
+        this.err = '';
+      },
+      err => {
+        console.error("Error getting posts from backend: ", err);
+        this.err = "Error loading posts.";
+      }
+    );
+  }
+
+  submitPost() {
+    if (this.postForm.invalid) {
+      this.errEmptyPost = 'All fields are required!';
+      return;
+    }
+    const post: Post = this.postForm.value;
+
+    this.postsService.createPosts(post).subscribe(
+      (newPost: Post) => {
+        if (!newPost) {
+          this.errEmptyPost = 'Failed to create post!';
+          return;
+        }
+        this.posts.unshift(newPost);
+        this.postForm.reset();
+        this.errEmptyPost = '';
+      },
+      err => {
+        this.errEmptyPost = err.message || 'Something went wrong';
+        console.error('Error creating post:', err);
+      }
+    );
+  }
+
+  submitComment(postId: number) {
+    if (this.commentForm.invalid) {
+      this.errEmptyCom = "Required!";
+      return;
+    }
+    const comment: Comment = this.commentForm.value;
+    comment.postId = postId;
+
+    this.commentsService.createComment(comment).subscribe(
+      (newComment: Comment) => {
+        if (!newComment) {
+          this.errEmptyCom = 'Failed to create comment!';
+          return;
+        }
+        if (!this.commentsMap[postId]) {
+          this.commentsMap[postId] = [];
+        }
+        this.commentsMap[postId].unshift(newComment);
+        this.commentForm.reset();
+        this.errEmptyCom = '';
+      },
+      err => {
+        this.errEmptyCom = err.message || 'Something went wrong';
+        console.error('Error creating comment:', err);
+      }
+    );
+  }
+
+  shownPostId: number | null = null;
+
+  showComment(postId: number) {
+    // Toggle comment section for that post
+    this.shownPostId = this.shownPostId === postId ? null : postId;
+  }
+  dateFormatter(time: string | number | Date): string {
+    const now = new Date();
+    const then = new Date(time);
+    const diffInMs = now.getTime() - then.getTime();
+    const diffInMinutes = Math.floor(diffInMs / (1000 * 60));
+    const diffInHours = Math.floor(diffInMs / (1000 * 60 * 60));
+    const diffInDays = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
+
+    if (diffInMinutes < 1) return "just now";
+    if (diffInMinutes < 60) return `${diffInMinutes} minute${diffInMinutes !== 1 ? 's' : ''} ago`;
+    if (diffInHours < 24) return `${diffInHours} hour${diffInHours !== 1 ? 's' : ''} ago`;
+    return `${diffInDays} day${diffInDays !== 1 ? 's' : ''} ago`;
+  }
+}
