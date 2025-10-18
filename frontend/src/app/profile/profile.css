@@ -7,7 +7,11 @@ html {
 }
 
 .profile-container {
-    position: relative;
+    /* position: relative; */
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 50px;
     /* background-color: #fafdfd; */
     margin-left: 20%;
     margin-top: 2%;
@@ -25,15 +29,23 @@ html {
     border-radius: 50%;
 }
 
+.profile-tag {
+    display: flex;
+    flex-direction: column;
+    align-content: center;
+    justify-content: flex-end;
+    align-items: center;
+}
+
 .profile-data {
-    position: absolute;
+    /* position: absolute;
     display: flex;
     flex-direction: row;
     gap: 50px;
     place-self: center;
     width: 20%;
     font-family: 'Times New Roman', Times, serif;
-    transform: translate(-60%, -220%);
+    transform: translate(-60%, -220%); */
 }
 
 .activity-bar {

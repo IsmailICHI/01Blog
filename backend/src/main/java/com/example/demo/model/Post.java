@@ -2,6 +2,7 @@ package com.example.demo.model;
 
 import java.time.LocalDateTime;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -14,18 +15,27 @@ public class Post {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
 
+
+    private Long id;
+    @Column
     private String title;
 
     // @Column(length = 10000) // Optional: for longer content
+    @Column
     private String content;
 
+    @Column
     private String creator;
 
+    @Column
     private LocalDateTime date;
 
+    @Column
     private int likes;
+
+    @Column
+    private String post_pfp;
 
     // Temporarily disabling comments if not needed yet
     // @OneToMany(...)
@@ -90,55 +100,12 @@ public class Post {
     public void setLikes(int likes) {
         this.likes = likes;
     }
+    public void setPost_Pfp(String post_pfp) {
+        this.post_pfp = post_pfp;
+    }
+
+    public String getPost_Pfp() {
+        return post_pfp;
+    }
 }
 
-// package com.example.demo.model;
-// import java.time.LocalDateTime;
-// public class Post {
-//     private String title;
-//     private String content;
-//     private String creator;
-//     private LocalDateTime date;
-//     private int likes;
-//     // private List<?> comments;
-//     // Constructor  
-//     public Post(String title, String content, String creator, LocalDateTime date, int likes) {
-//         this.title = title;
-//         this.content = content;
-//         this.creator = creator;
-//         this.date = date;
-//         this.likes = likes;
-//         // this.comments = comments;
-//     }
-//     // Getters and setters
-//     public String getTitle() {
-//         return title;
-//     }
-//     public void setTitle(String title) {
-//         this.title = title;
-//     }
-//     public String getContent() {
-//         return content;
-//     }
-//     public void setContent(String content) {
-//         this.content = content;
-//     }
-//     public String getCreator() {
-//         return creator;
-//     }
-//     public void setCreator(String creator) {
-//         this.creator = creator;
-//     }
-//     public LocalDateTime getDate() {
-//         return date;
-//     }
-//     public void setDate(LocalDateTime date) {
-//         this.date = date;
-//     }
-//     public int getLikes() {
-//         return likes;
-//     }
-//     public void setLikes(int likes) {
-//         this.likes = likes;
-//     }
-// }

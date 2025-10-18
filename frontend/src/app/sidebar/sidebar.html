@@ -5,7 +5,8 @@
     </search>
     <div *ngFor="let user of users">
         <div class="user">
-            <img src="/user.png" alt="friend">
+            <!-- <img src="/user.png" alt="friend"> -->
+            <img [src]="'http://localhost:8080/' + user.filepath" alt="Profile Picture" class="profile-pic">
             <span>{{user.username}}</span>
         </div>
     </div>

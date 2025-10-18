@@ -2,7 +2,9 @@
 <!-- <div> -->
 <form class="create-post" [formGroup]="postForm" (ngSubmit)="submitPost()">
     <div class="publisher">
-        <img src="/user.png" alt="profile">
+        <!-- <img src="/user.png" alt="profile"> -->
+        <!-- <img [src]="'http://localhost:8080/' + pfp" alt="Profile Picture" class="profile-pic"> -->
+                <img [src]="pfp ? 'http://localhost:8080/' + pfp : '/user.png'" alt="Profile Picture" class="profile-pic">
         <input type="text" placeholder="Title" name="title" formControlName="title" class="post-title">
     </div>
     <textarea formControlName="content" type="text" placeholder="What are you thinking about?"></textarea>
@@ -41,7 +43,8 @@
         <!-- <p>{{post.id}}</p> -->
         <div class="creator">
             <picture>
-                <img src="/user.png" alt="creator">
+                <!-- <img src="/user.png" alt="creator"> -->
+                <img [src]="'http://localhost:8080/' + post.post_Pfp" alt="Profile Picture" class="profile-pic">
             </picture>
             <h4>{{post.creator}}</h4>
         </div>

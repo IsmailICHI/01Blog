@@ -13,6 +13,8 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.model.Post;
+import com.example.demo.model.Users;
+import com.example.demo.repository.UserRepository;
 import com.example.demo.security.JwtService;
 import com.example.demo.service.PostService;
 
@@ -25,11 +27,13 @@ public class PostController {
 
     private final PostService postService;
     private final JwtService jwtService;
+    private final UserRepository userRepository;
     // private final JwtAuthFilter jwtAuthFilter;
 
-    public PostController(PostService postService, JwtService jwtService) {
+    public PostController(PostService postService, JwtService jwtService , UserRepository userRepository) {
         this.postService = postService;
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
         // this.jwtAuthFilter = jwtAuthFilter;
 
     }
@@ -54,6 +58,14 @@ public class PostController {
 
         String creator = jwtService.extractUsername(token);
         post.setCreator(creator);
+        List<Users> post_creator = userRepository.findByUsername(creator);
+        // System.out.println("=====================user_CREATOR================\n" + post_creator.toString());
+
+        for (Users user : post_creator) {
+            // System.out.println("=====================user================\n" + user.getUsername());
+            // System.out.println("=====================user================\n" + user.getUsername());
+            post.setPost_Pfp(user.getFile());
+        }
         post.setDate(LocalDateTime.now());
         post.setLikes(0);
         if (post.getTitle().isEmpty() || post.getContent().isEmpty())  {

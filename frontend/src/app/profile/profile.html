@@ -2,26 +2,32 @@
 
 <!-- <body> -->
 <div class="profile-container">
-    <!-- <div *ngIf="filepath"> -->
-        <img [src]="'http://localhost:8080/' + filepath" alt="Profile Picture" class="profile-pic">
-        <!-- <img [src]="filepath" alt="Profile Picture" class="profile-pic"> -->
-    <!-- </div>
-    <div *ngIf="!filepath">
-        <img src="/bg2.jpg" alt="profile" class="profile-pic">
-    </div>  -->
-    <h1>{{username}}</h1>
-    <p>@{{username}}</p>
-    <button class="edit">
-        Edit profile <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 416 432">
+    <picture class="profile-tag">
+        <img [src]="filepath ? 'http://localhost:8080/' + filepath : '/user.png'" alt="Profile Picture"
+            class="profile-pic">
+        <h1>{{ username }}</h1>
+    </picture>
+    <!-- <picture *ngIf="filepath" class="profile-tag"> -->
+    <!-- <img [src]="'http://localhost:8080/' + filepath" alt="Profile Picture" class="profile-pic"> -->
+    <!-- <h1>{{username}}</h1> -->
+    <!-- </picture> -->
+    <!-- <picture *ngIf="!filepath" class="profile-tag">
+        <img src="/user.png" alt="profile pic" class="profile-pic">
+        <h1>{{username}}</h1>
+    </picture> -->
+    <div>
+        <div class="profile-data">
+            <p>@{{username}}</p>
+            <!-- <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 416 432">
             <path fill="currentColor"
-                d="m366 237l45 35q7 6 3 14l-43 74q-4 8-13 4l-53-21q-18 13-36 21l-8 56q-1 9-11 9h-85q-9 0-11-9l-8-56q-19-8-36-21l-53 21q-9 3-13-4L1 286q-4-8 3-14l45-35q-1-12-1-21t1-21L4 160q-7-6-3-14l43-74q5-8 13-4l53 21q18-13 36-21l8-56q2-9 11-9h85q10 0 11 9l8 56q19 8 36 21l53-21q9-3 13 4l43 74q4 8-3 14l-45 35q2 12 2 21t-2 21zm-158.5 54q30.5 0 52.5-22t22-53t-22-53t-52.5-22t-52.5 22t-22 53t22 53t52.5 22z" />
-        </svg></button>
-    <div class="profile-data">
-        <h4> {{followers}} <span>Followers</span></h4>
-        <h4> {{following}} <span>Following</span></h4>
-        <h4> {{Totalposts}} <span>Posts</span></h4>
+            d="m366 237l45 35q7 6 3 14l-43 74q-4 8-13 4l-53-21q-18 13-36 21l-8 56q-1 9-11 9h-85q-9 0-11-9l-8-56q-19-8-36-21l-53 21q-9 3-13-4L1 286q-4-8 3-14l45-35q-1-12-1-21t1-21L4 160q-7-6-3-14l43-74q5-8 13-4l53 21q18-13 36-21l8-56q2-9 11-9h85q10 0 11 9l8 56q19 8 36 21l53-21q9-3 13 4l43 74q4 8-3 14l-45 35q2 12 2 21t-2 21zm-158.5 54q30.5 0 52.5-22t22-53t-22-53t-52.5-22t-52.5 22t-22 53t22 53t52.5 22z" />
+        </svg> -->
+            <h4> {{followers}} <span>Followers</span></h4>
+            <h4> {{following}} <span>Following</span></h4>
+            <h4> {{Totalposts}} <span>Posts</span></h4>
+            <p>this the bio is gonna be here soon @{{username}}.</p>
+        </div>
     </div>
-    <p>this the bio is gonna be here soon @{{username}}.</p>
 </div>
 <div class="activity-bar">
     <button type="button" class="toggle" (click)="getPosts()">
@@ -53,7 +59,8 @@
     <div *ngFor="let post of posts " class="post">
         <div class="creator">
             <picture>
-                <img src="/user.png" alt="creator">
+                <img [src]="post.post_Pfp ? 'http://localhost:8080/' + post.post_Pfp : '/user.png'"
+                    alt="Profile Picture">
             </picture>
             <h4>{{post.creator}}</h4>
         </div>

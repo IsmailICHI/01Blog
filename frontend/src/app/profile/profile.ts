@@ -29,8 +29,10 @@ export class Profile {
   errEmptyCom = '';
   shown = false;
   userIs = '';
+  // userData ;
   username = '';
   filepath = '';
+
   constructor(
     private fb: FormBuilder,
     private postsService: Posts,
@@ -51,7 +53,17 @@ export class Profile {
   ngOnInit(): void {
     // Load posts initially
     this.getPosts();
-    this.getProfileData();
+    // this.getProfileData();
+    // this.cd.detectChanges();
+    this.profileService.getClientData().subscribe({
+      next: () => {
+        this.username = this.profileService.username;
+        this.filepath = this.profileService.filepath;
+      },
+      error: (err) => {
+        console.error('Profile load failed:', err);
+      }
+    });
     // Reload posts on route navigation to /feed
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
@@ -61,21 +73,9 @@ export class Profile {
       }
     });
   }
-  getProfileData() {
-    this.profileService.getClientData().subscribe(
-      (res: any) => {
-        console.log("data :", res)
-        this.username = res.username
-        this.filepath = res.filepath
-        let temp = this.filepath.split("/")
-        this.filepath = "app-uploads/pfp/" + temp[temp.length - 1]
-        console.log("file path is : ", temp[temp.length - 1])
-      },
-      (err) => {
-        console.error('Error : ', err)
-      }
-    );
-  }
+  // getProfileData() {
+
+  // }
 
 
   getPosts() {
@@ -88,6 +88,12 @@ export class Profile {
           return;
         }
         this.posts = res;
+        // this.cd.detectChanges();
+        this.posts.map((post) => {
+          console.log("post creator image in profile = ", post.post_Pfp)
+          let temp = post.post_Pfp.split("/")
+          post.post_Pfp = "app-uploads/" + temp[temp.length - 1]
+        })
         this.Totalposts = this.posts.length;
         this.commentsMap = {}; // reset comments map
 
@@ -98,6 +104,7 @@ export class Profile {
               this.commentsMap[post.id] = comments || [];
               console.log("comments map ==> ", this.commentsMap)
               this.cd.detectChanges(); // trigger change detection if needed
+
             },
             err => {
               console.error(`Error loading comments for post ${post.id}:`, err);
@@ -127,6 +134,8 @@ export class Profile {
           return;
         }
         this.posts.unshift(newPost);
+        let temp = newPost.post_Pfp.split("/")
+        newPost.post_Pfp = "app-uploads/" + temp[temp.length - 1]
         this.postForm.reset();
         this.errEmptyPost = '';
       },

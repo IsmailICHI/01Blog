@@ -19,12 +19,16 @@ export class Sidebar implements OnInit {
   getAllUsers() {
     this.usersService.getAllusers().subscribe(
       (res: any) => {
-        // if (!res || !res.users) {
-        // console.log('No users found');
-        // return;
-        // }
+        if (!res) {
+          console.log('No users found');
+          return;
+        }
         this.users = res
         this.cd.detectChanges();
+        this.users.map((user) => {
+          let temp = user.filepath.split("/")
+          user.filepath = "app-uploads/" + temp[temp.length - 1]
+        })
         console.log('Users are:', this.users);
       },
       (err) => {

@@ -8,6 +8,7 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { Router, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
 import { Comment, Comments } from '../services/postsService/comment-service';
+import { ProfileService } from "../services/profileService/profile-service";
 
 @Component({
   standalone: true,
@@ -26,11 +27,13 @@ export class Feed implements OnInit {
   errEmptyPost = '';
   errEmptyCom = '';
   shown = false;
-
+  username = '';
+  pfp = '';
   constructor(
     private fb: FormBuilder,
     private postsService: Posts,
     private commentsService: Comments,
+    private profileService: ProfileService,
     private router: Router,
     private cd: ChangeDetectorRef // optional, for change detection triggering
   ) {
@@ -44,9 +47,18 @@ export class Feed implements OnInit {
   }
 
   ngOnInit(): void {
+    this.cd.detectChanges();
     // Load posts initially
     this.getPosts();
-
+    this.profileService.getClientData().subscribe({
+      next: () => {
+        this.username = this.profileService.username;
+        this.pfp = this.profileService.filepath;
+      },
+      error: (err) => {
+        console.error('Profile load failed:', err);
+      }
+    });
     // Reload posts on route navigation to /feed
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
@@ -68,6 +80,11 @@ export class Feed implements OnInit {
         }
         this.err = '';
         this.posts = res;
+        this.posts.map((post) => {
+          console.log("post creator image = ", post.post_Pfp)
+          let temp = post.post_Pfp.split("/")
+          post.post_Pfp = "app-uploads/" + temp[temp.length - 1]
+        })
         this.commentsMap = {}; // reset comments map
 
         // Fetch comments for each post
@@ -104,6 +121,8 @@ export class Feed implements OnInit {
           this.errEmptyPost = 'Failed to create post!';
           return;
         }
+        let temp = newPost.post_Pfp.split("/")
+        newPost.post_Pfp = "app-uploads/" + temp[temp.length - 1]
         this.posts.unshift(newPost);
         this.postForm.reset();
         this.errEmptyPost = '';

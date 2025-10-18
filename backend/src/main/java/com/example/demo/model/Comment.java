@@ -25,7 +25,7 @@ public class Comment {
 
     private int likes;
     private Long postId;
-
+    
     // Temporarily disabling comments if not needed yet
     // @OneToMany(...)
     // private List<Comment> comments;

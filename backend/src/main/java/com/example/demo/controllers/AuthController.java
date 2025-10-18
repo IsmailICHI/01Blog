@@ -25,10 +25,8 @@ import com.example.demo.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:4200",
-            allowCredentials = "true", 
-            allowedHeaders = { "Authorization",
-                                "Content-Type" }) // No need for allowCredentials now
+@CrossOrigin(origins = "http://localhost:4200", allowCredentials = "true", allowedHeaders = { "Authorization",
+        "Content-Type" }) // No need for allowCredentials now
 public class AuthController {
 
     private final UserService userService;
@@ -77,29 +75,7 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("token", jwt));
     }
 
-    /********************************** */
-    // @GetMapping("/profile")
-    // public ResponseEntity<?> getCurrentUser(HttpServletRequest authentication) {
-    //     if (authentication == null) {
-    //         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Not authenticated");
-    //     }
-    //     String header = authentication.getHeader("Authorization");
-    //     // String username = authentication.getName(); // get logged-in username
-
-    //     User user = userRepo.findByUsername(username);
-
-    //     if (user == null) {
-    //         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
-    //     }
-
-    //     // Return user info you want exposed (avoid returning password!)
-    //     Map<String, Object> userData = new HashMap<>();
-    //     userData.put("username", user.getUsername());
-    //     userData.put("email", user.getEmail());
-    //     // add more fields if needed
-
-    //     return ResponseEntity.ok(userData);
-    // }
+    
     @GetMapping("/profile")
     public ResponseEntity<?> getCurrentUser(HttpServletRequest request) {
         String header = request.getHeader("Authorization");
@@ -135,7 +111,6 @@ public class AuthController {
         return ResponseEntity.ok(userData);
     }
 
-
     /******************************************** */
     @PostMapping("/logout")
     public ResponseEntity<?> logout() {
@@ -147,7 +122,10 @@ public class AuthController {
     public ResponseEntity<?> getAllusers() {
         List<Users> users = userService.findAll();
         List<Map<String, ?>> filteredUsers = users.stream()
-                .map(u -> Map.of("id", u.getId(), "username", u.getUsername()))
+                .map(u -> Map.of(
+                        "id", u.getId(),
+                        "username", u.getUsername(),
+                        "filepath", u.getFile()))
                 .collect(Collectors.toList());
         return ResponseEntity.ok(filteredUsers);
     }
@@ -173,22 +151,4 @@ public class AuthController {
             return ResponseEntity.status(401).body("Invalid token");
         }
     }
-    // ✅ Protected test endpoint
-    // @GetMapping("/auth")
-    // public ResponseEntity<?> protectedEndpoint(@RequestHeader("Authorization")
-    // String authHeader) {
-    // System.out.println("Auth endpoint triggered");
-    // if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-    // return ResponseEntity.status(401).body("Missing or invalid Authorization
-    // header");
-    // }
-    // String token = authHeader.substring(7); // Strip "Bearer "
-    // boolean isValid = jwtService.isTokenValid(token);
-    // if (!isValid) {
-    // return ResponseEntity.status(401).body("Invalid token");
-    // }
-    // String username = jwtService.extractUsername(token);
-    // return ResponseEntity.ok(Map.of("message", "Hello " + username));
-    // }
 }
-
