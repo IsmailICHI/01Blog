@@ -1,8 +1,8 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { HomePage } from '../home-page/home-page';
 import { Post, Posts } from '../services/postsService/posts';
 import { CommonModule } from '@angular/common';
-import { NavigationEnd, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Comment, Comments } from '../services/postsService/comment-service';
@@ -15,7 +15,7 @@ import { ProfileService } from '../services/profileService/profile-service';
   styleUrl: './profile.css'
 })
 
-export class Profile {
+export class Profile implements OnInit {
   followers = 300;
   following = 1000;
   posts: Post[] = [];
@@ -32,6 +32,7 @@ export class Profile {
   // userData ;
   username = '';
   filepath = '';
+  user: string | null = ''
 
   constructor(
     private fb: FormBuilder,
@@ -39,6 +40,7 @@ export class Profile {
     private profileService: ProfileService,
     private commentsService: Comments,
     private router: Router,
+    private activeRoute: ActivatedRoute,
     private cd: ChangeDetectorRef // optional, for change detection triggering
   ) {
     this.postForm = this.fb.group({
@@ -49,13 +51,22 @@ export class Profile {
       content: ['', Validators.required],
     });
   }
+  useQueryParams() {
+    this.user = this.activeRoute.snapshot.paramMap.get('user');
 
+    // If not found, try query param
+    if (!this.user) {
+      this.user = this.activeRoute.snapshot.queryParamMap.get('user');
+      console.log("query params = ", this.user)
+    }
+  }
   ngOnInit(): void {
+    this.useQueryParams();
     // Load posts initially
     this.getPosts();
     // this.getProfileData();
     // this.cd.detectChanges();
-    this.profileService.getClientData().subscribe({
+    this.profileService.getClientData(this.user).subscribe({
       next: () => {
         this.username = this.profileService.username;
         this.filepath = this.profileService.filepath;

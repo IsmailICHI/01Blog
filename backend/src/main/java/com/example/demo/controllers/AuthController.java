@@ -75,9 +75,9 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("token", jwt));
     }
 
-    
     @GetMapping("/profile")
-    public ResponseEntity<?> getCurrentUser(HttpServletRequest request) {
+    public ResponseEntity<?> getCurrentUser(HttpServletRequest request,
+            @RequestParam(name = "user", required = false) String userName) {
         String header = request.getHeader("Authorization");
 
         if (header == null || !header.startsWith("Bearer ")) {
@@ -89,7 +89,12 @@ public class AuthController {
 
         String username;
         try {
-            username = jwtService.extractUsername(token); // parse token to get username
+            if (userName.isEmpty() || userName == null) {
+                username = jwtService.extractUsername(token); // parse token to get username
+            } else {
+                username = userName;
+            }
+            System.out.println("========query USER=========\n\n" + username);
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid token");
         }

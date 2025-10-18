@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { ChangeDetectorRef, Injectable } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { Observable, tap } from 'rxjs';
@@ -13,17 +13,20 @@ export class ProfileService {
   public username: string = "";
   public filepath: string = "";
   private headers = new HttpHeaders;
-  getClientData(): Observable<{ username: string; filepath: string }> {
+  getClientData(user: string | null): Observable<{ username: string; filepath: string }> {
     let token = localStorage.getItem("token");
     if (token) {
       this.headers = new HttpHeaders({
         'Authorization': `Bearer ${token}`
       });
     }
-
+    const params = user ? new HttpParams().set('user', user) : new HttpParams();
     return this.http.get<{ username: string; filepath: string }>(
       `${environment.apiUrl}/profile`,
-      { headers: this.headers }
+      {
+        headers: this.headers,
+        params
+      }
     ).pipe(
       tap((response) => {
         this.username = response.username;

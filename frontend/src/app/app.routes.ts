@@ -11,12 +11,12 @@ import { authGuard } from './guards/auth-guard';
 // import { AuthGuard } from './middleware/auth-guard';
 
 export const routes: Routes = [
-    { path: '', component: Login,},
+    { path: '', component: Login, },
     { path: 'home', component: HomePage, /* canActivate: [authGuard]  */ },
     { path: 'register', component: Register, },
     { path: 'about', component: AboutPage, },
-    { path: 'profile', component: Profile, },
-    { path: 'feed', component: Feed, canActivate: [authGuard] }
+    { path: 'profile', component: Profile, canActivate: [authGuard] },
+    { path: 'feed', component: Feed, canActivate: [authGuard]}
 ];
 
 @NgModule({

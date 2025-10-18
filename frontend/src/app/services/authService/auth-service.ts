@@ -29,9 +29,10 @@ export class AuthService {
   });
 
   validateToken(): Observable<boolean> {
-    return this.http.get(`${environment.apiUrl}/validate`, { responseType: 'text', headers: this.headers }).pipe(
-      map(() => true),
-      catchError(() => of(false))
-    );
+    return this.http.get(`${environment.apiUrl}/validate`, { responseType: 'text', headers: this.headers })
+      .pipe(
+        map(() => true),
+        catchError(() => of(false))
+      );
   }
 }

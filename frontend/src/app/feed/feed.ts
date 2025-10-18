@@ -5,7 +5,7 @@ import { ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule, NgFor } from '@angular/common';
 import { Sidebar } from "../sidebar/sidebar";
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { Router, NavigationEnd } from '@angular/router';
+import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { filter } from 'rxjs';
 import { Comment, Comments } from '../services/postsService/comment-service';
 import { ProfileService } from "../services/profileService/profile-service";
@@ -29,12 +29,14 @@ export class Feed implements OnInit {
   shown = false;
   username = '';
   pfp = '';
+  user: string | null = ''
   constructor(
     private fb: FormBuilder,
     private postsService: Posts,
     private commentsService: Comments,
     private profileService: ProfileService,
     private router: Router,
+    private activeRoute : ActivatedRoute,
     private cd: ChangeDetectorRef // optional, for change detection triggering
   ) {
     this.postForm = this.fb.group({
@@ -45,12 +47,20 @@ export class Feed implements OnInit {
       content: ['', Validators.required],
     });
   }
+  useQueryParams() {
+    this.user = this.activeRoute.snapshot.paramMap.get('user');
 
+    // If not found, try query param
+    if (!this.user) {
+      this.user = this.activeRoute.snapshot.queryParamMap.get('user');
+      console.log("query params in feed = ", this.user)
+    }
+  }
   ngOnInit(): void {
     this.cd.detectChanges();
     // Load posts initially
     this.getPosts();
-    this.profileService.getClientData().subscribe({
+    this.profileService.getClientData(this.user).subscribe({
       next: () => {
         this.username = this.profileService.username;
         this.pfp = this.profileService.filepath;

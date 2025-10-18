@@ -14,17 +14,19 @@ export const authGuard: CanActivateFn = (route, state) => {
     return of(false);
   }
 
-  return authService.validateToken().pipe(
-    map((valid) => {
-      if (!valid) {
+  return authService.validateToken()
+    .pipe(
+      map((valid) => {
+        if (!valid) {
+          router.navigate(['/']);
+          return false;
+        }
+        // router.navigate(['/feed']);
+        return true;
+      }),
+      catchError(() => {
         router.navigate(['/']);
-        return false;
-      }
-      return true;
-    }),
-    catchError(() => {
-      router.navigate(['/']);
-      return of(false);
-    })
-  );
+        return of(false);
+      })
+    );
 };
