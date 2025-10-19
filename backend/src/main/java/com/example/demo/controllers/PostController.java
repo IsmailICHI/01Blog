@@ -64,7 +64,7 @@ public class PostController {
         for (Users user : post_creator) {
             // System.out.println("=====================user================\n" + user.getUsername());
             // System.out.println("=====================user================\n" + user.getUsername());
-            post.setPost_Pfp(user.getFile());
+            post.setPost_pfp(user.getFile());
         }
         post.setDate(LocalDateTime.now());
         post.setLikes(0);

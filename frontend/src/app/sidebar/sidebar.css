@@ -21,6 +21,16 @@
     margin-bottom: 5%;
 }
 
+.userButtonContainer {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin: 1%;
+}
+
+
 .user {
     display: flex;
     flex-direction: row;
@@ -28,6 +38,7 @@
     gap: 12px;
     margin: 1%;
     background-color: rgb(17, 0, 255);
+    background-color: none;
     border: none;
     color: aliceblue;
     width: 100%;
@@ -37,13 +48,24 @@
 
 .user:hover {
     /* border: 1px solid white; */
-    border-radius: 15px;
+    /* border-radius: 15px; */
     background-color: rgba(0, 0, 255, 0.623);
     color: aliceblue;
     cursor: pointer;
     transition: ease-out 0.3s;
     box-shadow: 1px 1px 10px 1px rgb(189, 189, 189);
 
+}
+
+.sub {
+    border: none;
+    background: none;
+    cursor: pointer;
+    /* color: antiquewhite; */
+}
+
+.sub:hover {
+    transition: ease 0.5s;
 }
 
 .user img {

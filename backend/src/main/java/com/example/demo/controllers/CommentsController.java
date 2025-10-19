@@ -55,7 +55,7 @@ public class CommentsController {
         }
 
         String creator = jwtService.extractUsername(token);
-        comment.getPost_Id();
+        comment.getPostId();
         comment.setCreator(creator);
         comment.setDate(LocalDateTime.now());
         comment.setLikes(0);

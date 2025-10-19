@@ -34,7 +34,16 @@ html {
     border-radius: 10px;
     box-shadow: 1px 1px 10px 1px rgb(189, 189, 189);
 }
+.sub {
+    border: none;
+    background: none;
+    cursor: pointer;
+}
 
+.sub:hover {
+    color: blue;
+    transition: ease 0.5s;
+}
 .profile-pic {
     border: 1px solid black;
     width: 120px;
@@ -50,7 +59,7 @@ html {
     align-items: center;
 }
 
-.profile-data {
+/* .profile-data { */
     /* position: absolute;
     display: flex;
     flex-direction: row;
@@ -59,7 +68,7 @@ html {
     width: 20%;
     font-family: 'Times New Roman', Times, serif;
     transform: translate(-60%, -220%); */
-}
+/* } */
 
 .activity-bar {
     display: flex;
