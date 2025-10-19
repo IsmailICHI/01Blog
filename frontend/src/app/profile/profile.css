@@ -6,6 +6,19 @@ html {
     height: 100vh;
 }
 
+.userNotFound {
+    position: absolute;
+    transform: translate(50%, 50%);
+    /* background-color: blue; */
+    /* color: white; */
+    font-weight: 600;
+    height: 150px;
+    width: 30%;
+    box-shadow: 1px 1px 10px 1px rgb(189, 189, 189);
+    text-align: center;
+    border-radius: 15px;
+}
+
 .profile-container {
     /* position: relative; */
     display: flex;

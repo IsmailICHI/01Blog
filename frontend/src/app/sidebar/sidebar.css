@@ -27,6 +27,12 @@
     align-items: center;
     gap: 12px;
     margin: 1%;
+    background-color: rgb(17, 0, 255);
+    border: none;
+    color: aliceblue;
+    width: 100%;
+    font-size: 15px;
+    font-weight: 600;
 }
 
 .user:hover {
@@ -35,7 +41,7 @@
     background-color: rgba(0, 0, 255, 0.623);
     color: aliceblue;
     cursor: pointer;
-    transition: ease-out 0.2s;
+    transition: ease-out 0.3s;
     box-shadow: 1px 1px 10px 1px rgb(189, 189, 189);
 
 }

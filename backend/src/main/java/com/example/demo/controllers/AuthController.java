@@ -87,14 +87,20 @@ public class AuthController {
         // Extract JWT token
         String token = header.substring(7); // remove "Bearer "
 
-        String username;
+        String username = "";
         try {
-            if (userName.isEmpty() || userName == null) {
-                username = jwtService.extractUsername(token); // parse token to get username
+            System.out.println("========query USER=========\n\n" + userName);
+
+            if (userName == null || userName.equalsIgnoreCase("Me")) {
+                // No user query param or 'Me' means current user
+                username = jwtService.extractUsername(token);
             } else {
+                // Specific user requested
                 username = userName;
             }
-            System.out.println("========query USER=========\n\n" + username);
+
+            System.out.println("========fetched USER=========\n\n" + username);
+
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid token");
         }

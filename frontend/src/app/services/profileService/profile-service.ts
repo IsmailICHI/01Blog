@@ -13,14 +13,14 @@ export class ProfileService {
   public username: string = "";
   public filepath: string = "";
   private headers = new HttpHeaders;
-  getClientData(user: string | null): Observable<{ username: string; filepath: string }> {
+  public getClientData(user: string | null): Observable<{ username: string; filepath: string }> {
     let token = localStorage.getItem("token");
     if (token) {
       this.headers = new HttpHeaders({
         'Authorization': `Bearer ${token}`
       });
     }
-    const params = user ? new HttpParams().set('user', user) : new HttpParams();
+    const params = user ? new HttpParams().set('user', user) : new HttpParams().set('user', "Me");
     return this.http.get<{ username: string; filepath: string }>(
       `${environment.apiUrl}/profile`,
       {

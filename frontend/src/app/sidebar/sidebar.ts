@@ -2,8 +2,12 @@ import { OnInit } from '@angular/core';
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { Users, User } from '../services/usersService/users';
 // import { Users } from "../services/usersService/users";
+import { Router } from '@angular/router';
 import { NgFor } from '@angular/common';
-
+import { ProfileService } from '../services/profileService/profile-service'
+import { HttpParams } from '@angular/common/http';
+// import { Route } from '@angular/router';
+// import { Router } from 'express';
 @Component({
   selector: 'app-sidebar',
   imports: [NgFor],
@@ -14,7 +18,12 @@ import { NgFor } from '@angular/common';
 export class Sidebar implements OnInit {
   users: User[] = [];
 
-  constructor(private usersService: Users, private cd: ChangeDetectorRef) { }
+  constructor(private usersService: Users,
+    private cd: ChangeDetectorRef,
+    private ps: ProfileService,
+    private router: Router,
+
+  ) { }
 
   getAllUsers() {
     this.usersService.getAllusers().subscribe(
@@ -36,7 +45,10 @@ export class Sidebar implements OnInit {
       }
     );
   }
-
+  getUserProfile(username: string) {
+    this.router.navigate(['/profile'],
+      { queryParams: { user: username } });
+  }
   ngOnInit(): void {
     this.getAllUsers();
   }

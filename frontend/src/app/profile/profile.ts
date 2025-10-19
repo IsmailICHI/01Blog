@@ -28,7 +28,8 @@ export class Profile implements OnInit {
   errEmptyPost = '';
   errEmptyCom = '';
   shown = false;
-  userIs = '';
+  userNotFound = false;
+  // userIs = '';
   // userData ;
   username = '';
   filepath = '';
@@ -72,9 +73,11 @@ export class Profile implements OnInit {
         this.filepath = this.profileService.filepath;
       },
       error: (err) => {
+        this.userNotFound = true;
         console.error('Profile load failed:', err);
       }
     });
+    console.log("not found ? ==> " , this.userNotFound)
     // Reload posts on route navigation to /feed
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
