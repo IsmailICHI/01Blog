@@ -11,7 +11,7 @@ export interface Post {
   date: string; // or Date, depending on your API
   likes: number;
   comments: Comment[];
-  post_Pfp: string;
+  post_pfp: string;
 }
 
 @Injectable({

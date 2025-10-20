@@ -10,6 +10,7 @@ export interface Comment {
   date: string; // or Date, depending on your API
   likes: number;
   postId: number;
+  comment_pfp: string;
   // comments: any[];
 }
 

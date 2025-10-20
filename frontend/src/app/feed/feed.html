@@ -4,12 +4,11 @@
     <div class="publisher">
         <!-- <img src="/user.png" alt="profile"> -->
         <!-- <img [src]="'http://localhost:8080/' + pfp" alt="Profile Picture" class="profile-pic"> -->
-                <img [src]="pfp ? 'http://localhost:8080/' + pfp : '/user.png'" alt="Profile Picture" class="profile-pic">
+        <img [src]="pfp ? 'http://localhost:8080/' + pfp : '/user.png'" alt="Profile Picture" class="profile-pic">
         <input type="text" placeholder="Title" name="title" formControlName="title" class="post-title">
     </div>
     <textarea formControlName="content" type="text" placeholder="What are you thinking about?"></textarea>
-    <div style="display: flex; justify-content: space-between;">
-
+    <div class="butts">
         <button type="submit" class="publish">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16">
                 <g fill="currentColor" fill-rule="evenodd">
@@ -19,14 +18,14 @@
                         d="M12.5 16a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7m.354-5.354a.5.5 0 0 0-.722.016l-1.149 1.25a.5.5 0 1 0 .737.676l.28-.305V14a.5.5 0 0 0 1 0v-1.793l.396.397a.5.5 0 0 0 .708-.708l-1.25-1.25Z" />
                 </g>
             </svg>
-            Post
+
         </button>
         <button type="submit" class="publish">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
                 <path fill="currentColor"
                     d="M0 6c0-1.1.9-2 2-2h3l2-2h6l2 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2V6zm10 10a5 5 0 1 0 0-10a5 5 0 0 0 0 10zm0-2a3 3 0 1 1 0-6a3 3 0 0 1 0 6z" />
             </svg>
-            media
+
         </button>
     </div>
     <p *ngIf="errEmptyPost" style="color: red;">{{errEmptyPost}}</p>
@@ -38,13 +37,13 @@
 <h1 *ngIf="err" style="color: rgb(2, 5, 165); top: 40%; left: 40%; position: absolute;">
     <p>{{err}}</p>
 </h1>
-<div *ngIf="!err">
+<div *ngIf="!err" class="posts">
     <div *ngFor="let post of posts " class="post">
         <!-- <p>{{post.id}}</p> -->
         <div class="creator">
             <picture>
                 <!-- <img src="/user.png" alt="creator"> -->
-                <img [src]="'http://localhost:8080/' + post.post_Pfp" alt="Profile Picture" class="profile-pic">
+                <img [src]="'http://localhost:8080/' + post.post_pfp" alt="Profile Picture" class="profile-pic">
             </picture>
             <h4>{{post.creator}}</h4>
         </div>
@@ -53,6 +52,7 @@
         <p>{{post.content}}</p>
         <p>Likess : {{post.likes}}</p>
         <form class="createComment" [formGroup]="commentForm" (ngSubmit)="submitComment(post.id)">
+            <img [src]="pfp ? 'http://localhost:8080/' + pfp : '/user.png'" alt="Profile Picture" class="commentator">
             <input type="text" name="content" formControlName="content" class="comment-content"
                 placeholder="Add a Comment.." required>
             <!-- <p *ngIf="errEmptyCom" style="color: red;">{{errEmptyCom}}</p> -->
@@ -66,13 +66,16 @@
                     </g>
                 </svg>
             </button>
-            <p>{{commentsMap[post.id].length }}</p>
-            <button type="submit" class="publish-comment" (click)="showComment(post.id)"><svg
-                    xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24">
-                    <path fill="currentColor"
-                        d="M12 2A10 10 0 0 0 2 12a9.89 9.89 0 0 0 2.26 6.33l-2 2a1 1 0 0 0-.21 1.09A1 1 0 0 0 3 22h9a10 10 0 0 0 0-20Zm0 18H5.41l.93-.93a1 1 0 0 0 0-1.41A8 8 0 1 1 12 20Z" />
-                </svg>
-            </button>
+            <div style="display:flex; align-items: center;">
+                <button type="submit" class="publish-comment" (click)="showComment(post.id)"><svg
+                        xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24">
+                        <path fill="currentColor"
+                            d="M12 2A10 10 0 0 0 2 12a9.89 9.89 0 0 0 2.26 6.33l-2 2a1 1 0 0 0-.21 1.09A1 1 0 0 0 3 22h9a10 10 0 0 0 0-20Zm0 18H5.41l.93-.93a1 1 0 0 0 0-1.41A8 8 0 1 1 12 20Z" />
+                    </svg>
+                </button>
+                <p>{{commentsMap[post.id].length }}</p>
+            </div>
+
         </form>
 
         <div *ngIf="shownPostId == post.id " class="container">
@@ -80,7 +83,9 @@
                 <div class="content-inside">
                     <div class="comment-creator">
                         <picture>
-                            <img src="/user.png" alt="creator">
+                            <img [src]="comment.comment_pfp ? 'http://localhost:8080/' + comment.comment_pfp : '/user.png'" alt="Profile Picture"
+                                >
+                            <!-- <img src="/user.png" alt="creator"> -->
                         </picture>
                         <h4>{{comment.creator}}</h4>
                         <p>{{dateFormatter(comment.date)}}</p>

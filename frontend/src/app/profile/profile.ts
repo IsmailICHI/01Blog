@@ -104,9 +104,9 @@ export class Profile implements OnInit {
         this.posts = res;
         // this.cd.detectChanges();
         this.posts.map((post) => {
-          console.log("post creator image in profile = ", post.post_Pfp)
-          let temp = post.post_Pfp.split("/")
-          post.post_Pfp = "app-uploads/" + temp[temp.length - 1]
+          console.log("post creator image in profile = ", post.post_pfp)
+          let temp = post.post_pfp.split("/")
+          post.post_pfp = "app-uploads/" + temp[temp.length - 1]
         })
         this.Totalposts = this.posts.length;
         this.commentsMap = {}; // reset comments map
@@ -148,8 +148,8 @@ export class Profile implements OnInit {
           return;
         }
         this.posts.unshift(newPost);
-        let temp = newPost.post_Pfp.split("/")
-        newPost.post_Pfp = "app-uploads/" + temp[temp.length - 1]
+        let temp = newPost.post_pfp.split("/")
+        newPost.post_pfp = "app-uploads/" + temp[temp.length - 1]
         this.postForm.reset();
         this.errEmptyPost = '';
       },

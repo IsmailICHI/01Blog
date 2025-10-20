@@ -19,7 +19,6 @@ import com.example.demo.security.JwtService;
 import com.example.demo.service.PostService;
 
 @RestController
-// @RequestMapping("/posts")
 @CrossOrigin(origins = "http://localhost:4200",
         allowCredentials = "true",
         allowedHeaders = {"Authorization", "Content-Type"})
@@ -43,9 +42,9 @@ public class PostController {
             @RequestBody Post post,
             @RequestHeader("Authorization") String authHeader
     ) {
-        System.out.println("posts creation TRIGGERED");
-        System.out.println("auth => " + authHeader);
-        System.out.println("post => " + post.getContent() + " " + post.getTitle());
+        // System.out.println("posts creation TRIGGERED");
+        // System.out.println("auth => " + authHeader);
+        // System.out.println("post => " + post.getContent() + " " + post.getTitle());
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return ResponseEntity.status(401).body("Missing or invalid Authorization header");

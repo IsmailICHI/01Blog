@@ -7,7 +7,7 @@
     </div>
 </div>
 
-<div *ngIf="!userNotFound">
+<div *ngIf="!userNotFound" class="profile">
     <div class="profile-container">
         <picture class="profile-tag">
             <img [src]="filepath ? 'http://localhost:8080/' + filepath : '/user.png'" alt="Profile Picture"
@@ -60,7 +60,7 @@
         <div *ngFor="let post of posts " class="post">
             <div class="creator">
                 <picture>
-                    <img [src]="post.post_Pfp ? 'http://localhost:8080/' + post.post_Pfp : '/user.png'"
+                    <img [src]="post.post_pfp ? 'http://localhost:8080/' + post.post_pfp : '/user.png'"
                         alt="Profile Picture">
                 </picture>
                 <h4>{{post.creator}}</h4>
@@ -70,6 +70,7 @@
             <p>{{post.content}}</p>
             <p>Likess : {{post.likes}}</p>
             <form class="createComment" [formGroup]="commentForm" (ngSubmit)="submitComment(post.id)">
+                <img [src]="filepath ? 'http://localhost:8080/' + filepath : '/user.png'" alt="Profile Picture" class="commentator">
                 <input type="text" name="content" formControlName="content" class="comment-content"
                     placeholder="Add a Comment..">
                 <!-- <p *ngIf="errEmptyCom" style="color: red;">{{errEmptyCom}}</p> -->

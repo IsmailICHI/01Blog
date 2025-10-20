@@ -14,24 +14,27 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.model.Comment;
+import com.example.demo.model.Users;
+import com.example.demo.repository.UserRepository;
 import com.example.demo.security.JwtService;
 import com.example.demo.service.CommentService;
 // import com.example.demo.service.PostService;
 
 @RestController
 // @RequestMapping("/posts")
-@CrossOrigin(origins = "http://localhost:4200",
-        allowCredentials = "true",
-        allowedHeaders = {"Authorization", "Content-Type"})
+@CrossOrigin(origins = "http://localhost:4200", allowCredentials = "true", allowedHeaders = { "Authorization",
+        "Content-Type" })
 public class CommentsController {
 
     private final CommentService commentService;
     private final JwtService jwtService;
+    private final UserRepository userRepository;
     // private final JwtAuthFilter jwtAuthFilter;
 
-    public CommentsController(CommentService commentService, JwtService jwtService) {
+    public CommentsController(CommentService commentService, JwtService jwtService, UserRepository userRepository) {
         this.commentService = commentService;
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
         // this.jwtAuthFilter = jwtAuthFilter;
 
     }
@@ -39,11 +42,10 @@ public class CommentsController {
     @PostMapping("/comments")
     public ResponseEntity<?> createPost(
             @RequestBody Comment comment,
-            @RequestHeader("Authorization") String authHeader
-    ) {
-        System.out.println("comments creation TRIGGERED");
-        System.out.println("auth => " + authHeader);
-        System.out.println("comment => " + comment.getContent());
+            @RequestHeader("Authorization") String authHeader) {
+        // System.out.println("comments creation TRIGGERED");
+        // System.out.println("auth => " + authHeader);
+        // System.out.println("comment => " + comment.getContent());
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return ResponseEntity.status(401).body("Missing or invalid Authorization header");
@@ -57,6 +59,17 @@ public class CommentsController {
         String creator = jwtService.extractUsername(token);
         comment.getPostId();
         comment.setCreator(creator);
+        List<Users> comment_creator = userRepository.findByUsername(creator);
+        // System.out.println("=====================user_CREATOR================\n" +
+        // comment_creator.toString());
+
+        for (Users user : comment_creator) {
+            // System.out.println("=====================user================\n" +
+            // user.getUsername());
+            // System.out.println("=====================user================\n" +
+            // user.getUsername());
+            comment.setComment_pfp(user.getFile());
+        }
         comment.setDate(LocalDateTime.now());
         comment.setLikes(0);
         if (comment.getContent().isEmpty()) {

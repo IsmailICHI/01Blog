@@ -36,7 +36,7 @@ export class Feed implements OnInit {
     private commentsService: Comments,
     private profileService: ProfileService,
     private router: Router,
-    private activeRoute : ActivatedRoute,
+    private activeRoute: ActivatedRoute,
     private cd: ChangeDetectorRef // optional, for change detection triggering
   ) {
     this.postForm = this.fb.group({
@@ -91,9 +91,9 @@ export class Feed implements OnInit {
         this.err = '';
         this.posts = res;
         this.posts.map((post) => {
-          console.log("post creator image = ", post.post_Pfp)
-          let temp = post.post_Pfp.split("/")
-          post.post_Pfp = "app-uploads/" + temp[temp.length - 1]
+          console.log("post creator image = ", post.post_pfp)
+          let temp = post.post_pfp.split("/")
+          post.post_pfp = "app-uploads/" + temp[temp.length - 1]
         })
         this.commentsMap = {}; // reset comments map
 
@@ -103,6 +103,11 @@ export class Feed implements OnInit {
             (comments: Comment[]) => {
               this.commentsMap[post.id] = comments || [];
               console.log("comments map ==> ", this.commentsMap)
+              this.commentsMap[post.id].map((comment) => {
+                console.log("comment creator image = ", comment.comment_pfp)
+                let temp = comment.comment_pfp.split("/")
+                comment.comment_pfp = "app-uploads/" + temp[temp.length - 1]
+              })
               this.cd.detectChanges(); // trigger change detection if needed
             },
             err => {
@@ -131,8 +136,8 @@ export class Feed implements OnInit {
           this.errEmptyPost = 'Failed to create post!';
           return;
         }
-        let temp = newPost.post_Pfp.split("/")
-        newPost.post_Pfp = "app-uploads/" + temp[temp.length - 1]
+        let temp = newPost.post_pfp.split("/")
+        newPost.post_pfp = "app-uploads/" + temp[temp.length - 1]
         this.posts.unshift(newPost);
         this.postForm.reset();
         this.errEmptyPost = '';
@@ -161,6 +166,11 @@ export class Feed implements OnInit {
         if (!this.commentsMap[postId]) {
           this.commentsMap[postId] = [];
         }
+        newComment.comment_pfp = this.pfp;
+        this.cd.detectChanges();
+
+        let temp = newComment.comment_pfp.split("/")
+        newComment.comment_pfp = "app-uploads/" + temp[temp.length - 1]
         this.commentsMap[postId].unshift(newComment);
         this.commentForm.reset();
         this.errEmptyCom = '';

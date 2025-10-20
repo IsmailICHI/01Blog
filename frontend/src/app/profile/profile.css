@@ -6,6 +6,8 @@ html {
     height: 100vh;
 }
 
+.profile {}
+
 .userNotFound {
     position: absolute;
     transform: translate(50%, 50%);
@@ -21,19 +23,20 @@ html {
 
 .profile-container {
     /* position: relative; */
+    /*here is display flex*/
+    justify-self: center;
     display: flex;
     flex-direction: row;
     justify-content: flex-start;
     gap: 50px;
-    /* background-color: #fafdfd; */
-    margin-left: 20%;
     margin-top: 2%;
-    width: 60%;
+    width: 700px;
     color: black;
     padding: 15px;
     border-radius: 10px;
     box-shadow: 1px 1px 10px 1px rgb(189, 189, 189);
 }
+
 .sub {
     border: none;
     background: none;
@@ -44,6 +47,7 @@ html {
     color: blue;
     transition: ease 0.5s;
 }
+
 .profile-pic {
     border: 1px solid black;
     width: 120px;
@@ -52,6 +56,7 @@ html {
 }
 
 .profile-tag {
+    /*here is display flex*/
     display: flex;
     flex-direction: column;
     align-content: center;
@@ -59,30 +64,21 @@ html {
     align-items: center;
 }
 
-/* .profile-data { */
-    /* position: absolute;
-    display: flex;
-    flex-direction: row;
-    gap: 50px;
-    place-self: center;
-    width: 20%;
-    font-family: 'Times New Roman', Times, serif;
-    transform: translate(-60%, -220%); */
-/* } */
-
 .activity-bar {
+    /*here is display flex*/
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     align-items: center;
     position: relative;
     background-color: white;
-    margin-right: 20%;
-    margin-left: 20%;
+    /* margin-right: 20%;
+    margin-left: 20%;*/
     margin-top: 2%;
+    justify-self: center;
     margin-bottom: 2%;
     height: 40px;
-    width: 62%;
+    width: 800px;
     color: black;
     padding: 1px;
     border-radius: 20px;
@@ -91,6 +87,7 @@ html {
 }
 
 .toggle {
+    /*here is display flex*/
     display: flex;
     flex-direction: row;
     gap: 5px;
@@ -132,25 +129,19 @@ html {
     /* width: 45%; */
     padding: 10px;
     position: relative;
-    margin-left: 20%;
     margin-top: 1%;
-    width: 61%;
-    /* align-self: center;
-    justify-self: center; */
-    /* border: 1px solid rgb(0, 0, 0); */
+    width: 700px;
     background-color: rgb(255, 255, 255);
     box-shadow: 1px 1px 10px 1px rgb(161, 161, 161);
     height: auto;
-    /* margin: 2%; */
     border-radius: 10px;
-    /* max-height: max-content; */
+    justify-self: center;
 }
 
 .like {
-    /* width: 20px;
-    height: 20px; */
     border: none;
     background: none;
+    /*here is display flex*/
     display: flex;
     flex-direction: row;
     justify-content: center;
@@ -162,6 +153,7 @@ html {
 
 
 .post .creator {
+    /*here is display flex*/
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -181,6 +173,7 @@ html {
     left: 100%;
     transform: translate(-110%, -700%);
     cursor: pointer;
+    /*here is display flex*/
     display: flex;
     height: 40px;
     background-color: rgb(11, 0, 160);
@@ -221,6 +214,7 @@ html {
 
 .comment-creator {
     color: rgb(38, 38, 201);
+    /*here is display flex*/
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -236,7 +230,9 @@ html {
 }
 
 .createComment {
+    /*here is display flex*/
     display: flex;
+    gap: 20px;
     flex-direction: row;
     justify-content: center;
     align-items: center;
@@ -262,4 +258,9 @@ html {
 .publish-comment:hover {
     color: blue;
     transition: ease 0.5s;
+}
+.commentator {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
 }

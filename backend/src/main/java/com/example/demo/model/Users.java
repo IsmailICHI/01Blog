@@ -7,11 +7,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
+// import lombok.NoArgsConstructor;
 
 @Entity
 @Data
-@NoArgsConstructor
+// @NoArgsConstructor
 @AllArgsConstructor
 @Table(name = "users")
 public class Users {
@@ -27,8 +27,8 @@ public class Users {
     // @Lob  // This annotation tells JPA to treat this field as a large object (BLOB).
 
     // Constructors
-    // public Users() {
-    // }
+    public Users() {
+    }
 
     // public Users(Long id, String username, String email, String password, String file) {
     //     this.id = id;
