@@ -106,11 +106,11 @@ textarea {
 
 .comment-content {
     width: 90%;
-    border-radius: 5px;
+    border-radius: 15px;
     padding: 5px;
     resize: none;
     font-size: 12px;
-    background-color: rgba(89, 189, 235, 0.274);
+    background-color: rgb(255, 255, 255);
 }
 
 .content-inside {
@@ -186,19 +186,27 @@ textarea {
 }
 
 .posts {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    justify-self: center;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    max-width: 1300px;
+    margin: auto;
 }
 
+a {
+    text-decoration: none;
+    color: aliceblue;
+}
 
 .post {
     position: relative;
     padding: 10px;
     margin-top: 1%;
-    width: 700px;
-    background-color: rgb(255, 255, 255);
+    width: auto;
+    color: aliceblue;
+    /* background-color: rgb(255, 255, 255); */
+    background-color: transparent;
+    /* color: aliceblue; */
     box-shadow: 1px 1px 10px 1px rgb(161, 161, 161);
     height: auto;
     border-radius: 10px;
@@ -210,6 +218,23 @@ textarea {
     flex-direction: row;
     align-items: center;
     gap: 10px;
+}
+
+/* .edit {
+    
+} */
+
+.post-content {
+    word-break: break-all;
+    line-break: anywhere;
+    word-wrap: break-word;
+    font-size: 11px;
+}
+
+.editing {
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
 }
 
 .post .creator img {

@@ -5,7 +5,7 @@ import { ReactiveFormsModule, Validators } from '@angular/forms';
 import { CommonModule, NgFor } from '@angular/common';
 import { Sidebar } from "../sidebar/sidebar";
 import { FormBuilder, FormGroup } from '@angular/forms';
-import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
+import { Router, NavigationEnd, ActivatedRoute, RouterLink } from '@angular/router';
 import { filter } from 'rxjs';
 import { Comment, Comments } from '../services/postsService/comment-service';
 import { ProfileService } from "../services/profileService/profile-service";
@@ -13,7 +13,7 @@ import { ProfileService } from "../services/profileService/profile-service";
 @Component({
   standalone: true,
   selector: 'app-feed',
-  imports: [HomePage, CommonModule, Sidebar, ReactiveFormsModule],
+  imports: [HomePage, CommonModule, Sidebar, ReactiveFormsModule, RouterLink],
   templateUrl: './feed.html',
   styleUrl: './feed.css'
 })
@@ -30,6 +30,8 @@ export class Feed implements OnInit {
   username = '';
   pfp = '';
   user: string | null = ''
+  file!: File;
+
   constructor(
     private fb: FormBuilder,
     private postsService: Posts,
@@ -42,6 +44,7 @@ export class Feed implements OnInit {
     this.postForm = this.fb.group({
       title: ['', Validators.required],
       content: ['', Validators.required],
+      file: [null]
     });
     this.commentForm = this.fb.group({
       content: ['', Validators.required],
@@ -92,8 +95,10 @@ export class Feed implements OnInit {
         this.posts = res;
         this.posts.map((post) => {
           console.log("post creator image = ", post.post_pfp)
+          console.log("--File in post is = ", String(post.postFile).split('/').pop())
           let temp = post.post_pfp.split("/")
           post.post_pfp = "app-uploads/" + temp[temp.length - 1]
+          post.postFilePath = String(post.postFile).split('/').pop() || '';
         })
         this.commentsMap = {}; // reset comments map
 
@@ -123,14 +128,24 @@ export class Feed implements OnInit {
       }
     );
   }
+  onFileChange(event: any): void {
+    const file = event.target.files[0]; // Get the first file selected
+    if (file) {
+      this.file = file;
+      this.postForm.patchValue({
+        file: file
+      });
+      this.postForm.get('file')?.updateValueAndValidity();
+    }
+  }
   submitPost() {
     if (this.postForm.invalid) {
       this.errEmptyPost = 'All fields are required!';
       return;
     }
     const post: Post = this.postForm.value;
-
-    this.postsService.createPosts(post).subscribe(
+    console.log("---new post with file : ", post)
+    this.postsService.createPosts(post, this.file).subscribe(
       (newPost: Post) => {
         if (!newPost) {
           this.errEmptyPost = 'Failed to create post!';
@@ -189,7 +204,7 @@ export class Feed implements OnInit {
     this.shownPostId = this.shownPostId === postId ? null : postId;
   }
 
-  dateFormatter(time: string | number | Date): string {
+  public dateFormatter(time: string | number | Date): string {
     const now = new Date();
     const then = new Date(time);
     const diffInMs = now.getTime() - then.getTime();

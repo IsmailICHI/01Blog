@@ -3,8 +3,10 @@ package com.example.demo.model;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -31,7 +33,7 @@ public class Post {
     @Column(length = 100)
     private String title;
 
-    @Column(length = 10000) // Optional: for longer content
+    @Column(length = 1000) // Optional: for longer content
     private String content;
 
     @Column
@@ -46,9 +48,13 @@ public class Post {
     @Column
     private String post_pfp;
 
+    @Column
+    private String postFile;
+    
     // Temporarily disabling comments if not needed yet
-    @OneToMany()
+    @OneToMany(mappedBy = "postId", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Comment> comments;
+
 
     // public Post() {
     // } // Default constructor required by JPA

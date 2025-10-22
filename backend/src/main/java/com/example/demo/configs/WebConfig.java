@@ -17,7 +17,9 @@ public class WebConfig implements WebMvcConfigurer {
         // "Whenever a request comes to /app-uploads/**, look in this folder on disk"
         registry.addResourceHandler("/app-uploads/**")
                 .addResourceLocations("file:/home/iichi/Desktop/01Blog_V2/backend/app-uploads/pfp/");
-                // <-- replace this with your real absolute path (must end with /)
+        // registry.addResourceHandler("/app-uploads/**")
+        //         .addResourceLocations("file:/home/iichi/Desktop/01Blog_V2/backend/app-uploads/posts/");
+        // <-- replace this with your real absolute path (must end with /)
     }
 
     @Bean

@@ -3,15 +3,23 @@ package com.example.demo.controllers;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.example.demo.model.Comment;
 import com.example.demo.model.Post;
 import com.example.demo.model.Users;
 import com.example.demo.repository.UserRepository;
@@ -19,9 +27,8 @@ import com.example.demo.security.JwtService;
 import com.example.demo.service.PostService;
 
 @RestController
-@CrossOrigin(origins = "http://localhost:4200",
-        allowCredentials = "true",
-        allowedHeaders = {"Authorization", "Content-Type"})
+@CrossOrigin(origins = "http://localhost:4200", allowCredentials = "true", allowedHeaders = { "Authorization",
+        "Content-Type" })
 public class PostController {
 
     private final PostService postService;
@@ -29,7 +36,7 @@ public class PostController {
     private final UserRepository userRepository;
     // private final JwtAuthFilter jwtAuthFilter;
 
-    public PostController(PostService postService, JwtService jwtService , UserRepository userRepository) {
+    public PostController(PostService postService, JwtService jwtService, UserRepository userRepository) {
         this.postService = postService;
         this.jwtService = jwtService;
         this.userRepository = userRepository;
@@ -39,12 +46,12 @@ public class PostController {
 
     @PostMapping("/posts")
     public ResponseEntity<?> createPost(
-            @RequestBody Post post,
-            @RequestHeader("Authorization") String authHeader
-    ) {
+            @RequestPart Post post,
+            @RequestPart("file") MultipartFile postFile,
+            @RequestHeader("Authorization") String authHeader) {
         // System.out.println("posts creation TRIGGERED");
         // System.out.println("auth => " + authHeader);
-        // System.out.println("post => " + post.getContent() + " " + post.getTitle());
+        System.out.println("post =====================> \n" + post.getPostFile());
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return ResponseEntity.status(401).body("Missing or invalid Authorization header");
@@ -58,20 +65,26 @@ public class PostController {
         String creator = jwtService.extractUsername(token);
         post.setCreator(creator);
         List<Users> post_creator = userRepository.findByUsername(creator);
-        // System.out.println("=====================user_CREATOR================\n" + post_creator.toString());
+        // System.out.println("=====================user_CREATOR================\n" +
+        // post_creator.toString());
 
         for (Users user : post_creator) {
-            // System.out.println("=====================user================\n" + user.getUsername());
-            // System.out.println("=====================user================\n" + user.getUsername());
             post.setPost_pfp(user.getFile());
         }
+        // Post newPost = postService()
         post.setDate(LocalDateTime.now());
         post.setLikes(0);
-        if (post.getTitle().isEmpty() || post.getContent().isEmpty())  {
+        if (post.getTitle().isEmpty() || post.getContent().isEmpty()) {
             return ResponseEntity.ok().body(false);
         }
-        Post saved = postService.save(post);
-        return ResponseEntity.ok(saved);
+        try {
+            Post newPost = postService.addFile(post, postFile);
+            System.out.println("the post with the file " + post.getPostFile());
+            return ResponseEntity.ok(newPost);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of("Error: ", e.getMessage()));
+        }
+        // Post saved = postService.save(post);
     }
 
     @GetMapping("/posts")
@@ -82,6 +95,23 @@ public class PostController {
         } else {
             Collections.reverse(posts);
             return ResponseEntity.ok(posts);
+        }
+    }
+
+    @GetMapping("/post/{id}")
+    public ResponseEntity<?> getPostById(@PathVariable Long id) {
+        System.out.println("*********************** post by Id Triggedred *****************************");
+        Optional<Post> post = postService.getPostById(id);
+        List<Comment> comments = postService.getCommentPostById(id);
+        if (comments != null) {
+            post.get().setComments(comments);
+        }
+        if (post.isPresent()) {
+            System.out.println("---------Post by id : " + post.get());
+            return ResponseEntity.ok(post);
+        } else {
+            System.out.println("---------Not Found-------------- " + id);
+            return ResponseEntity.status(404).body("Post not found");
         }
     }
 }

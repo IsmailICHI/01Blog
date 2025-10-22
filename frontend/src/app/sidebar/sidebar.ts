@@ -26,6 +26,7 @@ export class Sidebar implements OnInit {
   ) { }
 
   getAllUsers() {
+    this.cd.detectChanges();
     this.usersService.getAllusers().subscribe(
       (res: any) => {
         if (!res) {
@@ -33,7 +34,6 @@ export class Sidebar implements OnInit {
           return;
         }
         this.users = res
-        this.cd.detectChanges();
         this.users.map((user) => {
           let temp = user.filepath.split("/")
           user.filepath = "app-uploads/" + temp[temp.length - 1]

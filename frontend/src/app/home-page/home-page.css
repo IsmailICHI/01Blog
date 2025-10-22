@@ -2,7 +2,7 @@ header {
     display: flex;
     align-items: center;
     background-color: #fafdfd;
-    box-shadow: 10px 4px 10px 1px #3e3f3f;
+    box-shadow: 10px 4px 10px 1px #3f3e3e36;
     height: 60px;
     color: white;
     /*here is display flex*/
@@ -10,16 +10,9 @@ header {
     padding: 0 25px;
 }
 
-
-header h1 {
-    color: black;
-}
-
 .choice {
-    height: 60px;
-    width: 7%;
+    height: auto;
     /*here is display flex*/
-    flex-direction: row;
     align-items: center;
     justify-content: space-around;
     border: none;
@@ -32,15 +25,15 @@ header h1 {
 }
 
 
-.choice:hover {
-    background-color: rgba(0, 30, 197, 0.562);
-    transition: ease 0.5s;
-    /* color: aliceblue; */
-    font-weight: 600;
-}
+
 
 .search_bar {
     height: 30px;
     width: 130%;
     border-radius: 15px;
+}
+
+.rightDiv {
+    display: flex;
+    justify-content: space-evenly;
 }

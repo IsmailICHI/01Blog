@@ -11,7 +11,11 @@ public interface UserRepository extends JpaRepository<Users, Long> {
 
     Optional<Users> findByUsernameAndPassword(String username, String password);
 
-    List<Users> findAll();
+    // List<Users> findAll();
+
+    // List<Users> findallnot(String username);
+
+    List<Users> findByUsernameNot(String username); // if filtering by username
 
     List<Users> findByUsername(String username);
 }

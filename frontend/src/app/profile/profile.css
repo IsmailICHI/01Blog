@@ -31,7 +31,7 @@ html {
     gap: 50px;
     margin-top: 2%;
     width: 700px;
-    color: black;
+    color: rgb(255, 255, 255);
     padding: 15px;
     border-radius: 10px;
     box-shadow: 1px 1px 10px 1px rgb(189, 189, 189);
@@ -104,7 +104,7 @@ html {
 
 .toggle:hover,
 ::after {
-    background-color: rgb(36, 71, 226);
+    background-color: #060E3B;
     font-weight: 200;
     color: white;
     transition: ease-out 0.5s;
@@ -116,26 +116,43 @@ html {
     position: relative;
     margin-left: 20%;
     margin-top: 2%;
-    width: 60%;
+    width: auto;
     height: max-content;
-    color: black;
+    color: red;
     padding: 10px;
-    /* border-radius: 10px; */
     /* box-shadow: 1px 1px 10px 1px rgb(189, 189, 189); */
 }
 
+.post-content {
+    word-break: break-all;
+    line-break: anywhere;
+    word-wrap: break-word;
+}
+
+.posts {
+    display: grid;
+    grid-template-columns: repeat(2, 2fr);
+    gap: 16px;
+    /* space between posts */
+    max-width: 900px;
+    /* optional max width */
+    margin: 0 auto;
+    padding: 15px;
+    /* center container */
+}
+
+
 .post {
-    /* display: inline-block; */
-    /* width: 45%; */
-    padding: 10px;
     position: relative;
+    padding: 10px;
     margin-top: 1%;
-    width: 700px;
-    background-color: rgb(255, 255, 255);
-    box-shadow: 1px 1px 10px 1px rgb(161, 161, 161);
     height: auto;
+    width: 5fr;
+    /* background-color: rgb(255, 255, 255); */
+    background-color: transparent;
+    /* color: aliceblue; */
+    box-shadow: 1px 1px 10px 1px rgb(161, 161, 161);
     border-radius: 10px;
-    justify-self: center;
 }
 
 .like {
@@ -151,7 +168,6 @@ html {
     cursor: pointer;
 }
 
-
 .post .creator {
     /*here is display flex*/
     display: flex;
@@ -160,31 +176,25 @@ html {
     gap: 10px;
 }
 
+/* .edit {
+    
+} */
+
+.editing {
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+}
+
 .post .creator img {
     width: 40px;
     height: 40px;
     border-radius: 50%;
 }
 
+/* 
 .edit {
-    position: absolute;
-    width: 15%;
-    top: 100%;
-    left: 100%;
-    transform: translate(-110%, -700%);
-    cursor: pointer;
-    /*here is display flex*/
-    display: flex;
-    height: 40px;
-    background-color: rgb(11, 0, 160);
-    border-radius: 10px;
-    justify-content: center;
-    align-items: center;
-    border: none;
-    color: white;
-    font-weight: 500;
-    transition: ease 0.5s;
-}
+} */
 
 .container {
     max-height: 150px;
@@ -205,11 +215,11 @@ html {
 
 .comment-content {
     width: 90%;
-    border-radius: 5px;
+    border-radius: 15px;
     padding: 5px;
     resize: none;
     font-size: 12px;
-    background-color: rgba(89, 189, 235, 0.274);
+    background-color: rgb(255, 255, 255);
 }
 
 .comment-creator {
@@ -259,6 +269,7 @@ html {
     color: blue;
     transition: ease 0.5s;
 }
+
 .commentator {
     width: 35px;
     height: 35px;

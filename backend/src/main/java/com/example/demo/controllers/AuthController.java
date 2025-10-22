@@ -50,7 +50,8 @@ public class AuthController {
         user.setUsername(username);
         user.setEmail(email);
         user.setPassword(password);
-
+        user.setRole("user");
+        user.setStatus("active");
         try {
             Users newUser = userService.register(user, profilePicture);
             return ResponseEntity.ok(Map.of("user", newUser));
@@ -116,6 +117,8 @@ public class AuthController {
             userData.put("username", user.getUsername());
             userData.put("email", user.getEmail());
             userData.put("filepath", user.getFile());
+            userData.put("role", user.getRole());
+            userData.put("status", user.getStatus());
         }
         // Add more fields if needed
 
@@ -130,14 +133,30 @@ public class AuthController {
     }
 
     @GetMapping("/users")
-    public ResponseEntity<?> getAllusers() {
-        List<Users> users = userService.findAll();
+    public ResponseEntity<?> getAllusers(HttpServletRequest request) {
+        String header = request.getHeader("Authorization");
+
+        if (header == null || !header.startsWith("Bearer ")) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Authorization header missing or invalid");
+        }
+
+        // Extract JWT token
+        String token = header.substring(7); // remove "Bearer "
+
+        String username = jwtService.extractUsername(token);
+        System.out.println("============USERNAME IS============== " + username);
+        List<Users> users = userRepo.findByUsernameNot(username);
         List<Map<String, ?>> filteredUsers = users.stream()
                 .map(u -> Map.of(
                         "id", u.getId(),
                         "username", u.getUsername(),
-                        "filepath", u.getFile()))
+                        "filepath", u.getFile(),
+                        "role", u.getRole(),
+                        "status", u.getStatus()))
                 .collect(Collectors.toList());
+        // return ResponseEntity.ok(users);
+        System.out.println("USERS SIZE: " + users.size());
+        users.forEach(u -> System.out.println("Found user: " + u.getUsername()));
         return ResponseEntity.ok(filteredUsers);
     }
 

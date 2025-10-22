@@ -1,11 +1,12 @@
 .container {
-    position: absolute;
+    position: fixed;
+    margin: 2px;
     top: 6.7%;
     left: 0;
     margin: 50px 0;
     width: 77px;
     height: max-content;
-    color: black;
+    color: white;
     padding: 10px;
     border: 1px solid white;
     border-radius: 10px;
@@ -37,6 +38,7 @@
     align-items: center;
     gap: 12px;
     margin: 1%;
+    color: aliceblue;
     /* background-color: rgb(17, 0, 255); */
     background-color: transparent;
     background-color: none;

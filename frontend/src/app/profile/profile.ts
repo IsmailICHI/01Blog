@@ -2,7 +2,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { HomePage } from '../home-page/home-page';
 import { Post, Posts } from '../services/postsService/posts';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, ParamMap, Router } from '@angular/router';
 import { filter } from 'rxjs';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Comment, Comments } from '../services/postsService/comment-service';
@@ -53,13 +53,20 @@ export class Profile implements OnInit {
     });
   }
   useQueryParams() {
-    this.user = this.activeRoute.snapshot.paramMap.get('user');
 
+    this.activeRoute.queryParamMap.subscribe((params: ParamMap) => {
+      console.log('Query parameter "myParam" changed to:', params.get('myParam'));
+      // You can access all query parameters using params.keys and params.get()
+      params.keys.forEach(key => {
+        this.user = params.get(key)
+        console.log(`key is : ${key}: ${params.get(key)}`);
+      });
+    });
     // If not found, try query param
-    if (!this.user) {
-      this.user = this.activeRoute.snapshot.queryParamMap.get('user');
-      console.log("query params = ", this.user)
-    }
+    // if (!this.user) {
+    //   // this.user = this.activeRoute.params('user');
+    //   console.log("query params = ", this.user)
+    // }
   }
   ngOnInit(): void {
     this.useQueryParams();
@@ -77,7 +84,7 @@ export class Profile implements OnInit {
         console.error('Profile load failed:', err);
       }
     });
-    console.log("not found ? ==> " , this.userNotFound)
+    console.log("not found ? ==> ", this.userNotFound)
     // Reload posts on route navigation to /feed
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
@@ -134,31 +141,31 @@ export class Profile implements OnInit {
     );
   }
 
-  submitPost() {
-    if (this.postForm.invalid) {
-      this.errEmptyPost = 'All fields are required!';
-      return;
-    }
-    const post: Post = this.postForm.value;
+  // submitPost() {
+  //   if (this.postForm.invalid) {
+  //     this.errEmptyPost = 'All fields are required!';
+  //     return;
+  //   }
+  //   const post: Post = this.postForm.value;
 
-    this.postsService.createPosts(post).subscribe(
-      (newPost: Post) => {
-        if (!newPost) {
-          this.errEmptyPost = 'Failed to create post!';
-          return;
-        }
-        this.posts.unshift(newPost);
-        let temp = newPost.post_pfp.split("/")
-        newPost.post_pfp = "app-uploads/" + temp[temp.length - 1]
-        this.postForm.reset();
-        this.errEmptyPost = '';
-      },
-      err => {
-        this.errEmptyPost = err.message || 'Something went wrong';
-        console.error('Error creating post:', err);
-      }
-    );
-  }
+  //   this.postsService.createPosts(post, null).subscribe(
+  //     (newPost: Post) => {
+  //       if (!newPost) {
+  //         this.errEmptyPost = 'Failed to create post!';
+  //         return;
+  //       }
+  //       this.posts.unshift(newPost);
+  //       let temp = newPost.post_pfp.split("/")
+  //       newPost.post_pfp = "app-uploads/" + temp[temp.length - 1]
+  //       this.postForm.reset();
+  //       this.errEmptyPost = '';
+  //     },
+  //     err => {
+  //       this.errEmptyPost = err.message || 'Something went wrong';
+  //       console.error('Error creating post:', err);
+  //     }
+  //   );
+  // }
 
   submitComment(postId: number) {
     if (this.commentForm.invalid) {

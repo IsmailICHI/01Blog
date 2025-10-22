@@ -5,12 +5,12 @@ import { environment } from '../../../environments/environment';
 
 export interface Comment {
   id: number;
+  comment_pfp: string;
   content: string;
   creator: string;
   date: string; // or Date, depending on your API
   likes: number;
   postId: number;
-  comment_pfp: string;
   // comments: any[];
 }
 
