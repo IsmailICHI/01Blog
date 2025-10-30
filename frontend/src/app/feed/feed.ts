@@ -153,30 +153,7 @@ export class Feed implements OnInit {
       }
     );
   }
-  onFileChange(event: any): void {
-    const file = event.target.files[0]; // Get the first file selected
-    if (file) {
-      this.file = file;
-      this.postForm.patchValue({
-        file: file
-      });
-      this.postForm.get('file')?.updateValueAndValidity();
-      this.fileUrl = URL.createObjectURL(this.file);
-      // Determine type
-      if (this.isImage(file.name)) {
-        this.fileType = 'image';
-      } else if (this.isVideo(file.name)) {
-        this.fileType = 'video';
-      } else {
-        this.fileType = 'unknown';
-      }
-
-      // Generate preview using createObjectURL
-      if (this.fileType !== 'unknown') {
-        this.fileUrl = URL.createObjectURL(file);
-      }
-    }
-  }
+  
   submitPost() {
     if (this.postForm.invalid) {
       this.errEmptyPost = 'All fields are required!';
@@ -256,13 +233,7 @@ export class Feed implements OnInit {
   deletePost() {
 
   }
-  isImage(url: string) {
-    return /\.(jpg|jpeg|png|gif|webp)$/i.test(url);
-  }
-
-  isVideo(url: string) {
-    return /\.(mp4|webm|ogg|mov|avi)$/i.test(url);
-  }
+  
 
   public dateFormatter(time: string | number | Date): string {
     const now = new Date();

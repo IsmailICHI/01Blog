@@ -1,0 +1,97 @@
+.create-post {
+    display: flex;
+    /* justify-content: ; */
+    width: 50%;
+    flex-direction: column;
+    gap: 10px;
+    color: black;
+    padding: 15px;
+    margin: 50px auto 10px;
+    border-radius: 10px;
+    box-shadow: 1px 1px 10px 1px rgb(189, 189, 189);
+    box-sizing: border-box;
+    height: 80%;
+}
+
+.create-post div {
+    display: flex;
+    justify-content: space-evenly;
+}
+
+.create-post .butts {
+    display: flex;
+    gap: 20px;
+    justify-content: flex-end;
+    justify-self: center;
+}
+
+.publisher {
+    display: flex;
+    align-items: center;
+}
+
+.publisher img {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+}
+
+.create-post .butts {
+    display: flex;
+    gap: 20px;
+    justify-content: flex-end;
+}
+
+.publish {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    cursor: pointer;
+    width: 15%;
+    right: 0;
+    height: 40px;
+    border: none;
+    border-radius: 10px;
+    box-shadow: 1px 1px 10px 3px rgb(151, 151, 151);
+    transition: ease-in 0.3s;
+}
+
+/* .publish:hover {
+    background-color: rgb(255, 255, 255);
+    transition: ease-in 0.3s;
+} */
+
+textarea {
+    border-radius: 15px;
+    margin-left: 5%;
+    padding: 5px;
+    width: 90%;
+    height: 80%;
+    resize: none;
+    border: none;
+    font-size: 15px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+.post-title {
+    word-break: break-all;
+    line-break: anywhere;
+    word-wrap: break-word;
+    border-radius: 15px;
+    margin-left: 5%;
+    padding: 10px;
+    width: 73%;
+    border: none;
+    resize: none;
+    font-size: 15px;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+/****************/
+
+.publish input[type="file"] {
+    position: absolute;
+    opacity: 0%;
+    cursor: pointer;
+    font-size: 5px;
+}

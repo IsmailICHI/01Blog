@@ -8,6 +8,7 @@ import { Profile } from './profile/profile';
 import { Feed } from './feed/feed';
 import { authGuard } from './guards/auth-guard';
 import { PostDetailsComponent } from './post-details/post-details';
+import { CreatePost } from './create-post/create-post';
 // import { AuthGuard } from './middleware/auth-guard';
 
 export const routes: Routes = [
@@ -15,8 +16,9 @@ export const routes: Routes = [
     { path: 'home', component: HomePage, /* canActivate: [authGuard]  */ },
     { path: 'register', component: Register, },
     { path: 'profile', component: Profile, canActivate: [authGuard] },
-    { path: 'feed', component: Feed, canActivate: [authGuard]},
-    { path: 'post/:id', component: PostDetailsComponent,}
+    { path: 'feed', component: Feed, canActivate: [authGuard] },
+    { path: 'post/:id', component: PostDetailsComponent, },
+    { path: 'create', component: CreatePost, }
 ];
 
 @NgModule({
