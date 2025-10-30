@@ -1,12 +1,14 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, Injectable } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LogoutService } from '../services/logoutService/logout-service';
 import { Router } from '@angular/router';
 import { Posts, Post } from "../services/postsService/posts";
+import { AuthService } from '../services/authService/auth-service';
 
 // import { getpost}
 // import { Sidebar } from "../sidebar/sidebar";
 // import { getPosts } from '../services/posts'
+
 
 @Component({
   standalone: true,
@@ -18,7 +20,13 @@ import { Posts, Post } from "../services/postsService/posts";
 export class HomePage {
   err = ''
   posts: Post[] = [];
-  constructor(private postsService: Posts, private lougoutEvent: LogoutService, private router: Router) {
+  isAdmin: boolean = false;
+  constructor(public auth: AuthService, private postsService: Posts, private lougoutEvent: LogoutService, private router: Router, private cd: ChangeDetectorRef) {
+  }
+  ngOnInit(): void {
+    this.cd.detectChanges()
+    this.isAdmin = this.auth.isAdmin()
+    this.getPosts();
   }
   // public logoutEvent() {
   logout() {
@@ -34,6 +42,8 @@ export class HomePage {
     )
   }
   getPosts() {
+
+    // console.log("is that guy an admin ?", this.isAdmin)
     this.postsService.getPosts().subscribe(
       (res: Post[]) => {
         this.err = '';
@@ -51,7 +61,5 @@ export class HomePage {
       }
     )
   }
-  ngOnInit(): void {
-    this.getPosts();
-  }
+
 }

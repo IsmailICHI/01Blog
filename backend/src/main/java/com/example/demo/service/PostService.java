@@ -40,26 +40,45 @@ public class PostService {
 
     @Transactional
     public Post addFile(Post post, MultipartFile postFile) throws IOException {
-        // Handle profile picture upload
         if (postFile != null && !postFile.isEmpty()) {
-            String fileName = System.currentTimeMillis() + "_" + postFile.getOriginalFilename();
-            System.out.println("fiel name " + fileName);
-            Path uploadPath = Paths.get(UPLOADS_DIR);
+            System.out.println("----------------Post FIle is -----------\n" + postFile);
+            String contentType = postFile.getContentType();
+            String originalFilename = postFile.getOriginalFilename();
+            String fileName = System.currentTimeMillis() + "_" + originalFilename;
 
+            // Define base upload directory
+            Path baseUploadPath = Paths.get(UPLOADS_DIR);
+
+            // Determine target subdirectory based on file type
+            Path uploadPath;
+            // String relativePath; // this will be stored in DB
+            System.out.println("----------------Contenet type is -----------\n" + contentType);
+            if (contentType != null && contentType.startsWith("image/")) {
+                uploadPath = baseUploadPath.resolve("images");
+                // relativePath = "/images/" + fileName;
+            } else if (contentType != null && contentType.startsWith("video/")) {
+                uploadPath = baseUploadPath.resolve("videos");
+                // relativePath = "/videos/" + fileName;
+            } else {
+                throw new IOException("Unsupported file type: " + contentType);
+            }
+
+            // Ensure target directories exist
             if (!Files.exists(uploadPath)) {
                 Files.createDirectories(uploadPath);
-            } else {
-                Path filePath = uploadPath.resolve(fileName);
-                // System.out.println("file path " + filePath);
-                postFile.transferTo(filePath.toFile());
-                // System.out.println("File exists after save? " + Files.exists(filePath));
-                // Save the path in the user entity
-                post.setPostFile(filePath.toString());
             }
+
+            // Save file to the appropriate folder
+            Path filePath = uploadPath.resolve(fileName);
+            postFile.transferTo(filePath.toFile());
+
+            // Save relative path in DB
+            post.setPostFile(filePath.toString());
+
         } else {
             post.setPostFile("");
         }
-        // System.out.println("user name " + user);
+
         return postRepository.save(post);
     }
 

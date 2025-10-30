@@ -18,6 +18,8 @@ public interface UserRepository extends JpaRepository<Users, Long> {
     List<Users> findByUsernameNot(String username); // if filtering by username
 
     List<Users> findByUsername(String username);
+
+    List<Users> findRoleByUsername(String username);
 }
 
 // =============using row sql Queries=================

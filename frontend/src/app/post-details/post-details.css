@@ -18,7 +18,11 @@
     height: 70px;
     border-radius: 50%;
     border: 2px solid black;
-    box-shadow: 1px 4px 10px 1px rgba(177, 177, 177, 0.705);
+    /* box-shadow: 1px 4px 10px 1px rgba(177, 177, 177, 0.705); */
+}
+.container .post_image {
+    width: 50%;
+    height: 50%;
 }
 a {
     text-decoration: none;

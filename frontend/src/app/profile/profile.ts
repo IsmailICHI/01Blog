@@ -113,7 +113,7 @@ export class Profile implements OnInit {
         this.posts.map((post) => {
           console.log("post creator image in profile = ", post.post_pfp)
           let temp = post.post_pfp.split("/")
-          post.post_pfp = "app-uploads/" + temp[temp.length - 1]
+          post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
         })
         this.Totalposts = this.posts.length;
         this.commentsMap = {}; // reset comments map

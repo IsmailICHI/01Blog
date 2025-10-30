@@ -9,12 +9,12 @@ import java.util.Optional;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.ModelAttribute;
+// import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+// import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestParam;
+// import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -47,11 +47,11 @@ public class PostController {
     @PostMapping("/posts")
     public ResponseEntity<?> createPost(
             @RequestPart Post post,
-            @RequestPart("file") MultipartFile postFile,
+            @RequestPart(value = "file", required = false) MultipartFile postFile,
             @RequestHeader("Authorization") String authHeader) {
         // System.out.println("posts creation TRIGGERED");
         // System.out.println("auth => " + authHeader);
-        System.out.println("post =====================> \n" + post.getPostFile());
+        // System.out.println("post =====================> \n" + post.getPostFile());
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return ResponseEntity.status(401).body("Missing or invalid Authorization header");
@@ -69,7 +69,11 @@ public class PostController {
         // post_creator.toString());
 
         for (Users user : post_creator) {
-            post.setPost_pfp(user.getFile());
+            if (user.getFile().isEmpty()) {
+                post.setPost_pfp("");
+            } else {
+                post.setPost_pfp(user.getFile());
+            }
         }
         // Post newPost = postService()
         post.setDate(LocalDateTime.now());
@@ -78,8 +82,12 @@ public class PostController {
             return ResponseEntity.ok().body(false);
         }
         try {
-            Post newPost = postService.addFile(post, postFile);
-            System.out.println("the post with the file " + post.getPostFile());
+            Post newPost = post;
+            if (postFile != null) {
+                newPost = postService.addFile(post, postFile);
+            }
+            System.out.println("post with no file : \n" + newPost);
+            postService.save(newPost);
             return ResponseEntity.ok(newPost);
         } catch (Exception e) {
             return ResponseEntity.status(500).body(Map.of("Error: ", e.getMessage()));

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, effect, Signal } from '@angular/core';
 import { HomePage } from '../home-page/home-page';
 import { Post, Posts } from '../services/postsService/posts';
 import { ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,11 +9,15 @@ import { Router, NavigationEnd, ActivatedRoute, RouterLink } from '@angular/rout
 import { filter } from 'rxjs';
 import { Comment, Comments } from '../services/postsService/comment-service';
 import { ProfileService } from "../services/profileService/profile-service";
+import { } from "../login/login";
+// import { LoginData } from '../services/loginService/login-data';
+import { AuthService } from "../services/authService/auth-service"
+
 
 @Component({
   standalone: true,
   selector: 'app-feed',
-  imports: [HomePage, CommonModule, Sidebar, ReactiveFormsModule, RouterLink],
+  imports: [HomePage, CommonModule, Sidebar, ReactiveFormsModule],
   templateUrl: './feed.html',
   styleUrl: './feed.css'
 })
@@ -31,8 +35,12 @@ export class Feed implements OnInit {
   pfp = '';
   user: string | null = ''
   file!: File;
-
+  fileUrl!: string;
+  fileType!: string;
+  fileType2!: string;
+  isAdmin: boolean = false
   constructor(
+    private auth: AuthService,
     private fb: FormBuilder,
     private postsService: Posts,
     private commentsService: Comments,
@@ -52,7 +60,6 @@ export class Feed implements OnInit {
   }
   useQueryParams() {
     this.user = this.activeRoute.snapshot.paramMap.get('user');
-
     // If not found, try query param
     if (!this.user) {
       this.user = this.activeRoute.snapshot.queryParamMap.get('user');
@@ -61,6 +68,8 @@ export class Feed implements OnInit {
   }
   ngOnInit(): void {
     this.cd.detectChanges();
+    this.isAdmin = this.auth.isAdmin();
+    console.log("is the user admin =============>", this.isAdmin)
     // Load posts initially
     this.getPosts();
     this.profileService.getClientData(this.user).subscribe({
@@ -81,8 +90,12 @@ export class Feed implements OnInit {
       }
     });
   }
+  postData(id: Number) {
+    console.log(55555555555555555555555555555555555555555555555);
 
-  getPosts() {
+    this.router.navigate([`/post/${id}`])
+  }
+  async getPosts() {
     this.postsService.getPosts().subscribe(
       (res: Post[]) => {
         if (!res) {
@@ -94,11 +107,23 @@ export class Feed implements OnInit {
         this.err = '';
         this.posts = res;
         this.posts.map((post) => {
-          console.log("post creator image = ", post.post_pfp)
-          console.log("--File in post is = ", String(post.postFile).split('/').pop())
+          // console.log("post creator image = ", post.post_pfp)
+          // console.log("--File in post is = ", String(post.postFile).split('/').pop())
           let temp = post.post_pfp.split("/")
-          post.post_pfp = "app-uploads/" + temp[temp.length - 1]
+          post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
           post.postFilePath = String(post.postFile).split('/').pop() || '';
+          console.log("post File path ==========================+>", String(post.postFile))
+          const fileStr = String(post.postFile);
+          if (fileStr.includes("/images/")) {
+            console.log("the File is an image !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
+            post.fileType = 'image'
+          } else if (fileStr.includes("/videos/")) {
+            console.log("the File is an video !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
+            post.fileType = 'video'
+          } else {
+            post.fileType = "unknown"
+          }
+          console.log("-------------------------FileType : ", this.fileType2)
         })
         this.commentsMap = {}; // reset comments map
 
@@ -111,7 +136,7 @@ export class Feed implements OnInit {
               this.commentsMap[post.id].map((comment) => {
                 console.log("comment creator image = ", comment.comment_pfp)
                 let temp = comment.comment_pfp.split("/")
-                comment.comment_pfp = "app-uploads/" + temp[temp.length - 1]
+                comment.comment_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
               })
               this.cd.detectChanges(); // trigger change detection if needed
             },
@@ -136,6 +161,20 @@ export class Feed implements OnInit {
         file: file
       });
       this.postForm.get('file')?.updateValueAndValidity();
+      this.fileUrl = URL.createObjectURL(this.file);
+      // Determine type
+      if (this.isImage(file.name)) {
+        this.fileType = 'image';
+      } else if (this.isVideo(file.name)) {
+        this.fileType = 'video';
+      } else {
+        this.fileType = 'unknown';
+      }
+
+      // Generate preview using createObjectURL
+      if (this.fileType !== 'unknown') {
+        this.fileUrl = URL.createObjectURL(file);
+      }
     }
   }
   submitPost() {
@@ -152,9 +191,20 @@ export class Feed implements OnInit {
           return;
         }
         let temp = newPost.post_pfp.split("/")
-        newPost.post_pfp = "app-uploads/" + temp[temp.length - 1]
+        newPost.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
+        newPost.postFilePath = String(newPost.postFile).split("/").pop() || ''
+        if (newPost.postFilePath.includes("/images/")) {
+          newPost.fileType = 'image'
+        } else if (newPost.postFilePath.includes("/videos/")) {
+          newPost.fileType = 'video'
+        } else {
+          newPost.fileType = ''
+        }
         this.posts.unshift(newPost);
         this.postForm.reset();
+        this.fileUrl = ''
+        // this.fileType = ''
+        this.fileType2 = ''
         this.errEmptyPost = '';
       },
       err => {
@@ -185,7 +235,7 @@ export class Feed implements OnInit {
         this.cd.detectChanges();
 
         let temp = newComment.comment_pfp.split("/")
-        newComment.comment_pfp = "app-uploads/" + temp[temp.length - 1]
+        newComment.comment_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
         this.commentsMap[postId].unshift(newComment);
         this.commentForm.reset();
         this.errEmptyCom = '';
@@ -202,6 +252,16 @@ export class Feed implements OnInit {
   showComment(postId: number) {
     // Toggle comment section for that post
     this.shownPostId = this.shownPostId === postId ? null : postId;
+  }
+  deletePost() {
+
+  }
+  isImage(url: string) {
+    return /\.(jpg|jpeg|png|gif|webp)$/i.test(url);
+  }
+
+  isVideo(url: string) {
+    return /\.(mp4|webm|ogg|mov|avi)$/i.test(url);
   }
 
   public dateFormatter(time: string | number | Date): string {

@@ -61,7 +61,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Map<String, String>> login(@RequestBody Users user) {
+    public ResponseEntity<?> login(@RequestBody Users user) {
         System.out.println("Login request from: " + user.getUsername());
 
         Optional<Users> res = userService.login(user.getUsername(), user.getPassword());
@@ -72,8 +72,18 @@ public class AuthController {
 
         String jwt = jwtService.generateToken(res.get().getUsername());
 
+        List<Users> users = userService.findByRoleAdmin(user.getUsername());
+        boolean isAdmin = false;
+        for (Users admin : users) {
+            System.out.println("user is ===========> \n" + admin.getUsername());
+            System.out.println("role is ===========> \n" + admin.getRole());
+            if (admin.getRole().equalsIgnoreCase("admin")) {
+                isAdmin = true;
+            }
+            System.out.println(isAdmin);
+        }
         // ✅ Send token directly in response body
-        return ResponseEntity.ok(Map.of("token", jwt));
+        return ResponseEntity.ok(Map.of("token", jwt, "Admin", isAdmin));
     }
 
     @GetMapping("/profile")

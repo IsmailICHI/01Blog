@@ -31,7 +31,7 @@ export class ProfileService {
       tap((response) => {
         this.username = response.username;
         const temp = response.filepath.split("/");
-        this.filepath = "app-uploads/" + temp[temp.length - 1];
+        this.filepath = "app-uploads/pfp/" + temp[temp.length - 1];
       })
     );
   }

@@ -5,8 +5,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { Router } from '@angular/router';
 // import { BrowserModule } from '@angular/platform-browser';
 import { CommonModule } from '@angular/common';
-import { LogoutService } from '../services/logoutService/logout-service';
-
+import { AuthService } from "../services/authService/auth-service"
 @Component({
   // standalone: true,
   selector: 'app-login',
@@ -21,8 +20,8 @@ export class Login {
   response = '';
   errorMessage = '';
   jwt = '';
-  constructor(private loginService: LoginData, private logoutService: LogoutService, private router: Router) { }
-
+  isAdmin: boolean = false;
+  constructor(private loginService: LoginData, private router: Router, private auth: AuthService) { }
   login() {
     if (!this.username || !this.password) {
       this.errorMessage = 'Please enter your username and password!';
@@ -31,12 +30,12 @@ export class Login {
     try {
       this.loginService.login(this.username, this.password).subscribe(
         (res: any) => {
+          this.auth.setLoginData(res.Admin, res.token)
           // if (res.state) {
           console.log("valid resp ===> ", res)
+          this.isAdmin = res.Admin
           // this.response = `Server says: ${res.state}`;
           localStorage.setItem('token', res.token);
-          
-          
           this.router.navigate(['/feed']);
           // } else {
           // this.errorMessage = "invalid crid!!!"

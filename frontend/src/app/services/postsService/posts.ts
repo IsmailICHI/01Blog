@@ -14,6 +14,7 @@ export interface Post {
   post_pfp: string;
   postFile: File | null
   postFilePath: String;
+  fileType: String;
 }
 
 @Injectable({

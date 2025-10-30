@@ -149,7 +149,8 @@ html {
     height: auto;
     width: 5fr;
     /* background-color: rgb(255, 255, 255); */
-    background-color: transparent;
+    /* background-color: transparent; */
+    background-color: #3130367c;
     /* color: aliceblue; */
     box-shadow: 1px 1px 10px 1px rgb(161, 161, 161);
     border-radius: 10px;

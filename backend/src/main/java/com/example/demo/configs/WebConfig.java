@@ -16,9 +16,9 @@ public class WebConfig implements WebMvcConfigurer {
         // This tells Spring Boot:
         // "Whenever a request comes to /app-uploads/**, look in this folder on disk"
         registry.addResourceHandler("/app-uploads/**")
-                .addResourceLocations("file:/home/iichi/Desktop/01Blog_V2/backend/app-uploads/pfp/");
+                .addResourceLocations("file:/home/iichi/Desktop/01Blog_V2/backend/app-uploads/");
         // registry.addResourceHandler("/app-uploads/**")
-        //         .addResourceLocations("file:/home/iichi/Desktop/01Blog_V2/backend/app-uploads/posts/");
+        // .addResourceLocations("file:/home/iichi/Desktop/01Blog_V2/backend/app-uploads/posts/");
         // <-- replace this with your real absolute path (must end with /)
     }
 

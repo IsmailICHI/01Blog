@@ -33,12 +33,15 @@ public class UserService {
         return userRepository.findByUsername(username);
     }
 
+    public List<Users> findByRoleAdmin(String username) {
+        return userRepository.findRoleByUsername(username);
+    }
     // public String extractUsername(String token) {
-    //     return Jwts.parser()
-    //             .setSigningKey(SECRET_KEY)
-    //             .parseClaimsJws(token)
-    //             .getBody()
-    //             .getSubject(); // "sub" claim
+    // return Jwts.parser()
+    // .setSigningKey(SECRET_KEY)
+    // .parseClaimsJws(token)
+    // .getBody()
+    // .getSubject(); // "sub" claim
     // }
 
     @Transactional

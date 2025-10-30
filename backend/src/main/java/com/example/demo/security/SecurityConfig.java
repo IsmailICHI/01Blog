@@ -20,8 +20,8 @@ public class SecurityConfig implements WebMvcConfigurer {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("*").permitAll()
-                        .requestMatchers("/app-uploads/pfp/**").permitAll()
-                        .requestMatchers("/app-uploads/posts/**").permitAll()
+                        .requestMatchers("/app-uploads/**").permitAll()
+                        // .requestMatchers("/app-uploads/posts/**").permitAll()
                         .requestMatchers("post/*").permitAll()
                         .anyRequest().authenticated())
                 .logout(logout -> logout
@@ -38,8 +38,8 @@ public class SecurityConfig implements WebMvcConfigurer {
                 .addResourceHandler("/pfp/**")
                 .addResourceLocations("file:/home/iichi/Desktop/01Blog_V2/backend/app-uploads/pfp/");
 
-        registry
-                .addResourceHandler("/posts/**")
-                .addResourceLocations("file:/home/iichi/Desktop/01Blog_V2/backend/app-uploads/posts/");
+        // registry
+        //         .addResourceHandler("/posts/**")
+        //         .addResourceLocations("file:/home/iichi/Desktop/01Blog_V2/backend/app-uploads/posts/");
     }
 }

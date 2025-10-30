@@ -36,7 +36,7 @@ export class Sidebar implements OnInit {
         this.users = res
         this.users.map((user) => {
           let temp = user.filepath.split("/")
-          user.filepath = "app-uploads/" + temp[temp.length - 1]
+          user.filepath = "app-uploads/pfp/" + temp[temp.length - 1]
         })
         console.log('Users are:', this.users);
       },

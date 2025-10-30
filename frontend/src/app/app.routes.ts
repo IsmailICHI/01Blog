@@ -4,7 +4,6 @@ import { RouterModule, Routes } from '@angular/router';
 import { Login } from './login/login';
 import { HomePage } from './home-page/home-page';
 import { Register } from './register/register';
-import { AboutPage } from './about-page/about-page';
 import { Profile } from './profile/profile';
 import { Feed } from './feed/feed';
 import { authGuard } from './guards/auth-guard';
@@ -15,7 +14,6 @@ export const routes: Routes = [
     { path: '', component: Login, },
     { path: 'home', component: HomePage, /* canActivate: [authGuard]  */ },
     { path: 'register', component: Register, },
-    { path: 'about', component: AboutPage, },
     { path: 'profile', component: Profile, canActivate: [authGuard] },
     { path: 'feed', component: Feed, canActivate: [authGuard]},
     { path: 'post/:id', component: PostDetailsComponent,}

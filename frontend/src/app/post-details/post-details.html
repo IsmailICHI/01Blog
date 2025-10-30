@@ -1,10 +1,15 @@
 <app-home-page></app-home-page>
+@if (isLoading) {
+<div style="color: aliceblue;">
+    <h1>Post is Loading...</h1>
+</div>
+}
 @if (post) {
 <div class="container">
-    <h1>{{ post.title }}</h1>
+    <h1 style="word-break: break-all;">{{ post.title }}</h1>
     <p> {{ dateFormatter(post.date) }}</p>
     @if (post.post_pfp) {
-    <img class="pfp" [src]="'http://localhost:8080/app-uploads/' + post.post_pfp.split('/').pop()" alt="Profile"
+    <img class="pfp" [src]="'http://localhost:8080/app-uploads/pfp/' + post.post_pfp.split('/').pop()" alt="Profile"
         width="50">
     }
     <div>
@@ -21,6 +26,23 @@
     </div>
     <p><strong>Likes:</strong> {{ post.likes }}</p>
     <p class="content">{{ post.content }}</p>
+    @if (post.postFile) {
+    <div>
+        @if (post.fileType == 'image') {
+        <img [src]="post.postFilePath ? 'http://localhost:8080/app-uploads/posts/images/' + post.postFilePath : './user.png'"
+            class="post_image">
+        <!-- </div> -->
+        } @else if (post.fileType == 'video') {
+        <!-- <div> -->
+        <video
+            [src]="post.postFilePath ? 'http://localhost:8080/app-uploads/posts/videos/' + post.postFilePath : './user.png'"
+            controls class="post_image">
+        </video>
+        }
+    </div>
+    <!-- <img class="post_image"
+        [src]="'http://localhost:8080/app-uploads/posts/images/' + post.postFilePath.split('/').pop()" alt=""> -->
+    }
 </div>
 @if (post.comments) {
 <!-- <div>{{comments}}</div> -->
@@ -28,8 +50,8 @@
     <div class="content-inside">
         <div class="comment-creator">
             <picture>
-                <img [src]="comment.comment_pfp ? 'http://localhost:8080/app-uploads/' + comment.comment_pfp.split('/').pop()
-                    : '/user.png'" alt=" Profile Picture">
+                <img [src]="comment.comment_pfp ? 'http://localhost:8080/app-uploads/pfp/' + comment.comment_pfp.split('/').pop()
+                    : '/user.png'" alt=" comment Picture">
             </picture>
             <h4>{{comment.creator}}</h4>
             <p>{{dateFormatter(comment.date)}}</p>
@@ -45,9 +67,3 @@
 </div>
 }
 }
-
-<!-- <div *ngIf="!post"> -->
-<!-- @if (!post) {
-<p>Loading post...</p>
-} -->
-<!-- </div> -->
