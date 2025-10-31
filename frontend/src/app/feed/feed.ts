@@ -105,7 +105,7 @@ export class Feed implements OnInit {
           return;
         }
         this.err = '';
-        this.posts = res;
+        this.posts = res || [];
         this.posts.map((post) => {
           // console.log("post creator image = ", post.post_pfp)
           // console.log("--File in post is = ", String(post.postFile).split('/').pop())
@@ -153,7 +153,7 @@ export class Feed implements OnInit {
       }
     );
   }
-  
+
   submitPost() {
     if (this.postForm.invalid) {
       this.errEmptyPost = 'All fields are required!';
@@ -233,7 +233,7 @@ export class Feed implements OnInit {
   deletePost() {
 
   }
-  
+
 
   public dateFormatter(time: string | number | Date): string {
     const now = new Date();

@@ -27,7 +27,7 @@ export class Sidebar implements OnInit {
 
   getAllUsers() {
     this.cd.detectChanges();
-    this.usersService.getAllusers().subscribe(
+    this.usersService.getAllUsers().subscribe(
       (res: any) => {
         if (!res) {
           console.log('No users found');

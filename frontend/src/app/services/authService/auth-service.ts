@@ -1,5 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Injectable, signal } from '@angular/core';
+import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { catchError, map, Observable, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { jwtDecode } from 'jwt-decode';
@@ -15,20 +16,20 @@ interface JwtPayload {
 })
 export class AuthService {
   private readonly tokenKey = 'token';
-  constructor(private http: HttpClient) { }
+  private readonly isBrowser: boolean;
+  constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: object) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
+  }
 
   getToken(): string | null {
-    // if (typeof window !== 'undefined' && typeof localStorage !== 'undefined') {
-    // console.log("token in auth service ====> ", localStorage.getItem(this.tokenKey))
-    if (typeof localStorage !== 'undefined') {
-      return localStorage.getItem(this.tokenKey);
+    if (!this.isBrowser) {
+      return null;
     }
-    console.log("window ?", typeof window)
-    console.log("localStrge ?", typeof localStorage)
-    return null
-    // }
-    // return null;
-    // return localStorage.getItem(this.tokenKey);
+    try {
+      return localStorage.getItem(this.tokenKey);
+    } catch {
+      return null;
+    }
   }
 
   getRole(): string | null {

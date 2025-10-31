@@ -1,9 +1,10 @@
-import { ChangeDetectorRef, Component, Injectable } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LogoutService } from '../services/logoutService/logout-service';
 import { Router } from '@angular/router';
 import { Posts, Post } from "../services/postsService/posts";
 import { AuthService } from '../services/authService/auth-service';
+import { isPlatformBrowser } from '@angular/common';
 
 // import { getpost}
 // import { Sidebar } from "../sidebar/sidebar";
@@ -17,11 +18,16 @@ import { AuthService } from '../services/authService/auth-service';
   templateUrl: './home-page.html',
   styleUrl: './home-page.css'
 })
+
+
 export class HomePage {
   err = ''
   posts: Post[] = [];
   isAdmin: boolean = false;
-  constructor(public auth: AuthService, private postsService: Posts, private lougoutEvent: LogoutService, private router: Router, private cd: ChangeDetectorRef) {
+  private readonly isBrowser: boolean;
+
+  constructor(@Inject(PLATFORM_ID) private platformId: object, public auth: AuthService, private postsService: Posts, private lougoutEvent: LogoutService, private router: Router, private cd: ChangeDetectorRef) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
   }
   ngOnInit(): void {
     this.cd.detectChanges()
