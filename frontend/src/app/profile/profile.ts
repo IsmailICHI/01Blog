@@ -55,11 +55,11 @@ export class Profile implements OnInit {
   useQueryParams() {
 
     this.activeRoute.queryParamMap.subscribe((params: ParamMap) => {
-      console.log('Query parameter "myParam" changed to:', params.get('myParam'));
+      // console.log('Query parameter "myParam" changed to:', params.get('myParam'));
       // You can access all query parameters using params.keys and params.get()
       params.keys.forEach(key => {
         this.user = params.get(key)
-        console.log(`key is : ${key}: ${params.get(key)}`);
+        // console.log(`key is : ${key}: ${params.get(key)}`);
       });
     });
     // If not found, try query param
@@ -84,7 +84,7 @@ export class Profile implements OnInit {
         console.error('Profile load failed:', err);
       }
     });
-    console.log("not found ? ==> ", this.userNotFound)
+    // console.log("not found ? ==> ", this.userNotFound)
     // Reload posts on route navigation to /feed
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
@@ -111,7 +111,7 @@ export class Profile implements OnInit {
         this.posts = res;
         // this.cd.detectChanges();
         this.posts.map((post) => {
-          console.log("post creator image in profile = ", post.post_pfp)
+          // console.log("post creator image in profile = ", post.post_pfp)
           let temp = post.post_pfp.split("/")
           post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
         })
@@ -123,7 +123,7 @@ export class Profile implements OnInit {
           this.commentsService.getcomments(post.id).subscribe(
             (comments: Comment[]) => {
               this.commentsMap[post.id] = comments || [];
-              console.log("comments map ==> ", this.commentsMap)
+              // console.log("comments map ==> ", this.commentsMap)
               this.cd.detectChanges(); // trigger change detection if needed
 
             },

@@ -10,6 +10,7 @@ export class LoginData {
   constructor(private http: HttpClient) {
   }
   login(username: string, password: string) {
+    console.log(environment.apiUrl)
     return this.http.post(`${environment.apiUrl}/login`, { username, password }, { responseType: 'json', withCredentials: true })
   }
 }

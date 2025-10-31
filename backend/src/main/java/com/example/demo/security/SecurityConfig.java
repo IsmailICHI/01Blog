@@ -5,8 +5,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import com.example.demo.filter.JwtAuthFilter;
 
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -15,14 +18,25 @@ import jakarta.servlet.http.HttpServletResponse;
 public class SecurityConfig implements WebMvcConfigurer {
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
+                // .authorizeHttpRequests(auth -> auth
+                // .requestMatchers("*").permitAll()
+                // .requestMatchers("/admin/**").hasRole("ADMIN")
+                // .requestMatchers("/app-uploads/**").permitAll()
+                // // .requestMatchers("/app-uploads/posts/**").permitAll()
+                // .requestMatchers("post/*").permitAll()
+                // .anyRequest().authenticated())
+                .cors(cors -> {
+                })
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("*").permitAll()
-                        .requestMatchers("/app-uploads/**").permitAll()
-                        // .requestMatchers("/app-uploads/posts/**").permitAll()
-                        .requestMatchers("post/*").permitAll()
+                        .requestMatchers("/api/login", "/api/register", "/api/logout", "/api/validate",
+                                "/app-uploads/**","/api/users")
+                        .permitAll()
+                        .requestMatchers("/api/posts/**", "/api/comments").permitAll()
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .logout(logout -> logout
                         .logoutUrl("/spring-logout") // avoid conflict with your custom /logout
@@ -39,7 +53,7 @@ public class SecurityConfig implements WebMvcConfigurer {
                 .addResourceLocations("file:/home/iichi/Desktop/01Blog_V2/backend/app-uploads/pfp/");
 
         // registry
-        //         .addResourceHandler("/posts/**")
-        //         .addResourceLocations("file:/home/iichi/Desktop/01Blog_V2/backend/app-uploads/posts/");
+        // .addResourceHandler("/posts/**")
+        // .addResourceLocations("file:/home/iichi/Desktop/01Blog_V2/backend/app-uploads/posts/");
     }
 }

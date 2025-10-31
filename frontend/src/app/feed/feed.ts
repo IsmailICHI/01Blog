@@ -63,13 +63,13 @@ export class Feed implements OnInit {
     // If not found, try query param
     if (!this.user) {
       this.user = this.activeRoute.snapshot.queryParamMap.get('user');
-      console.log("query params in feed = ", this.user)
+      // console.log("query params in feed = ", this.user)
     }
   }
   ngOnInit(): void {
     this.cd.detectChanges();
-    this.isAdmin = this.auth.isAdmin();
-    console.log("is the user admin =============>", this.isAdmin)
+    // this.isAdmin = this.auth.isAdmin();
+    // console.log("is the user admin =============>", this.isAdmin)
     // Load posts initially
     this.getPosts();
     this.profileService.getClientData(this.user).subscribe({
@@ -91,7 +91,7 @@ export class Feed implements OnInit {
     });
   }
   postData(id: Number) {
-    console.log(55555555555555555555555555555555555555555555555);
+    // console.log(55555555555555555555555555555555555555555555555);
 
     this.router.navigate([`/post/${id}`])
   }
@@ -112,18 +112,18 @@ export class Feed implements OnInit {
           let temp = post.post_pfp.split("/")
           post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
           post.postFilePath = String(post.postFile).split('/').pop() || '';
-          console.log("post File path ==========================+>", String(post.postFile))
+          // console.log("post File path ==========================+>", String(post.postFile))
           const fileStr = String(post.postFile);
           if (fileStr.includes("/images/")) {
-            console.log("the File is an image !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
+            // console.log("the File is an image !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
             post.fileType = 'image'
           } else if (fileStr.includes("/videos/")) {
-            console.log("the File is an video !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
+            // console.log("the File is an video !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
             post.fileType = 'video'
           } else {
             post.fileType = "unknown"
           }
-          console.log("-------------------------FileType : ", this.fileType2)
+          // console.log("-------------------------FileType : ", this.fileType2)
         })
         this.commentsMap = {}; // reset comments map
 
@@ -132,9 +132,9 @@ export class Feed implements OnInit {
           this.commentsService.getcomments(post.id).subscribe(
             (comments: Comment[]) => {
               this.commentsMap[post.id] = comments || [];
-              console.log("comments map ==> ", this.commentsMap)
+              // console.log("comments map ==> ", this.commentsMap)
               this.commentsMap[post.id].map((comment) => {
-                console.log("comment creator image = ", comment.comment_pfp)
+                // console.log("comment creator image = ", comment.comment_pfp)
                 let temp = comment.comment_pfp.split("/")
                 comment.comment_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
               })
@@ -160,7 +160,7 @@ export class Feed implements OnInit {
       return;
     }
     const post: Post = this.postForm.value;
-    console.log("---new post with file : ", post)
+    // console.log("---new post with file : ", post)
     this.postsService.createPosts(post, this.file).subscribe(
       (newPost: Post) => {
         if (!newPost) {

@@ -10,7 +10,7 @@ package com.example.demo.controllers;
 // // allowedHeaders = { "Authorization","Content-Type" }) // No need for allowCredentials now
 
 // public class ProfileController {
-//     // @GetMapping("/profile")
+//     // @GetMapping("/api/profile")
 //     public void getProfile(@RequestParam(name = "user", required = false) String username) {
 //         System.out.println("=============Received username==========:\n" + username);
 //         // return "Received username: " + username;

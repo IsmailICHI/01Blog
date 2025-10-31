@@ -24,7 +24,7 @@ export class Comments {
   constructor(private http: HttpClient) {
   }
   public createComment(comment: Comment) {
-    console.log("comment in service ==> ", comment)
+    // console.log("comment in service ==> ", comment)
     const token = localStorage.getItem('token');
     // const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
     const headers = new HttpHeaders({

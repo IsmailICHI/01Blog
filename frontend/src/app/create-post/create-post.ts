@@ -56,7 +56,7 @@ export class CreatePost implements OnInit {
       return;
     }
     const post: Post = this.postForm.value;
-    console.log("---new post with file : ", post)
+    // console.log("---new post with file : ", post)
     this.postsService.createPosts(post, this.file).subscribe(
       (newPost: Post) => {
         if (!newPost) {

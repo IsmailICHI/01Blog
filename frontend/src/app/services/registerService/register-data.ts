@@ -11,7 +11,7 @@ export class RegisterData {
   constructor(private http: HttpClient) {
   }
   register(data: FormData) {
-    console.log("data", data.getAll("file"))
+    // console.log("data", data.getAll("file"))
     return this.http.post(`${environment.apiUrl}/register`, data)
   }
 }

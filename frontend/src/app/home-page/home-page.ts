@@ -26,6 +26,7 @@ export class HomePage {
   ngOnInit(): void {
     this.cd.detectChanges()
     this.isAdmin = this.auth.isAdmin()
+    console.log("is Admin ? ", this.isAdmin)
     this.getPosts();
   }
   // public logoutEvent() {
@@ -34,6 +35,7 @@ export class HomePage {
       (res: any) => {
         console.log("logout valid !!!!!!!!!!!", res.message);
         localStorage.removeItem('token');
+        // localStorage.removeItem('Admin');
         this.router.navigate([""]);
       },
       (err) => {
@@ -50,7 +52,7 @@ export class HomePage {
         if (res.length == 0) {
           this.err = "No posts availabe!"
         } else {
-          console.log("posts ===> ", res)
+          // console.log("posts ===> ", res)
           this.posts = res;
           // this.Totalposts = this.posts.length;
         }

@@ -27,13 +27,13 @@ export class Posts {
   constructor(private http: HttpClient) {
   }
   public createPosts(post: Post, postFile: File) {
-    console.log("post in service ==> ", post)
+    // console.log("post in service ==> ", post)
     const formData = new FormData();
     formData.append('post', new Blob([JSON.stringify(post)], { type: 'application/json' }));
     // formData.append('content', post.content);
     // Add any additional fields required by the Post class
     formData.append('file', postFile);  // "file" must match @RequestParam("file")
-    console.log("form data :", formData)
+    // console.log("form data :", formData)
     const token = localStorage.getItem('token');
     // const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
     const headers = new HttpHeaders({

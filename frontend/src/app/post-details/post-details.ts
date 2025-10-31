@@ -51,10 +51,10 @@ export class PostDetailsComponent {
             this.post = data
             this.post.postFilePath = String(this.post.postFile).split('/').pop() || '';
             if (String(this.post.postFile).includes("/images/")) {
-              console.log("the File is an image !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
+              // console.log("the File is an image !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
               this.fileType2 = 'image'
             } else if (String(this.post.postFile).includes("/videos/")) {
-              console.log("the File is an video !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
+              // console.log("the File is an video !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
               this.fileType2 = 'video'
             } else {
               this.fileType2 = "unknown"
@@ -62,7 +62,7 @@ export class PostDetailsComponent {
             this.comments = data.comments
             this.isLoading = false
             this.cd.detectChanges();
-            console.log(`----------post data with id = ${this.postId} : `, data)
+            // console.log(`----------post data with id = ${this.postId} : `, data)
           },
           error: (err: Error) => console.error('Post not found:', err)
 

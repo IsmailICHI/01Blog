@@ -22,7 +22,7 @@ export class Login {
   jwt = '';
   isAdmin: boolean = false;
   constructor(private loginService: LoginData, private router: Router, private auth: AuthService) { }
-  login() {
+  async login() {
     if (!this.username || !this.password) {
       this.errorMessage = 'Please enter your username and password!';
       return;
@@ -30,16 +30,18 @@ export class Login {
     try {
       this.loginService.login(this.username, this.password).subscribe(
         (res: any) => {
-          this.auth.setLoginData(res.Admin, res.token)
-          // if (res.state) {
           console.log("valid resp ===> ", res)
-          this.isAdmin = res.Admin
-          // this.response = `Server says: ${res.state}`;
-          localStorage.setItem('token', res.token);
+          try {
+            const token = localStorage.getItem('token')
+            if (!token) {
+              console.log("token is NOOOOT present !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
+              localStorage.setItem('token', res.token);
+            }
+          } catch (error) {
+            localStorage.setItem('token', res.token);
+          }
+          console.log("token is present !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
           this.router.navigate(['/feed']);
-          // } else {
-          // this.errorMessage = "invalid crid!!!"
-          // }
         },
         (err) => {
           console.error(err)

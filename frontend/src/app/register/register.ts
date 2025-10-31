@@ -57,7 +57,7 @@ export class Register {
     this.registerService.register(formData).subscribe(
       (res: any) => {
         this.response = `Registration Successful: ${res}`;
-        console.log("res is ==> ", res);
+        // console.log("res is ==> ", res);
         this.router.navigate(['/']); // Navigate to the feed page after successful registration
       },
       (err) => {

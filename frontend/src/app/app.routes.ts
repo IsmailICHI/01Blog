@@ -9,21 +9,34 @@ import { Feed } from './feed/feed';
 import { authGuard } from './guards/auth-guard';
 import { PostDetailsComponent } from './post-details/post-details';
 import { CreatePost } from './create-post/create-post';
+import { AdminDashboard } from './admin-dashboard/admin-dashboard';
+import { adminGuardGuard } from './guards/admin/admin-guard-guard';
+import { HTTP_INTERCEPTORS } from '@angular/common/http';
+import { JwtInterceptor } from "./interceptor/validitor-interceptor";
 // import { AuthGuard } from './middleware/auth-guard';
 
 export const routes: Routes = [
     { path: '', component: Login, },
-    { path: 'home', component: HomePage, /* canActivate: [authGuard]  */ },
+    { path: 'home', component: HomePage, },
     { path: 'register', component: Register, },
     { path: 'profile', component: Profile, canActivate: [authGuard] },
     { path: 'feed', component: Feed, canActivate: [authGuard] },
     { path: 'post/:id', component: PostDetailsComponent, },
-    { path: 'create', component: CreatePost, }
+    { path: 'create', component: CreatePost, },
+    { path: 'admin', component: AdminDashboard, canActivate: [adminGuardGuard] },
+
 ];
 
 @NgModule({
     declarations: [],
     imports: [RouterModule.forRoot(routes)],
-    exports: [RouterModule]
+    exports: [RouterModule],
+    providers: [
+        {
+            provide: HTTP_INTERCEPTORS,
+            useClass: JwtInterceptor,
+            multi: true
+        }
+    ],
 })
 export class AppRoutingModule { }

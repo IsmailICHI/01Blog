@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -25,6 +26,7 @@ import com.example.demo.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
+@RequestMapping("/api")
 @CrossOrigin(origins = "http://localhost:4200", allowCredentials = "true", allowedHeaders = { "Authorization",
         "Content-Type" }) // No need for allowCredentials now
 public class AuthController {
@@ -70,20 +72,22 @@ public class AuthController {
             return ResponseEntity.status(401).body(Map.of("error", "Invalid credentials"));
         }
 
-        String jwt = jwtService.generateToken(res.get().getUsername());
-
-        List<Users> users = userService.findByRoleAdmin(user.getUsername());
-        boolean isAdmin = false;
-        for (Users admin : users) {
-            System.out.println("user is ===========> \n" + admin.getUsername());
-            System.out.println("role is ===========> \n" + admin.getRole());
-            if (admin.getRole().equalsIgnoreCase("admin")) {
-                isAdmin = true;
-            }
-            System.out.println(isAdmin);
-        }
-        // ✅ Send token directly in response body
-        return ResponseEntity.ok(Map.of("token", jwt, "Admin", isAdmin));
+        // String jwt = jwtService.generateToken(res.get().getUsername());
+        String jwt = jwtService.generateToken(res.get().getUsername(), res.get().getRole());
+        boolean isAdmin = res.get().getRole().equalsIgnoreCase("admin");
+        return ResponseEntity.ok(Map.of("token", jwt, "isAdmin", isAdmin));
+        // List<Users> users = userService.findByRoleAdmin(user.getUsername());
+        // boolean isAdmin = false;
+        // for (Users admin : users) {
+        // System.out.println("user is ===========> \n" + admin.getUsername());
+        // System.out.println("role is ===========> \n" + admin.getRole());
+        // if (admin.getRole().equalsIgnoreCase("admin")) {
+        // isAdmin = true;
+        // }
+        // System.out.println(isAdmin);
+        // }
+        // // ✅ Send token directly in response body
+        // return ResponseEntity.ok(Map.of("token", jwt, "Admin", isAdmin));
     }
 
     @GetMapping("/profile")
