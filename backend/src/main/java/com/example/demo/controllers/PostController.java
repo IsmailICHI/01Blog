@@ -7,14 +7,19 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.web.header.Header;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 // import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 // import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 // import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,10 +27,12 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.example.demo.model.Comment;
 import com.example.demo.model.Post;
+import com.example.demo.model.Reports;
 import com.example.demo.model.Users;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.security.JwtService;
 import com.example.demo.service.PostService;
+import com.example.demo.service.ReportService;
 
 @RestController
 @RequestMapping("/api")
@@ -36,12 +43,17 @@ public class PostController {
     private final PostService postService;
     private final JwtService jwtService;
     private final UserRepository userRepository;
+    private final ReportService reportService;
     // private final JwtAuthFilter jwtAuthFilter;
 
-    public PostController(PostService postService, JwtService jwtService, UserRepository userRepository) {
+    public PostController(PostService postService,
+            JwtService jwtService,
+            UserRepository userRepository,
+            ReportService reportService) {
         this.postService = postService;
         this.jwtService = jwtService;
         this.userRepository = userRepository;
+        this.reportService = reportService;
         // this.jwtAuthFilter = jwtAuthFilter;
 
     }
@@ -98,6 +110,30 @@ public class PostController {
     }
 
     @GetMapping("/posts")
+    public ResponseEntity<?> getAllPosts(@RequestHeader("Authorization") String authHeader) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.status(401).body("Missing or invalid Authorization header");
+        }
+
+        String token = authHeader.substring(7);
+        if (!jwtService.isTokenValid(token)) {
+            return ResponseEntity.status(401).body("Invalid token");
+        }
+
+        String username = jwtService.extractUsername(token);
+
+        // Get posts created by the logged-in user
+        List<Post> myPosts = postService.getPostsByCreator(username);
+
+        if (myPosts.isEmpty()) {
+            return ResponseEntity.ok(false);
+        } else {
+            Collections.reverse(myPosts); // optional: latest first
+            return ResponseEntity.ok(myPosts);
+        }
+    }
+
+    @GetMapping("/posts/all")
     public ResponseEntity<?> getAllPosts() {
         List<Post> posts = postService.getAllPosts();
         if (posts.isEmpty()) {
@@ -124,4 +160,104 @@ public class PostController {
             return ResponseEntity.status(404).body("Post not found");
         }
     }
+
+    // delete
+    @DeleteMapping("/post/delete/{id}")
+    public ResponseEntity<?> deletePostById(
+            @PathVariable Long id,
+            @RequestHeader("Authorization") String authHeader) {
+
+        System.out.println("*********************** delete post triggered *****************************");
+
+        // 🔒 Validate token
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.status(401).body("Missing or invalid Authorization header");
+        }
+
+        String token = authHeader.substring(7);
+        if (!jwtService.isTokenValid(token)) {
+            return ResponseEntity.status(401).body("Invalid token");
+        }
+
+        String username = jwtService.extractUsername(token);
+
+        // 🔍 Find the post
+        Optional<Post> existingPostOpt = postService.getPostById(id);
+        if (existingPostOpt.isEmpty()) {
+            System.out.println("---------Not Found-------------- " + id);
+            return ResponseEntity.status(404).body("Post not found");
+        }
+
+        Post existingPost = existingPostOpt.get();
+
+        // 🛑 Only allow creator or admin to delete
+        if (!existingPost.getCreator().equals(username) && !jwtService.hasRole(token, "ADMIN")) {
+            return ResponseEntity.status(403).body("You are not allowed to delete this post");
+        }
+
+        try {
+            postService.deletePostById(id);
+            System.out.println("---------Post deleted-------------- " + id);
+            return ResponseEntity.ok(Map.of("message", "Post deleted successfully"));
+        } catch (Exception e) {
+            System.out.println("---------Delete error-------------- " + e.getMessage());
+            return ResponseEntity.status(500).body(Map.of("error", e.getMessage()));
+        }
+    }
+
+    @PutMapping("/edit/{id}")
+    public ResponseEntity<?> updatePost(
+            @PathVariable Long id,
+            @RequestPart Post updatedPost,
+            @RequestPart(value = "file", required = false) MultipartFile newFile,
+            @RequestHeader("Authorization") String authHeader) {
+        System.out.println(updatedPost);
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.status(401).body("Missing or invalid Authorization header");
+        }
+
+        String token = authHeader.substring(7);
+        if (!jwtService.isTokenValid(token)) {
+            return ResponseEntity.status(401).body("Invalid token");
+        }
+
+        String username = jwtService.extractUsername(token);
+        Optional<Post> existingPostOpt = postService.getPostById(id);
+        System.out.println("------------------------post existing :\n" + existingPostOpt);
+        if (existingPostOpt.isEmpty()) {
+            return ResponseEntity.status(404).body("Post not found");
+        }
+
+        Post existingPost = existingPostOpt.get();
+
+        if (!existingPost.getCreator().equals(username)) {
+            return ResponseEntity.status(403).body(Map.of("message", "You are not allowed to update this post."));
+        }
+
+        try {
+            if (updatedPost != null) {
+
+                // Update fields on the existing, managed entity
+                existingPost.setTitle(updatedPost.getTitle());
+                existingPost.setContent(updatedPost.getContent());
+                existingPost.setDate(LocalDateTime.now());
+
+                // Handle new file upload if provided
+                if (newFile != null && !newFile.isEmpty()) {
+                    existingPost = postService.addFile(existingPost, newFile);
+                }
+
+                // Persist updates
+                Post savedPost = postService.save(existingPost);
+
+                return ResponseEntity.ok(savedPost);
+            } else {
+                System.out.println("\n==========the updated post is not present ===========\n");
+                return ResponseEntity.status(404).body(Map.of("Error", "the updated post is not present"));
+            }
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of("Error", e.getMessage()));
+        }
+    }
+
 }

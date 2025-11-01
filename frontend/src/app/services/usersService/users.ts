@@ -1,6 +1,8 @@
-// import { HttpClient, HttpHeaders } from '@angular/common/http';
-// import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
-// import { environment } from '../../../environments/environment';
+
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { environment } from '../../../environments/environment';
 
 export interface User {
   id: number;
@@ -11,27 +13,6 @@ export interface User {
 }
 
 
-// @Injectable({
-//   providedIn: 'root'
-// })
-// export class Users {
-//   // private baseUrl = 'http://localhost:8080';
-//   users = [];
-
-//   constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: object) {
-
-//   }
-//   private headers = new HttpHeaders({
-//     'Authorization': `Bearer ${localStorage.getItem("token")}`
-//   });
-//   getAllusers() {
-//     return this.http.get<User[]>(`${environment.apiUrl}/users`, { responseType: 'json', headers: this.headers })
-//   }
-// }
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { environment } from '../../../environments/environment';
 // import { User } from './user.model'; // optional, if you extract it
 
 @Injectable({

@@ -1,15 +1,18 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Post, Posts } from '../services/postsService/posts';
 // import { Router } from 'express';
 import { ProfileService } from '../services/profileService/profile-service';
 import { HomePage } from '../home-page/home-page';
+import { ActivatedRoute, Route } from '@angular/router';
+import { PostDetailsService } from '../services/postsService/post-details-service';
+// import { Router } from 'express';
 
 @Component({
   standalone: true,
   selector: 'app-create-post',
-  imports: [CommonModule, ReactiveFormsModule,HomePage],
+  imports: [CommonModule, ReactiveFormsModule, HomePage,],
   templateUrl: './create-post.html',
   styleUrl: './create-post.css'
 })
@@ -18,19 +21,24 @@ export class CreatePost implements OnInit {
   err = '';
   errEmptyPost = '';
   file!: File;
-  fileUrl!: string;
+  fileUrl!: String;
   fileType!: string;
   fileType2!: string;
   posts: Post[] = [];
   pfp = ''
   username = ''
   user: string | null = ''
-
+  isEditMode: boolean = false;
+  EditTitle: string = '';
+  EditContent: string = '';
+  edit_postId = '';
   constructor(
     private fb: FormBuilder,
     private postsService: Posts,
     private profileService: ProfileService,
-
+    private cd: ChangeDetectorRef,
+    private route: ActivatedRoute,
+    private postDetailsService: PostDetailsService
   ) {
     this.postForm = this.fb.group({
       title: ['', Validators.required],
@@ -40,6 +48,16 @@ export class CreatePost implements OnInit {
 
   }
   ngOnInit(): void {
+    const currentRoute = this.route.snapshot.routeConfig?.path;
+    this.edit_postId = this.route.snapshot.paramMap.get('id') || '';
+    console.log("curr route = ", currentRoute)
+    if (currentRoute?.startsWith("edit")) {
+      this.isEditMode = true;
+    } else {
+      this.isEditMode = false
+    }
+    console.log("isEditMode ? == ", this.isEditMode);
+
     this.profileService.getClientData(this.user).subscribe({
       next: () => {
         this.username = this.profileService.username;
@@ -49,7 +67,31 @@ export class CreatePost implements OnInit {
         console.error('Profile load failed:', err);
       }
     });
+    this.loadPost(Number(this.edit_postId))
+    this.cd.detectChanges()
   }
+  loadPost(id: number): void {
+    console.log("edit the post id = ", id)
+    this.postDetailsService.getPostById(id).subscribe({
+      next: (post: Post) => {
+        // ✅ This is the key line that fills in the form
+        this.postForm.patchValue({
+          title: post.title,
+          content: post.content
+        });
+        // console.log("title : ", this.postForm)
+        // ✅ Show existing media preview
+        if (post.postFilePath) {
+          this.fileUrl = post.postFilePath.startsWith('http')
+            ? post.postFilePath
+            : 'http://localhost:8080/' + post.postFilePath;
+          this.fileType = post.fileType.toString();
+        }
+      },
+      error: (err) => console.error('Error loading post:', err)
+    });
+  }
+
   submitPost() {
     if (this.postForm.invalid) {
       this.errEmptyPost = 'All fields are required!';
@@ -57,34 +99,68 @@ export class CreatePost implements OnInit {
     }
     const post: Post = this.postForm.value;
     // console.log("---new post with file : ", post)
-    this.postsService.createPosts(post, this.file).subscribe(
-      (newPost: Post) => {
-        if (!newPost) {
-          this.errEmptyPost = 'Failed to create post!';
-          return;
+    if (this.isEditMode) {
+      this.postsService.updatePost(Number(this.edit_postId), post, this.file).subscribe(
+        (editPost: Post) => {
+          if (!editPost) {
+            this.errEmptyPost = 'Failed to create post!';
+            return;
+          }
+          let temp = editPost.post_pfp.split("/")
+          editPost.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
+          editPost.postFilePath = String(editPost.postFile).split("/").pop() || ''
+          if (editPost.postFilePath.includes("/images/")) {
+            editPost.fileType = 'image'
+          } else if (editPost.postFilePath.includes("/videos/")) {
+            editPost.fileType = 'video'
+          } else {
+            editPost.fileType = ''
+          }
+          this.posts.unshift(editPost);
+          this.postForm.reset();
+          this.fileUrl = ''
+          // this.fileType = ''
+          this.fileType2 = ''
+          this.errEmptyPost = '';
+        },
+        (err) => {
+          this.errEmptyPost = err.message || 'Something went wrong';
+          console.error('Error updating post:', err);
         }
-        let temp = newPost.post_pfp.split("/")
-        newPost.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
-        newPost.postFilePath = String(newPost.postFile).split("/").pop() || ''
-        if (newPost.postFilePath.includes("/images/")) {
-          newPost.fileType = 'image'
-        } else if (newPost.postFilePath.includes("/videos/")) {
-          newPost.fileType = 'video'
-        } else {
-          newPost.fileType = ''
+      )
+    } else {
+
+
+
+      this.postsService.createPosts(post, this.file).subscribe(
+        (newPost: Post) => {
+          if (!newPost) {
+            this.errEmptyPost = 'Failed to create post!';
+            return;
+          }
+          let temp = newPost.post_pfp.split("/")
+          newPost.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
+          newPost.postFilePath = String(newPost.postFile).split("/").pop() || ''
+          if (newPost.postFilePath.includes("/images/")) {
+            newPost.fileType = 'image'
+          } else if (newPost.postFilePath.includes("/videos/")) {
+            newPost.fileType = 'video'
+          } else {
+            newPost.fileType = ''
+          }
+          this.posts.unshift(newPost);
+          this.postForm.reset();
+          this.fileUrl = ''
+          // this.fileType = ''
+          this.fileType2 = ''
+          this.errEmptyPost = '';
+        },
+        err => {
+          this.errEmptyPost = err.message || 'Something went wrong';
+          console.error('Error creating post:', err);
         }
-        this.posts.unshift(newPost);
-        this.postForm.reset();
-        this.fileUrl = ''
-        // this.fileType = ''
-        this.fileType2 = ''
-        this.errEmptyPost = '';
-      },
-      err => {
-        this.errEmptyPost = err.message || 'Something went wrong';
-        console.error('Error creating post:', err);
-      }
-    );
+      );
+    }
   }
   onFileChange(event: any): void {
     const file = event.target.files[0]; // Get the first file selected

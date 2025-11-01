@@ -33,9 +33,12 @@ public class SecurityConfig implements WebMvcConfigurer {
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/login", "/api/register", "/api/logout", "/api/validate",
-                                "/app-uploads/**","/api/users")
+                                "/app-uploads/**", "/api/users")
                         .permitAll()
                         .requestMatchers("/api/posts/**", "/api/comments").permitAll()
+                        .requestMatchers("/api/post/**").permitAll() // "/api/edit/**"
+                        .requestMatchers("/api/edit/**").permitAll() // "/api/edit/**"
+                        .requestMatchers("/api/report/**").permitAll() // "/api/edit/**"
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .logout(logout -> logout

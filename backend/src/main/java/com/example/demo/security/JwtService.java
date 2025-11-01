@@ -13,50 +13,34 @@ import io.jsonwebtoken.security.Keys;
 @Service
 public class JwtService {
 
-    // Secret key for signing tokens (in production, keep this safe and out of code)
-    // private final Key SECRET_KEY = Keys.secretKeyFor(SignatureAlgorithm.HS256);;
     private final Key SECRET_KEY = Keys.secretKeyFor(SignatureAlgorithm.HS256);
-    // Token validity: 24 hours
-    private final long EXPIRATION_TIME = 24 * 60 * 60 * 1000; // milliseconds
+    private final long EXPIRATION_TIME = 24 * 60 * 60 * 1000; // 24h
 
-    // Generate a JWT token for a username
-    // public String generateToken(String username) {
-    // Date now = new Date();
-    // Date expiryDate = new Date(now.getTime() + EXPIRATION_TIME);
-
-    // return Jwts.builder()
-    // .setSubject(username)
-    // .setIssuedAt(now)
-    // .setExpiration(expiryDate)
-    // .signWith(SignatureAlgorithm.HS256, SECRET_KEY)
-    // .compact();
-    // }
+    // ✅ Generate token with role claim
     public String generateToken(String username, String role) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + EXPIRATION_TIME);
 
         return Jwts.builder()
                 .setSubject(username)
-                .claim("role", role) // ✅ include role
+                .claim("role", role)
                 .setIssuedAt(now)
                 .setExpiration(expiryDate)
                 .signWith(SignatureAlgorithm.HS256, SECRET_KEY)
                 .compact();
     }
 
-    public String extractRole(String token) {
-        return getClaims(token).get("role", String.class);
-    }
-
-    // Extract username (subject) from token
+    // ✅ Extract username (subject)
     public String extractUsername(String token) {
         return getClaims(token).getSubject();
     }
 
-    // public void UsernamePasswordAuthenticationToken(String username,
-    // String password, List list) {
-    // }
-    // Check if token is valid and not expired
+    // ✅ Extract role from token
+    public String extractRole(String token) {
+        return getClaims(token).get("role", String.class);
+    }
+
+    // ✅ Check if token is valid (not expired, properly signed)
     public boolean isTokenValid(String token) {
         try {
             Claims claims = getClaims(token);
@@ -66,7 +50,17 @@ public class JwtService {
         }
     }
 
-    // Get claims from token
+    // ✅ Helper method to check if user has a specific role
+    public boolean hasRole(String token, String roleName) {
+        try {
+            String role = extractRole(token);
+            return role != null && role.equalsIgnoreCase(roleName);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    // ✅ Private utility to parse claims
     private Claims getClaims(String token) {
         return Jwts.parser()
                 .setSigningKey(SECRET_KEY)

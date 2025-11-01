@@ -91,9 +91,26 @@ export class Feed implements OnInit {
     });
   }
   postData(id: Number) {
-    // console.log(55555555555555555555555555555555555555555555555);
-
     this.router.navigate([`/post/${id}`])
+  }
+  editPost(id: Number) {
+    this.router.navigate([`/edit/${id}`])
+  }
+  reportPost(id: Number) {
+    this.router.navigate([`/report/${id}`])
+  }
+  deletePost(id: Number) {
+    this.postsService.deletePostByID(id).subscribe(
+      (res: any) => {
+        let postDiv = document.getElementById((id).toString())
+        console.log("parent !: ", postDiv?.parentElement)
+        postDiv?.parentElement?.remove()
+        // postDiv?.remove()
+      },
+      (err) => {
+        this.err = err.message
+      }
+    )
   }
   async getPosts() {
     this.postsService.getPosts().subscribe(
@@ -230,10 +247,6 @@ export class Feed implements OnInit {
     // Toggle comment section for that post
     this.shownPostId = this.shownPostId === postId ? null : postId;
   }
-  deletePost() {
-
-  }
-
 
   public dateFormatter(time: string | number | Date): string {
     const now = new Date();

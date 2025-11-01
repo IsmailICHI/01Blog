@@ -79,7 +79,8 @@ public class PostService {
             post.setPostFile("");
         }
 
-        return postRepository.save(post);
+        // return postRepository.save(post);
+        return post;
     }
 
     public Optional<Post> getPostById(Long id) {
@@ -89,4 +90,16 @@ public class PostService {
     public List<Comment> getCommentPostById(Long id) {
         return commentService.getCommentByPostId(id);
     }
+
+    public List<Post> getPostsByCreator(String username) {
+        return postRepository.findByCreator(username);
+    }
+
+    public void deletePostById(Long id) {
+        postRepository.deleteById(id);
+    }
+
+    // public Post updatePost(Post post) {
+    // return postRepository.
+    // }
 }

@@ -50,6 +50,7 @@ h2 {
 
 .section {
     margin-top: 2rem;
+    /* justify-self: center; */
 }
 
 table {
@@ -84,7 +85,12 @@ button:disabled {
     background-color: gray;
     cursor: not-allowed;
 }
+
 table div {
     background-color: #3130367c;
     border: 1px solid white;
+    display: flex;
+    justify-content: space-between;
+    width: 70%;
+    justify-self: center;
 }

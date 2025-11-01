@@ -1,0 +1,31 @@
+<app-post-details></app-post-details>
+<div class="reportContainer">
+    <h1>Report</h1>
+    <p>Please select a reason:</p>
+
+    <!-- (ngSubmit) triggers a function in TS -->
+    <form #reportForm="ngForm" (ngSubmit)="submitReport()">
+        <select id="options" name="selectedReason" [(ngModel)]="selectedReason" required>
+            <option value="" disabled selected>Choose a reason</option>
+            <option value="Verbal abuse">Verbal abuse</option>
+            <option value="Sexual content">Sexual content</option>
+            <option value="Misinformation">Misinformation</option>
+            <option value="Spam">Spam</option>
+            <option value="Privacy violations">Privacy violations</option>
+            <option value="I just don't like it">I just don't like it</option>
+            <option value="Something else">Something else</option>
+        </select>
+        @if (selectedReason == 'Something else') {
+        <p>If you have another reason, please tell us:</p>
+        <textarea name="extraReason" id="extraReason" [(ngModel)]="extraReason"
+            placeholder="Write your own reason..."></textarea>
+        }
+        @if (submitedReport) {
+        <p style="color: rgb(1, 219, 1);"> {{submitedReport}}</p>
+        }
+        @if (err) {
+            <p style="color: rgb(219, 1, 1);">{{err}}</p>
+        }
+        <button id="reportButton" type="submit">Report</button>
+    </form>
+</div>

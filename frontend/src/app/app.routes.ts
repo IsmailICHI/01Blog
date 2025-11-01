@@ -13,6 +13,7 @@ import { AdminDashboard } from './admin-dashboard/admin-dashboard';
 import { adminGuardGuard } from './guards/admin/admin-guard-guard';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { JwtInterceptor } from "./interceptor/validitor-interceptor";
+import { ReportPost } from './report-post/report-post';
 // import { AuthGuard } from './middleware/auth-guard';
 
 export const routes: Routes = [
@@ -22,7 +23,9 @@ export const routes: Routes = [
     { path: 'profile', component: Profile, canActivate: [authGuard] },
     { path: 'feed', component: Feed, canActivate: [authGuard] },
     { path: 'post/:id', component: PostDetailsComponent, },
+    { path: 'report/:id', component: ReportPost, },
     { path: 'create', component: CreatePost, },
+    { path: 'edit/:id', component: CreatePost, },
     { path: 'admin', component: AdminDashboard, canActivate: [adminGuardGuard] },
 
 ];

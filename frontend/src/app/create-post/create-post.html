@@ -1,12 +1,18 @@
 <app-home-page></app-home-page>
 <form class="create-post" [formGroup]="postForm" (ngSubmit)="submitPost()">
+    @if (isEditMode) {
     <div class="publisher">
         <img [src]="pfp ? 'http://localhost:8080/' + pfp : '/user.png'" alt="Profile Picture" class="profile-pic">
         <input type="text" placeholder="Title" name="title" formControlName="title" class="post-title">
-
     </div>
     <textarea formControlName="content" type="text" placeholder="What are you thinking about?"></textarea>
-
+    } @else {
+    <div class="publisher">
+        <img [src]="pfp ? 'http://localhost:8080/' + pfp : '/user.png'" alt="Profile Picture" class="profile-pic">
+        <input type="text" placeholder="Title" name="title" formControlName="title" class="post-title">
+    </div>
+    <textarea formControlName="content" type="text" placeholder="What are you thinking about?"></textarea>
+    }
     <div *ngIf="fileUrl">
         <img *ngIf="fileType === 'image'" [src]="fileUrl" alt="preview"
             style="max-width: 70%; max-height: 70%; object-fit: contain;" />
@@ -35,6 +41,7 @@
                         d="M12.5 16a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7m.354-5.354a.5.5 0 0 0-.722.016l-1.149 1.25a.5.5 0 1 0 .737.676l.28-.305V14a.5.5 0 0 0 1 0v-1.793l.396.397a.5.5 0 0 0 .708-.708l-1.25-1.25Z" />
                 </g>
             </svg>
+            {{ isEditMode ? 'Edit' : 'Post' }}
         </button>
     </div>
     <p *ngIf="errEmptyPost" style="color: red;">{{errEmptyPost}}</p>

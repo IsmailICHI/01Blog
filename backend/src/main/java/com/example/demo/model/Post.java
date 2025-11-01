@@ -50,11 +50,12 @@ public class Post {
 
     @Column
     private String postFile;
-    
+
     // Temporarily disabling comments if not needed yet
     @OneToMany(mappedBy = "postId", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Comment> comments;
-
+    @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Reports> reports;
 
     // public Post() {
     // } // Default constructor required by JPA

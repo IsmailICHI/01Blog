@@ -1,63 +1,99 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { HomePage } from "../home-page/home-page";
 import { NgForm } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-interface User {
-  id: number;
-  name: string;
-  status: string;
-}
+import { Users } from '../services/usersService/users';
+import { Posts, Post } from '../services/postsService/posts';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { environment } from '../../environments/environment';
+import { AuthService } from '../services/authService/auth-service';
 
-interface Post {
-  id: number;
-  title: string;
-}
 
-interface Report {
-  id: number;
-  reason: string;
+export interface User {
+  id: number,
+  username: string,
+  status: string,
+
 }
 
 @Component({
+  standalone: true,
   selector: 'app-admin-dashboard',
-  imports: [HomePage,CommonModule],
+  imports: [HomePage, CommonModule],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css'
 })
 
 
-export class AdminDashboard {
-  users: User[] = [
-    { id: 1, name: 'Alice', status: 'active' },
-    { id: 2, name: 'Bob', status: 'active' },
-    { id: 3, name: 'Charlie', status: 'banned' }
-  ];
-
-  posts: Post[] = [
-    { id: 1, title: 'Angular Tips' },
-    { id: 2, title: 'How to use TypeScript' },
-    { id: 3, title: 'Admin Dashboard Ideas' }
-  ];
-
-  reports: Report[] = [
-    { id: 1, reason: 'Spam' },
-    { id: 2, reason: 'Offensive content' },
-    { id: 3, reason: 'Other' }
-  ];
-
-  banUser(user: User) {
-    user.status = 'banned';
-    alert(`${user.name} has been banned!`);
+export class AdminDashboard implements OnInit {
+  users: User[] = [];
+  err = ''
+  posts: Post[] = [];
+  reports: any[] = [];
+  constructor(private userService: Users,
+    private http: HttpClient,
+    private auth: AuthService,
+    private cd: ChangeDetectorRef
+  ) { }
+  ngOnInit(): void {
+    this.cd.detectChanges()
+    this.dashboardData()
   }
 
-  deleteUser(user: User) {
-    this.users = this.users.filter(u => u.id !== user.id);
-    alert(`${user.name} has been deleted!`);
+  dashboardData() {
+    //users
+    this.userService.getAllUsers().subscribe(
+      (res: any) => {
+        this.users = res
+        console.log("res for users : ", res)
+        console.log("admin users : ", this.users)
+      },
+      (err) => {
+        this.err = err.message
+      }
+    )
+    //posts
+    const token = this.auth.getToken();
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+    this.http.get<Post[]>(`${environment.apiUrl}/posts/all`, { headers })
+      .subscribe({
+        next: (res: Post[]) => {
+          this.posts = res;
+          console.log("res for posts : ", res)
+          console.log("admin posts : ", this.posts)
+        },
+        error: () => {
+          console.log("error getting the posts")
+        }
+      })
+    //reports
+    this.http.get<any[]>(`${environment.apiUrl}/reports`, { headers })
+      .subscribe({
+        next: (res: any[]) => {
+          this.reports = res;
+          console.log("res for reports : ", res)
+          console.log("admin reports : ", this.reports)
+        },
+        error: () => {
+          console.log("error getting the posts")
+        }
+      })
+  }
+  banUser(user: Users) {
+    // user.status = 'banned';
+    // alert(`${user.name} has been banned!`);
+  }
+
+  deleteUser(user: Users) {
+    // this.users = this.users.filter(u => u.username !== user.id);
+    // alert(`${user.username} has been deleted!`);
   }
 
   deleteReport(report: Report) {
-    this.reports = this.reports.filter(r => r.id !== report.id);
-    alert(`Report #${report.id} deleted`);
+    // this.reports = this.reports.filter(r => r.id !== report.id);
+    // alert(`Report #${report.id} deleted`);
   }
 
 }

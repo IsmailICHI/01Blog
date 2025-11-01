@@ -1,7 +1,8 @@
-// import { HttpClient, HttpHeaders } from '@angular/common/http';
-// import { Injectable } from '@angular/core';
-// import { environment } from '../../../environments/environment';
-
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { environment } from '../../../environments/environment';
+import { isPlatformBrowser } from '@angular/common';
+import { Observable } from 'rxjs';
 
 export interface Post {
   id: number;
@@ -16,39 +17,6 @@ export interface Post {
   postFilePath: String;
   fileType: String;
 }
-
-// @Injectable({
-//   providedIn: 'root'
-// })
-
-
-// export class Posts {
-//   // private baseUrl = 'http://localhost:8080';
-//   constructor(private http: HttpClient) {
-//   }
-//   public createPosts(post: Post, postFile: File) {
-//     // console.log("post in service ==> ", post)
-//     const formData = new FormData();
-//     formData.append('post', new Blob([JSON.stringify(post)], { type: 'application/json' }));
-//     // formData.append('content', post.content);
-//     // Add any additional fields required by the Post class
-//     formData.append('file', postFile);  // "file" must match @RequestParam("file")
-//     // console.log("form data :", formData)
-//     const token = localStorage.getItem('token');
-//     // const headers = new HttpHeaders().set('Authorization', `Bearer ${token}`);
-//     const headers = new HttpHeaders({
-//       'Authorization': `Bearer ${token}`
-//     });
-//     return this.http.post<Post>(`${environment.apiUrl}/posts`, formData, { headers });
-//   }
-//   public getPosts() {
-//     return this.http.get<Post[]>(`${environment.apiUrl}/posts`)
-//   }
-// }
-import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
-import { environment } from '../../../environments/environment';
-import { isPlatformBrowser } from '@angular/common';
 
 @Injectable({
   providedIn: 'root'
@@ -75,9 +43,38 @@ export class Posts {
 
     return this.http.post<Post>(`${environment.apiUrl}/posts`, formData, { headers });
   }
+  updatePost(id: number, post: Post, file?: File): Observable<Post> {
+    const formData = new FormData();
+    formData.append('updatedPost', new Blob([JSON.stringify(post)], { type: 'application/json' }));
+    console.log("formdata ==> ", formData)
+    console.log("post ==> ", post)
 
+    if (file) {
+      formData.append('file', file);
+    }
+    const token = this.getToken();
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+    return this.http.put<Post>(`${environment.apiUrl}/edit/${id}`, formData, { headers });
+  }
   public getPosts() {
-    return this.http.get<Post[]>(`${environment.apiUrl}/posts`);
+    const token = this.getToken();
+    // if (token) {
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+    // }
+    return this.http.get<Post[]>(`${environment.apiUrl}/posts`, { headers });
+  }
+  public deletePostByID(id: Number) {
+    const token = this.getToken();
+    // if (token) {
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+    // }
+    return this.http.delete(`${environment.apiUrl}/post/delete/${id}`, { headers });
   }
 }
 
