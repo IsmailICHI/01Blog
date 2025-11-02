@@ -14,6 +14,7 @@ import { adminGuardGuard } from './guards/admin/admin-guard-guard';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { JwtInterceptor } from "./interceptor/validitor-interceptor";
 import { ReportPost } from './report-post/report-post';
+import { FriendsComponent } from './friends/friends';
 // import { AuthGuard } from './middleware/auth-guard';
 
 export const routes: Routes = [
@@ -27,6 +28,7 @@ export const routes: Routes = [
     { path: 'create', component: CreatePost, },
     { path: 'edit/:id', component: CreatePost, },
     { path: 'admin', component: AdminDashboard, canActivate: [adminGuardGuard] },
+    { path: 'friends', component: FriendsComponent, },
 
 ];
 

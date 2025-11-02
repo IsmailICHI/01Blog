@@ -94,8 +94,9 @@ public class ReportController {
         // reportService.reportPost(postOpt.get(), username, reason);
         List<Reports> reports = reportService.getAllReposrts();
         if (reports.isEmpty()) {
-            return ResponseEntity.ok(Map.of("message", "no reports available."));
+            return ResponseEntity.ok(reports);
         }
+        // System.out.println("index 2 :: \n" + reports.get());
         return ResponseEntity.ok(reports);
     }
 }

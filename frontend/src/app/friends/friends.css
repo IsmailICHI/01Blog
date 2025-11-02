@@ -1,0 +1,41 @@
+.friendsContainer {
+    display: grid;
+    grid-template-columns: repeat(4, 250px);
+    padding: 20px;
+    gap: 20px;
+    justify-self: center;
+}
+
+.userSugg {
+    background-color: rgba(240, 248, 255, 0.219);
+    border: 1px solid black;
+    color: black;
+    border-radius: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 15px;
+}
+
+img {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 1px solid black;
+}
+.follow {
+    width: max-content;
+    padding: 10px;
+    height: 35px;
+    background-color: blue;
+    border: 1px solid white;
+    border-radius: 5px;
+    color: aliceblue;
+    font-weight: 600;
+    cursor: pointer;
+}
+.follow:hover {
+    background-color: aliceblue;
+    color: black;
+    transition: ease-out 0.3s;
+}

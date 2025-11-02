@@ -5,15 +5,21 @@
     <div class="stats">
         <div class="card posts">
             <h2>Posts</h2>
+            @if (posts) {
             <p>{{ posts.length }}</p>
+            }
         </div>
         <div class="card users">
             <h2>Users</h2>
+            @if (users) {
             <p>{{ users.length }}</p>
+            }
         </div>
         <div class="card reports">
             <h2>Reports</h2>
-            <p>{{ reports.length }}</p>
+            @if (reports) {
+            <p>{{ reports.length || 0 }}</p>
+            }
         </div>
     </div>
 
@@ -42,13 +48,16 @@
             <div id="tit">
                 <th>ID</th>
                 <th>Reason</th>
+                <th>Post ID</th>
                 <th>Action</th>
+
             </div>
             <div *ngFor="let report of reports">
                 <td>{{ report.id }}</td>
                 <td>{{ report.reason }}</td>
+                <td>{{ report.postId }}</td>
                 <td>
-                    <button (click)="deleteReport(report)">Delete</button>
+                    <button type="button" (click)="deletePostByReport(report.postId)">Delete</button>
                 </td>
             </div>
         </table>

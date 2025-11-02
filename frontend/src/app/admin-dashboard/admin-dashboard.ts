@@ -33,11 +33,12 @@ export class AdminDashboard implements OnInit {
   constructor(private userService: Users,
     private http: HttpClient,
     private auth: AuthService,
-    private cd: ChangeDetectorRef
+    private cd: ChangeDetectorRef,
+    private postService: Posts
   ) { }
   ngOnInit(): void {
-    this.cd.detectChanges()
     this.dashboardData()
+    // this.cd.detectChanges()
   }
 
   dashboardData() {
@@ -45,6 +46,7 @@ export class AdminDashboard implements OnInit {
     this.userService.getAllUsers().subscribe(
       (res: any) => {
         this.users = res
+        this.cd.detectChanges()
         console.log("res for users : ", res)
         console.log("admin users : ", this.users)
       },
@@ -63,6 +65,7 @@ export class AdminDashboard implements OnInit {
           this.posts = res;
           console.log("res for posts : ", res)
           console.log("admin posts : ", this.posts)
+          this.cd.detectChanges()
         },
         error: () => {
           console.log("error getting the posts")
@@ -73,6 +76,7 @@ export class AdminDashboard implements OnInit {
       .subscribe({
         next: (res: any[]) => {
           this.reports = res;
+          this.cd.detectChanges()
           console.log("res for reports : ", res)
           console.log("admin reports : ", this.reports)
         },
@@ -91,9 +95,14 @@ export class AdminDashboard implements OnInit {
     // alert(`${user.username} has been deleted!`);
   }
 
-  deleteReport(report: Report) {
-    // this.reports = this.reports.filter(r => r.id !== report.id);
-    // alert(`Report #${report.id} deleted`);
+  deletePostByReport(id: Number) {
+    this.postService.deletePostByID(id).subscribe(
+      (res) => {
+        console.log("deleted succefully", res)
+      },
+      (err) => {
+        console.log("Error in deleting post :", err)
+      }
+    )
   }
-
 }

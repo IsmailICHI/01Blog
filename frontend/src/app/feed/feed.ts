@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, effect, Signal } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, effect, Signal, inject } from '@angular/core';
 import { HomePage } from '../home-page/home-page';
 import { Post, Posts } from '../services/postsService/posts';
 import { ReactiveFormsModule, Validators } from '@angular/forms';
@@ -39,9 +39,9 @@ export class Feed implements OnInit {
   fileType!: string;
   fileType2!: string;
   isAdmin: boolean = false
+  fb = inject(FormBuilder);
   constructor(
     private auth: AuthService,
-    private fb: FormBuilder,
     private postsService: Posts,
     private commentsService: Comments,
     private profileService: ProfileService,
@@ -67,7 +67,6 @@ export class Feed implements OnInit {
     }
   }
   ngOnInit(): void {
-    this.cd.detectChanges();
     // this.isAdmin = this.auth.isAdmin();
     // console.log("is the user admin =============>", this.isAdmin)
     // Load posts initially
@@ -89,6 +88,7 @@ export class Feed implements OnInit {
         this.getPosts();
       }
     });
+    this.cd.detectChanges();
   }
   postData(id: Number) {
     this.router.navigate([`/post/${id}`])
@@ -126,9 +126,11 @@ export class Feed implements OnInit {
         this.posts.map((post) => {
           // console.log("post creator image = ", post.post_pfp)
           // console.log("--File in post is = ", String(post.postFile).split('/').pop())
-          let temp = post.post_pfp.split("/")
-          post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
-          post.postFilePath = String(post.postFile).split('/').pop() || '';
+          if (post.post_pfp) {
+            let temp = post.post_pfp.split("/")
+            post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
+            post.postFilePath = String(post.postFile).split('/').pop() || '';
+          }
           // console.log("post File path ==========================+>", String(post.postFile))
           const fileStr = String(post.postFile);
           if (fileStr.includes("/images/")) {
@@ -152,8 +154,10 @@ export class Feed implements OnInit {
               // console.log("comments map ==> ", this.commentsMap)
               this.commentsMap[post.id].map((comment) => {
                 // console.log("comment creator image = ", comment.comment_pfp)
-                let temp = comment.comment_pfp.split("/")
-                comment.comment_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
+                if (comment.comment_pfp) {
+                  let temp = comment.comment_pfp.split("/")
+                  comment.comment_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
+                }
               })
               this.cd.detectChanges(); // trigger change detection if needed
             },
@@ -184,9 +188,11 @@ export class Feed implements OnInit {
           this.errEmptyPost = 'Failed to create post!';
           return;
         }
-        let temp = newPost.post_pfp.split("/")
-        newPost.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
-        newPost.postFilePath = String(newPost.postFile).split("/").pop() || ''
+        if (newPost.post_pfp) {
+          let temp = newPost.post_pfp.split("/")
+          newPost.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
+          newPost.postFilePath = String(newPost.postFile).split("/").pop() || ''
+        }
         if (newPost.postFilePath.includes("/images/")) {
           newPost.fileType = 'image'
         } else if (newPost.postFilePath.includes("/videos/")) {
@@ -226,13 +232,14 @@ export class Feed implements OnInit {
           this.commentsMap[postId] = [];
         }
         newComment.comment_pfp = this.pfp;
-        this.cd.detectChanges();
-
-        let temp = newComment.comment_pfp.split("/")
-        newComment.comment_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
+        if (newComment.comment_pfp) {
+          let temp = newComment.comment_pfp.split("/")
+          newComment.comment_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
+        }
         this.commentsMap[postId].unshift(newComment);
         this.commentForm.reset();
         this.errEmptyCom = '';
+        this.cd.detectChanges();
       },
       err => {
         this.errEmptyCom = err.message || 'Something went wrong';

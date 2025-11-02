@@ -22,7 +22,7 @@ public class Reports {
     private Long id;
 
     // The post being reported
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "post_id", nullable = false)
     @JsonIgnore
     private Post post;
@@ -37,4 +37,7 @@ public class Reports {
     @Column(nullable = false)
     private LocalDateTime reportedAt;
 
+    public Long getPostId() {
+        return post != null ? post.getId() : null;
+    }
 }

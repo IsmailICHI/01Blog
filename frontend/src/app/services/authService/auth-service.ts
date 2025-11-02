@@ -43,6 +43,16 @@ export class AuthService {
     }
   }
 
+  getUsername() : string | null {
+    const token = this.getToken();
+    if (!token) return null;
+    try {
+      const decoded: JwtPayload = jwtDecode(token);
+      return decoded.sub;
+    } catch {
+      return null;
+    }
+  }
   isAdmin(): boolean {
     console.log("Role is : ", this.getRole())
     return this.isLoggedIn() && this.getRole() === 'admin';
