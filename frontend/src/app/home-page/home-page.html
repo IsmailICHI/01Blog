@@ -26,7 +26,7 @@
 
             </svg>
         </button>
-        <button class="choice" id="messages">
+        <!-- <button class="choice" id="messages">
             <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor">
                     <path stroke-width="1.5"
@@ -37,7 +37,7 @@
                         d="M6.518 14h.01m3.481 0h.009m3.482 0h.009" />
                 </g>
             </svg>
-        </button>
+        </button> -->
         <button class="choice">
             <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="1.5">
@@ -48,13 +48,19 @@
 
             </svg>
         </button>
-        <button class="choice" id="profile" routerLink="/profile" (click)="getPosts()">
+        <button class="choice" id="profile" routerLink="/profile" >
             <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="1.5">
                     <circle cx="12" cy="6" r="4" />
                     <path d="M20 17.5c0 2.485 0 4.5-8 4.5s-8-2.015-8-4.5S7.582 13 12 13s8 2.015 8 4.5Z" />
                 </g>
 
+            </svg>
+        </button>
+        <button class="choice" id="friends" routerLink="/friends">
+            <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 1024 1024">
+                <path fill="currentColor"
+                    d="M1024 586q0 10-8.5 18t-26 13.5t-36 9.5t-47 6.5t-50 3.5t-54.5 2t-50.5 1H576V512h-1q-1-46-18-80q27-7 51-10v-31q-96-58-96-240q0-75 53.5-113T704 0t138.5 38T896 151q0 189-96 243v28q101 14 162 56t62 108zM416 778v28q101 14 162 56.5T640 970q0 10-8.5 18t-26 13.5t-36 9.5t-47 6.5t-50 4t-54.5 2t-50.5.5h-95l-50.5-.5l-54.5-2l-50-4l-47-6.5l-36-9.5l-26-13.5L0 970q1-65 62-107.5T224 806v-31q-96-58-96-240q0-75 53.5-113T320 384t138.5 38T512 535q0 189-96 243z" />
             </svg>
         </button>
         @if (auth.isAdmin()) {

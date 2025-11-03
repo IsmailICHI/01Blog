@@ -120,20 +120,20 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid token");
         }
 
-        List<Users> users = userRepo.findByUsername(username);
+        Optional<Users> users = userRepo.findByUsername(username);
 
         if (users == null || users.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
         }
 
         Map<String, Object> userData = new HashMap<>();
-        for (Users user : users) {
-            userData.put("username", user.getUsername());
-            userData.put("email", user.getEmail());
-            userData.put("filepath", user.getFile());
-            userData.put("role", user.getRole());
-            userData.put("status", user.getStatus());
-        }
+        // for (Users user : users) {
+        userData.put("username", users.get().getUsername());
+        userData.put("email", users.get().getEmail());
+        userData.put("filepath", users.get().getFile());
+        userData.put("role", users.get().getRole());
+        userData.put("status", users.get().getStatus());
+        // }
         // Add more fields if needed
 
         return ResponseEntity.ok(userData);
@@ -146,6 +146,34 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("message", "Logged out (client should delete token)"));
     }
 
+    // @GetMapping("/users")
+    // public ResponseEntity<?> getAllusers(HttpServletRequest request) {
+    // String header = request.getHeader("Authorization");
+
+    // if (header == null || !header.startsWith("Bearer ")) {
+    // return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Authorization
+    // header missing or invalid");
+    // }
+
+    // // Extract JWT token
+    // String token = header.substring(7); // remove "Bearer "
+
+    // String username = jwtService.extractUsername(token);
+    // System.out.println("============USERNAME IS============== " + username);
+    // List<Users> users = userRepo.findByUsernameNot(username);
+    // List<Map<String, ?>> filteredUsers = users.stream()
+    // .map(u -> Map.of(
+    // "id", u.getId(),
+    // "username", u.getUsername(),
+    // "filepath", u.getFile(),
+    // "role", u.getRole(),
+    // "status", u.getStatus()))
+    // .collect(Collectors.toList());
+    // // return ResponseEntity.ok(users);
+    // System.out.println("USERS SIZE: " + users.size());
+    // users.forEach(u -> System.out.println("Found user: " + u.getUsername()));
+    // return ResponseEntity.ok(filteredUsers);
+    // }
     @GetMapping("/users")
     public ResponseEntity<?> getAllusers(HttpServletRequest request) {
         String header = request.getHeader("Authorization");
@@ -155,11 +183,15 @@ public class AuthController {
         }
 
         // Extract JWT token
-        String token = header.substring(7); // remove "Bearer "
-
+        String token = header.substring(7);
         String username = jwtService.extractUsername(token);
+        Users currentUser = userRepo.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
         System.out.println("============USERNAME IS============== " + username);
-        List<Users> users = userRepo.findByUsernameNot(username);
+
+        List<Users> users = userRepo.findNonFriends(username, currentUser.getId());
+        // List<Users> filteredUsers = userRepo.findAll();
         List<Map<String, ?>> filteredUsers = users.stream()
                 .map(u -> Map.of(
                         "id", u.getId(),
@@ -168,9 +200,10 @@ public class AuthController {
                         "role", u.getRole(),
                         "status", u.getStatus()))
                 .collect(Collectors.toList());
-        // return ResponseEntity.ok(users);
+
         System.out.println("USERS SIZE: " + users.size());
         users.forEach(u -> System.out.println("Found user: " + u.getUsername()));
+
         return ResponseEntity.ok(filteredUsers);
     }
 

@@ -62,7 +62,7 @@ export class AuthService {
     const token = this.getToken();
     if (!token) return false;
     const decoded: JwtPayload = jwtDecode(token);
-    console.log("decoed ==> ", decoded)
+    // console.log("decoed ==> ", decoded)
     return decoded.exp * 1000 > Date.now();
   }
   // private headers = new HttpHeaders({

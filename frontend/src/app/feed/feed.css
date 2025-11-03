@@ -1,17 +1,38 @@
+/* 🌈 Base variables */
+:root {
+    --primary-color: #3130367c;
+    --accent-color: rgb(38, 38, 201);
+    --light-bg: #ffffff;
+    --shadow: 1px 1px 10px 1px rgb(189, 189, 189);
+    --radius: 10px;
+    --font-main: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+}
+
+/* 🧩 General Reset */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-main);
+    margin: 0;
+    background-color: #f5f5f5;
+    color: black;
+}
+
+/* 📝 Create Post */
 .create-post {
     display: flex;
-    justify-content: center;
-    width: 30%;
     flex-direction: column;
-    gap: 10px;
-    color: black;
-    padding: 15px;
-    margin: 50px auto 10px;
-    border-radius: 10px;
-    box-shadow: 1px 1px 10px 1px rgb(189, 189, 189);
-    box-sizing: border-box;
-    height: auto;
-    /* margin-top: 50px; */
+    justify-content: center;
+    width: 90%;
+    max-width: 500px;
+    margin: 40px auto 20px;
+    padding: 20px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    background-color: var(--light-bg);
+    gap: 12px;
 }
 
 .create-post div {
@@ -21,71 +42,46 @@
 
 .create-post .butts {
     display: flex;
-    gap: 20px;
     justify-content: flex-end;
+    gap: 20px;
 }
 
 .publish {
-    justify-content: center;
-    align-items: center;
-    text-align: center;
     cursor: pointer;
-    width: 15%;
-    right: 0;
-    padding: 5px;
-    height: 40px;
+    padding: 8px 15px;
     border: none;
-    border-radius: 10px;
+    border-radius: var(--radius);
     box-shadow: 1px 1px 10px 3px rgb(151, 151, 151);
-    transition: ease-in 0.3s;
+    transition: 0.3s ease-in;
+    font-weight: 500;
 }
 
 .publish:hover {
-    background-color: rgb(255, 255, 255);
-    /* box-shadow: 1px 1px 10px 3px rgb(0, 18, 180);     */
-    transition: ease-in 0.3s;
+    background-color: var(--light-bg);
+}
 
+/* ✍️ Text Inputs */
+textarea,
+.post-title {
+    width: 90%;
+    margin-left: 5%;
+    padding: 10px;
+    border-radius: 15px;
+    border: none;
+    resize: none;
+    font-size: 15px;
+    font-family: var(--font-main);
 }
 
 textarea {
-    border-radius: 15px;
-    margin-left: 5%;
-    padding: 5px;
-    width: 90%;
     height: 100px;
-    resize: none;
-    border: none;
-    font-size: 15px;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
 }
 
-.post-title {
-    word-break: break-all;
-    line-break: anywhere;
-    word-wrap: break-word;
-    border-radius: 15px;
-    margin-left: 5%;
-    padding: 10px;
-    width: 73%;
-    border: none;
-    resize: none;
-    font-size: 15px;
-    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
-}
-
-.title a {
-    word-break: break-all;
-    line-break: anywhere;
-    word-wrap: break-word;
-}
-
+/* 💬 Comments */
 .comment {
     font-size: 15px;
-    margin: 0;
     padding: 5px;
-    gap: 0;
-    /* border-bottom: 1px solid black; */
-    border-left: 1px solid rgba(0, 0, 0, 0.329);
+    border-left: 1px solid rgba(0, 0, 0, 0.3);
 }
 
 .container {
@@ -94,60 +90,38 @@ textarea {
     scroll-behavior: smooth;
 }
 
-.like {
-    /* width: 20px;
-    height: 20px; */
-    border: none;
-    background: none;
-    /*here is display flex*/
-    display: flex;
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-    gap: 7px;
-    font-size: 17px;
-    cursor: pointer;
-}
-
-.like:hover {
-    color: blue;
-}
-
 .comment-content {
     width: 90%;
     border-radius: 15px;
     padding: 5px;
-    resize: none;
     font-size: 12px;
-    background-color: rgb(255, 255, 255);
+    background-color: var(--light-bg);
 }
 
-.content-inside {
-    background-color: rgba(0, 0, 0, 0.11);
-    border-radius: 10px;
-    padding: 10px;
-    box-shadow: 1px 1px 7px 1px rgb(141, 139, 139);
-}
-
+/* 🧠 Comment Creator */
 .comment-creator {
-    color: rgb(38, 38, 201);
-    /*here is display flex*/
     display: flex;
-    flex-direction: row;
     align-items: center;
     gap: 10px;
     height: 30px;
     padding: 5px;
+    color: var(--accent-color);
 }
 
-.comment-creator img {
+.comment-creator img,
+.commentator {
     width: 25px;
     height: 25px;
     border-radius: 50%;
 }
 
+.commentator {
+    width: 35px;
+    height: 35px;
+}
+
+/* 🗣️ Create Comment Section */
 .createComment {
-    /*here is display flex*/
     display: flex;
     justify-content: center;
     align-items: center;
@@ -161,19 +135,18 @@ textarea {
     background: none;
     border-radius: 50%;
     cursor: pointer;
+    transition: 0.3s ease;
 }
 
 .publish-comment:hover {
-    color: blue;
-    transition: ease 0.5s;
+    color: var(--accent-color);
 }
 
+/* 👤 Publisher */
 .publisher {
-    /*here is display flex*/
     display: flex;
-    /* flex-direction: row; */
     align-items: center;
-    /* gap: 2px; */
+    gap: 8px;
 }
 
 .publisher img {
@@ -182,73 +155,48 @@ textarea {
     border-radius: 50%;
 }
 
-
+/* 📦 Post Container */
 .content {
     position: relative;
-    margin-left: 30%;
-    margin-top: 2%;
-    width: 40%;
-    height: fit-content;
-    color: black;
-    border-radius: 10px;
-    box-shadow: 1px 1px 10px 1px rgb(189, 189, 189);
+    margin: 2% auto;
+    width: 90%;
+    max-width: 700px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    background-color: var(--light-bg);
 }
 
+/* 🗂️ Grid of Posts */
 .posts {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 16px;
     max-width: 1300px;
     margin: auto;
+    padding: 10px;
 }
 
-a {
-    text-decoration: none;
-    color: aliceblue;
-}
-
+/* 📰 Post Card */
 .post {
     position: relative;
     padding: 10px;
-    margin-top: 1%;
-    width: auto;
+    border: 1px solid rgba(255, 255, 255, 0.274) ;
+    border-radius: var(--radius);
     color: aliceblue;
-    background-color: #3130367c;
-    /* background-color: transparent; */
-    /* color: aliceblue; */
-    /* box-shadow: 1px 1px 10px 1px rgb(161, 161, 161); */
+    background-color: var(--primary-color);
     height: auto;
-    border-radius: 10px;
+    word-break: break-word;
 }
 
 .post_image {
     max-width: 100%;
-    max-height: 100%;
+    border-radius: var(--radius);
 }
 
 .post .creator {
-    /*here is display flex*/
     display: flex;
-    flex-direction: row;
     align-items: center;
     gap: 10px;
-}
-
-/* .edit {
-    
-} */
-
-.post-content {
-    word-break: break-all;
-    line-break: anywhere;
-    word-wrap: break-word;
-    font-size: 11px;
-}
-
-.editing {
-    border: none;
-    background-color: transparent;
-    cursor: pointer;
 }
 
 .post .creator img {
@@ -257,8 +205,77 @@ a {
     border-radius: 50%;
 }
 
-.commentator {
-    width: 35px;
-    height: 35px;
-    border-radius: 50%;
+.post-content {
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* ❤️ Like Button */
+.like {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 17px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.like:hover {
+    color: var(--accent-color);
+}
+
+/* ✏️ Edit Button */
+.editing {
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+}
+
+/* 🖇️ Links */
+a {
+    text-decoration: none;
+    color: aliceblue;
+}
+
+/* 📱 RESPONSIVE DESIGN */
+@media (max-width: 900px) {
+    .create-post {
+        width: 80%;
+    }
+
+    .content {
+        width: 80%;
+    }
+}
+
+@media (max-width: 600px) {
+    .create-post {
+        width: 95%;
+        padding: 15px;
+    }
+
+    .content {
+        width: 95%;
+    }
+
+    .post-title,
+    textarea {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .publisher img {
+        width: 35px;
+        height: 35px;
+    }
+
+    .publish {
+        width: 100%;
+    }
+
+    .posts {
+        grid-template-columns: 1fr;
+    }
 }

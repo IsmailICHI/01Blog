@@ -78,17 +78,17 @@ public class PostController {
 
         String creator = jwtService.extractUsername(token);
         post.setCreator(creator);
-        List<Users> post_creator = userRepository.findByUsername(creator);
+        Optional<Users> post_creator = userRepository.findByUsername(creator);
         // System.out.println("=====================user_CREATOR================\n" +
         // post_creator.toString());
 
-        for (Users user : post_creator) {
-            if (user.getFile().isEmpty()) {
-                post.setPost_pfp("");
-            } else {
-                post.setPost_pfp(user.getFile());
-            }
+        // for (Users user : post_creator) {
+        if (post_creator.get().getFile().isEmpty()) {
+            post.setPost_pfp("");
+        } else {
+            post.setPost_pfp(post_creator.get().getFile());
         }
+        // }
         // Post newPost = postService()
         post.setDate(LocalDateTime.now());
         post.setLikes(0);
@@ -109,7 +109,7 @@ public class PostController {
         // Post saved = postService.save(post);
     }
 
-    @GetMapping("/posts")
+    @GetMapping("/posts/profile")
     public ResponseEntity<?> getAllPosts(@RequestHeader("Authorization") String authHeader) {
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return ResponseEntity.status(401).body("Missing or invalid Authorization header");
@@ -124,6 +124,30 @@ public class PostController {
 
         // Get posts created by the logged-in user
         List<Post> myPosts = postService.getPostsByCreator(username);
+
+        if (myPosts.isEmpty()) {
+            return ResponseEntity.ok(false);
+        } else {
+            Collections.reverse(myPosts); // optional: latest first
+            return ResponseEntity.ok(myPosts);
+        }
+    }
+
+    @GetMapping("/posts/feed")
+    public ResponseEntity<?> getFeedPosts(@RequestHeader("Authorization") String authHeader) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.status(401).body("Missing or invalid Authorization header");
+        }
+
+        String token = authHeader.substring(7);
+        if (!jwtService.isTokenValid(token)) {
+            return ResponseEntity.status(401).body("Invalid token");
+        }
+
+        String username = jwtService.extractUsername(token);
+
+        // Get posts created by the logged-in user
+        List<Post> myPosts = postService.getFeedPosts(username);
 
         if (myPosts.isEmpty()) {
             return ResponseEntity.ok(false);

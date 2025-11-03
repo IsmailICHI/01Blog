@@ -6,6 +6,8 @@ import { Router } from '@angular/router';
 import { NgFor } from '@angular/common';
 import { ProfileService } from '../services/profileService/profile-service'
 import { HttpParams } from '@angular/common/http';
+import { FriendService } from '../services/friendService/friend-service';
+import { AuthService } from '../services/authService/auth-service';
 // import { Route } from '@angular/router';
 // import { Router } from 'express';
 @Component({
@@ -16,27 +18,33 @@ import { HttpParams } from '@angular/common/http';
 })
 
 export class Sidebar implements OnInit {
-  users: User[] = [];
+  users: any[] = [];
 
-  constructor(private usersService: Users,
+  constructor(
+    private usersService: Users,
+    private frdService: FriendService,
     private cd: ChangeDetectorRef,
     private ps: ProfileService,
     private router: Router,
-
+    private auth: AuthService
   ) { }
-
-  getAllUsers() {
+  ngOnInit(): void {
+    this.getFriends();
     this.cd.detectChanges();
-    this.usersService.getAllUsers().subscribe(
+  }
+  getFriends() {
+    this.cd.detectChanges();
+    this.frdService.getFollowers(this.auth.getUsername() || '').subscribe(
       (res: any) => {
         if (!res) {
           console.log('No users found');
           return;
         }
+        console.log(res)
         this.users = res
-        this.users.map((user) => {
-          let temp = user.filepath.split("/")
-          user.filepath = "app-uploads/pfp/" + temp[temp.length - 1]
+        this.users.map((user) => {  
+          let temp = user.sender.file.split("/")
+          user.sender.file = "app-uploads/pfp/" + temp[temp.length - 1]
         })
         console.log('Users are:', this.users);
       },
@@ -49,7 +57,5 @@ export class Sidebar implements OnInit {
     this.router.navigate(['/profile'],
       { queryParams: { user: username } });
   }
-  ngOnInit(): void {
-    this.getAllUsers();
-  }
+
 }

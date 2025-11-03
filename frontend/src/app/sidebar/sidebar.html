@@ -4,9 +4,10 @@
         <input type="text" name="search" class="searching-bar" placeholder="Search">
     </search>
     <div *ngFor="let user of users" class="userButtonContainer">
-        <button class="user" type="submit" (click)="getUserProfile(user.username)">
-            <img [src]="'http://localhost:8080/' + user.filepath" alt="Profile Picture" class="profile-pic">
-            <span>{{user.username}}</span>
+        <button class="user" type="submit" (click)="getUserProfile(user.sender.username)">
+            <img [src]="user.sender.file ? 'http://localhost:8080/' + user.sender.file : './user.png'"
+                alt="Profile Picture" class="profile-pic">
+            <span>{{user.sender.username}}</span>
         </button>
         <!-- <button class="sub">
             <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 1024 1024">

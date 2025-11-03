@@ -5,8 +5,22 @@ import com.example.demo.model.Post;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface PostRepository extends JpaRepository<Post, Long> {
     List<Post> findByCreator(String creator);
+
+    @Query("""
+                SELECT p
+                FROM Post p
+                WHERE p.creator IN (
+                    SELECT f.receiver.username
+                    FROM Friend f
+                    WHERE f.status = com.example.demo.model.Friend.Status.ACCEPTED
+                    AND f.sender.username = :username
+                )
+            """)
+    List<Post> findPostsByFollowedUsers(@Param("username") String username);
 
 }

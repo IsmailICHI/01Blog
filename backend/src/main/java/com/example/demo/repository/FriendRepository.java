@@ -10,11 +10,11 @@ import com.example.demo.model.Users;
 
 public interface FriendRepository extends JpaRepository<Friend, Long> {
 
-    List<Friend> findByUser(Users user);
+    List<Friend> findBySender(Users user);
 
-    List<Friend> findByFriendAndStatus(Users friend, Friend.Status status);
+    List<Friend> findByReceiverAndStatus(Users receiver, Friend.Status status);
+    
+    boolean existsBySenderAndReceiver(Users sender, Users receiver);
 
-    boolean existsByUserAndFriend(Users user, Users friend);
-
-    Optional<Friend> findByUserAndFriend(Users user, Users friend);
+    Optional<Friend> findBySenderAndReceiver(Users sender, Users receiver);
 }

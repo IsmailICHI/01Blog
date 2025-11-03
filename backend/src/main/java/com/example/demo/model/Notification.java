@@ -8,22 +8,22 @@ import java.time.LocalDateTime;
 @Table(name = "notifications")
 @AllArgsConstructor
 @NoArgsConstructor
-@Getter
-@Setter
-@Builder
+@Data
+// @Builder
 public class Notification {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
+    @Column
     private String message;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "recipient_id")
     private Users recipient;
-    
-    @Builder.Default
+
+    // @Builder.Default
+    @Column(name = "is_read", nullable = false)
     private boolean read = false;
 
     private LocalDateTime createdAt = LocalDateTime.now();

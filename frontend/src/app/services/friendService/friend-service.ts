@@ -1,8 +1,9 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../authService/auth-service';
+import { isPlatformBrowser } from '@angular/common';
 
 export interface User {
   id: number;
@@ -19,9 +20,19 @@ export interface FriendRequest {
 @Injectable({ providedIn: 'root' })
 export class FriendService {
   private api = `${environment.apiUrl}/friends`;
-
+  platformId = inject(PLATFORM_ID);
   constructor(private http: HttpClient, private auth: AuthService) { }
-
+  private getHeaders(): HttpHeaders {
+    if (isPlatformBrowser(this.platformId)) {
+      const token = localStorage.getItem('token');
+      if (token) {
+        return new HttpHeaders({
+          'Authorization': `Bearer ${token}`
+        });
+      }
+    }
+    return new HttpHeaders(); // return empty headers if not browser or no token
+  }
   sendRequest(senderId: string, receiverId: string): Observable<string> {
     const params = new HttpParams()
       .set('senderName', senderId)
@@ -41,11 +52,16 @@ export class FriendService {
     return this.http.post(`${this.api}/respond`, null, { params, responseType: 'text' });
   }
 
-  getPendingRequests(userId: string): Observable<FriendRequest[]> {
-    return this.http.get<FriendRequest[]>(`${this.api}/pending/${userId}`);
+  getFollowers(userId: string) {
+    return this.http.get(`${this.api}/${userId}`);
   }
 
-  getFriends(userId: string): Observable<User[]> {
-    return this.http.get<User[]>(`${this.api}/${userId}`);
+  // getFriends(userId: string): Observable<User[]> {
+  //   return this.http.get<User[]>(`${this.api}/${userId}`);
+  // }
+  getFriendsSuggestion() {
+    return this.http.get<User[]>(`${environment.apiUrl}/users/sugg`, {
+      headers: this.getHeaders(),
+    });
   }
 }

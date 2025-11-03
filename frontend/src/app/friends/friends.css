@@ -1,41 +1,126 @@
+/* 🌈 Base variables */
+:root {
+    --card-bg: rgba(240, 248, 255, 0.219);
+    --text-dark: #000;
+    --primary: blue;
+    --light: aliceblue;
+    --border-light: rgba(255, 255, 255, 0.479);
+    --radius: 12px;
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* 👥 Friends Grid Container */
 .friendsContainer {
     display: grid;
-    grid-template-columns: repeat(4, 250px);
-    padding: 20px;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 20px;
-    justify-self: center;
+    padding: 20px;
+    justify-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
 }
 
+/* 🧑‍🤝‍🧑 Friend Suggestion Card */
 .userSugg {
-    background-color: rgba(240, 248, 255, 0.219);
-    border: 1px solid black;
-    color: black;
-    border-radius: 15px;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-light);
+    color: var(--text-dark);
+    border-radius: var(--radius);
     display: flex;
-    justify-content: center;
+    flex-direction: column;
     align-items: center;
-    padding: 15px;
+    justify-content: center;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 250px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
-img {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    border: 1px solid black;
+.userSugg:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
 }
+
+/* 🖼️ User Image */
+.userSugg img {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 2px solid var(--border-light);
+    object-fit: cover;
+    margin-bottom: 10px;
+}
+
+/* ➕ Follow Button */
 .follow {
-    width: max-content;
-    padding: 10px;
-    height: 35px;
-    background-color: blue;
-    border: 1px solid white;
-    border-radius: 5px;
-    color: aliceblue;
+    padding: 8px 16px;
+    height: 38px;
+    background-color: var(--primary);
+    border: none;
+    border-radius: 6px;
+    color: var(--light);
     font-weight: 600;
     cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
+
 .follow:hover {
-    background-color: aliceblue;
-    color: black;
-    transition: ease-out 0.3s;
+    /* background-color: var(--light); */
+    background-color: #fff;
+    color: blue;
+    transition: ease 0.3s;
+    border: 1px solid var(--primary);
+}
+
+/* 📱 Responsive Layout */
+
+/* Tablets (≤900px) */
+@media (max-width: 900px) {
+    .friendsContainer {
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 15px;
+        padding: 15px;
+    }
+
+    .userSugg img {
+        width: 55px;
+        height: 55px;
+    }
+
+    .follow {
+        font-size: 14px;
+        padding: 7px 14px;
+    }
+}
+
+/* Mobile (≤600px) */
+@media (max-width: 600px) {
+    .friendsContainer {
+        grid-template-columns: 1fr;
+        padding: 10px;
+        gap: 12px;
+    }
+
+    .userSugg {
+        max-width: 100%;
+        flex-direction: row;
+        justify-content: flex-start;
+        padding: 10px 15px;
+        text-align: left;
+        gap: 15px;
+    }
+
+    .userSugg img {
+        width: 50px;
+        height: 50px;
+        margin-bottom: 0;
+    }
+
+    .follow {
+        margin-left: auto;
+        height: 32px;
+        padding: 6px 12px;
+    }
 }

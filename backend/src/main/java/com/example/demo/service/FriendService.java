@@ -1,6 +1,8 @@
 package com.example.demo.service;
 
 import java.util.List;
+import java.util.Optional;
+
 import org.springframework.stereotype.Service;
 import com.example.demo.model.Friend;
 import com.example.demo.model.Users;
@@ -21,39 +23,22 @@ public class FriendService {
         if (senderName.equals(receiverName)) {
             return "You cannot send a request to yourself.";
         }
-        List<Users> receiverId = userRepo.findByUsername(receiverName);
-        Long Rid = new Long(0);
-        for (Users user : receiverId) {
-            Rid = user.getId();
-        }
-        notificationService.createNotification(Rid, senderName + " sent you a friend request.");
+        notificationService.createNotification(receiverName, senderName + " sent you a friend request.");
 
-        List<Users> senders = userRepo.findByUsername(senderName);
-        // .orElseThrow(() -> new RuntimeException("Sender not found"));
-        List<Users> receivers = userRepo.findByUsername(receiverName);
-        // .orElseThrow(() -> new RuntimeException("Receiver not found"));
-        Users sender = new Users();
-        Users receiver = new Users();
-        // Check if a request or friendship already exists (in either direction)
-        for (Users user : senders) {
-            sender = user;
-        }
-        for (Users user : receivers) {
-            receiver = user;
-        }
+        Optional<Users> sender = userRepo.findByUsername(senderName);
+        Optional<Users> receiver = userRepo.findByUsername(receiverName);
 
-        if (friendRepo.existsByUserAndFriend(sender, receiver) ||
-                friendRepo.existsByUserAndFriend(receiver, sender)) {
+        if (friendRepo.existsBySenderAndReceiver(sender.get(), receiver.get())) {
             return "Friend request or friendship already exists.";
         }
 
         Friend request = new Friend();
-        request.setUser(sender);
-        request.setFriend(receiver);
-        request.setStatus(Friend.Status.PENDING);
+        request.setSender(sender.get());
+        request.setReceiver(receiver.get());
+        request.setStatus(Friend.Status.ACCEPTED);
         friendRepo.save(request);
 
-        return "Friend request sent.";
+        return String.format("Friend request sent by %s .", senderName);
     }
 
     // --- Respond to Request ---
@@ -61,7 +46,7 @@ public class FriendService {
         Friend request = friendRepo.findById(requestId)
                 .orElseThrow(() -> new RuntimeException("Request not found"));
 
-        if (request.getStatus() != Friend.Status.PENDING) {
+        if (request.getStatus() == Friend.Status.ACCEPTED) {
             return "This request has already been processed.";
         }
 
@@ -69,12 +54,13 @@ public class FriendService {
             request.setStatus(Friend.Status.ACCEPTED);
             friendRepo.save(request);
             // No need to create a reverse record; logic checks both directions.
-            return "Friend request accepted.";
-        } else {
-            request.setStatus(Friend.Status.DECLINED);
-            friendRepo.save(request);
-            return "Friend request declined.";
         }
+        return "Friend request accepted.";
+        // else {
+        // request.setStatus(Friend.Status.DECLINED);
+        // friendRepo.save(request);
+        // return "Friend request declined.";
+        // }
     }
 
     // --- Get All Friends of a User ---
@@ -83,14 +69,17 @@ public class FriendService {
 
         return friendRepo.findAll().stream()
                 .filter(f -> f.getStatus() == Friend.Status.ACCEPTED &&
-                        (f.getUser().equals(user) || f.getFriend().equals(user)))
-                .map(f -> f.getUser().equals(user) ? f.getFriend() : f.getUser())
+                        (f.getSender().equals(user) || f.getReceiver().equals(user)))
+                .map(f -> f.getSender().equals(user) ? f.getReceiver() : f.getSender())
                 .toList();
     }
 
     // --- Get Pending Requests (Received) ---
-    public List<Friend> getPendingRequests(Long userId) {
-        Users user = userRepo.findById(userId).orElseThrow();
-        return friendRepo.findByFriendAndStatus(user, Friend.Status.PENDING);
+    public List<Friend> getAcceptRequests(String userId) {
+        System.out.println("------------Accept service triggered-----------");
+        Optional<Users> user = userRepo.findByUsername(userId);
+        System.out.println(
+                "user FOUND =========+>" + user.get());
+        return friendRepo.findByReceiverAndStatus(user.get(), Friend.Status.ACCEPTED);
     }
 }

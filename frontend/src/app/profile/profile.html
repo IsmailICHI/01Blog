@@ -99,7 +99,9 @@
                         </g>
                     </svg>
                 </button>
-                <p>{{commentsMap[post.id].length }}</p>
+                @if (commentsMap[post.id]) {
+                    <p>{{commentsMap[post.id].length }}</p>
+                }
                 <button type="submit" class="publish-comment" (click)="showComment(post.id)"><svg
                         xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24">
                         <path fill="white"

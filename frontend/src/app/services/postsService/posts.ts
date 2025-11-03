@@ -58,14 +58,14 @@ export class Posts {
     });
     return this.http.put<Post>(`${environment.apiUrl}/edit/${id}`, formData, { headers });
   }
-  public getPosts() {
+  public getProfilePosts() {
     const token = this.getToken();
     // if (token) {
     const headers = new HttpHeaders({
       'Authorization': `Bearer ${token}`
     });
     // }
-    return this.http.get<Post[]>(`${environment.apiUrl}/posts`, { headers });
+    return this.http.get<Post[]>(`${environment.apiUrl}/posts/profile`, { headers });
   }
   public deletePostByID(id: Number) {
     const token = this.getToken();
@@ -75,6 +75,15 @@ export class Posts {
     });
     // }
     return this.http.delete(`${environment.apiUrl}/post/delete/${id}`, { headers });
+  }
+  public getFeedPosts() {
+    const token = this.getToken();
+    // if (token) {
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+    // }
+    return this.http.get<Post[]>(`${environment.apiUrl}/posts/feed`, { headers });
   }
 }
 

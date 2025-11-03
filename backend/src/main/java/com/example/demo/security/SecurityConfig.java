@@ -21,13 +21,6 @@ public class SecurityConfig implements WebMvcConfigurer {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
-                // .authorizeHttpRequests(auth -> auth
-                // .requestMatchers("*").permitAll()
-                // .requestMatchers("/admin/**").hasRole("ADMIN")
-                // .requestMatchers("/app-uploads/**").permitAll()
-                // // .requestMatchers("/app-uploads/posts/**").permitAll()
-                // .requestMatchers("post/*").permitAll()
-                // .anyRequest().authenticated())
                 .cors(cors -> {
                 })
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
@@ -55,9 +48,5 @@ public class SecurityConfig implements WebMvcConfigurer {
         registry
                 .addResourceHandler("/pfp/**")
                 .addResourceLocations("file:/home/iichi/Desktop/01Blog_V2/backend/app-uploads/pfp/");
-
-        // registry
-        // .addResourceHandler("/posts/**")
-        // .addResourceLocations("file:/home/iichi/Desktop/01Blog_V2/backend/app-uploads/posts/");
     }
 }

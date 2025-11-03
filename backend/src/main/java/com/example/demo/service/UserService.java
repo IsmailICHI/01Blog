@@ -29,7 +29,7 @@ public class UserService {
         return userRepository.findAll();
     }
 
-    public List<Users> findByUser(String username) {
+    public Optional<Users> findByUser(String username) {
         return userRepository.findByUsername(username);
     }
 

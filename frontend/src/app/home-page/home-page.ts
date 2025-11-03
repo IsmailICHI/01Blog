@@ -33,7 +33,7 @@ export class HomePage {
     this.cd.detectChanges()
     this.isAdmin = this.auth.isAdmin()
     console.log("is Admin ? ", this.isAdmin)
-    this.getPosts();
+    // this.getPosts();
   }
   // public logoutEvent() {
   logout() {
@@ -49,25 +49,25 @@ export class HomePage {
       }
     )
   }
-  getPosts() {
+  // getPosts() {
 
-    // console.log("is that guy an admin ?", this.isAdmin)
-    this.postsService.getPosts().subscribe(
-      (res: Post[]) => {
-        this.err = '';
-        if (res.length == 0) {
-          this.err = "No posts availabe!"
-        } else {
-          // console.log("posts ===> ", res)
-          this.posts = res;
-          // this.Totalposts = this.posts.length;
-        }
-      },
-      (err) => {
-        this.err = err.message;
-        console.error("error getting posts from backend: ", err);
-      }
-    )
-  }
+  //   // console.log("is that guy an admin ?", this.isAdmin)
+  //   this.postsService.getPosts().subscribe(
+  //     (res: Post[]) => {
+  //       this.err = '';
+  //       if (res.length == 0) {
+  //         this.err = "No posts availabe!"
+  //       } else {
+  //         // console.log("posts ===> ", res)
+  //         this.posts = res;
+  //         // this.Totalposts = this.posts.length;
+  //       }
+  //     },
+  //     (err) => {
+  //       this.err = err.message;
+  //       console.error("error getting posts from backend: ", err);
+  //     }
+  //   )
+  // }
 
 }

@@ -100,12 +100,13 @@ export class Profile implements OnInit {
 
 
   getPosts() {
-    this.postsService.getPosts().subscribe(
+    this.postsService.getProfilePosts().subscribe(
       (res: Post[]) => {
         if (!res) {
           this.err = "No Posts available.";
           this.posts = [];
           this.commentsMap = {};
+          this.cd.detectChanges()
           return;
         }
         this.posts = res;
@@ -115,14 +116,18 @@ export class Profile implements OnInit {
           let temp = post.post_pfp.split("/")
           post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
         })
-        this.Totalposts = this.posts.length;
+        if (this.posts) {
+          this.Totalposts = this.posts.length;
+        }
         this.commentsMap = {}; // reset comments map
 
         // Fetch comments for each post
         this.posts.forEach(post => {
           this.commentsService.getcomments(post.id).subscribe(
             (comments: Comment[]) => {
-              this.commentsMap[post.id] = comments || [];
+              if (this.commentsMap[post.id]) {
+                this.commentsMap[post.id] = comments || [];
+              }
               // console.log("comments map ==> ", this.commentsMap)
               this.cd.detectChanges(); // trigger change detection if needed
 
@@ -140,33 +145,6 @@ export class Profile implements OnInit {
       }
     );
   }
-
-  // submitPost() {
-  //   if (this.postForm.invalid) {
-  //     this.errEmptyPost = 'All fields are required!';
-  //     return;
-  //   }
-  //   const post: Post = this.postForm.value;
-
-  //   this.postsService.createPosts(post, null).subscribe(
-  //     (newPost: Post) => {
-  //       if (!newPost) {
-  //         this.errEmptyPost = 'Failed to create post!';
-  //         return;
-  //       }
-  //       this.posts.unshift(newPost);
-  //       let temp = newPost.post_pfp.split("/")
-  //       newPost.post_pfp = "app-uploads/" + temp[temp.length - 1]
-  //       this.postForm.reset();
-  //       this.errEmptyPost = '';
-  //     },
-  //     err => {
-  //       this.errEmptyPost = err.message || 'Something went wrong';
-  //       console.error('Error creating post:', err);
-  //     }
-  //   );
-  // }
-
   submitComment(postId: number) {
     if (this.commentForm.invalid) {
       this.errEmptyCom = "Required!";

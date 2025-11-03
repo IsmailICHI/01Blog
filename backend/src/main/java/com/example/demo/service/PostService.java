@@ -99,6 +99,9 @@ public class PostService {
         postRepository.deleteById(id);
     }
 
+    public List<Post> getFeedPosts(String username) {
+        return postRepository.findPostsByFollowedUsers(username);
+    }
     // public Post updatePost(Post post) {
     // return postRepository.
     // }

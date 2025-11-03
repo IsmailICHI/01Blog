@@ -33,25 +33,27 @@ public class FriendController {
     }
 
     // Accept or decline a request
-    @PostMapping("/respond")
-    public ResponseEntity<String> respondToRequest(
-            @RequestParam Long requestId,
-            @RequestParam boolean accept) {
-        String response = friendService.respondToRequest(requestId, accept);
-        return ResponseEntity.ok(response);
-    }
+    // @PostMapping("/respond")
+    // public ResponseEntity<String> respondToRequest(
+    // @RequestParam Long requestId,
+    // @RequestParam boolean accept) {
+    // String response = friendService.respondToRequest(requestId, accept);
+    // return ResponseEntity.ok(response);
+    // }
 
     // Get all friends
-    @GetMapping("/{userId}")
-    public ResponseEntity<List<Users>> getFriends(@PathVariable Long userId) {
-        List<Users> friends = friendService.getFriends(userId);
-        return ResponseEntity.ok(friends);
-    }
+    // @GetMapping("/{userId}")
+    // public ResponseEntity<List<Users>> getFriends(@PathVariable Long userId) {
+    // List<Users> friends = friendService.getFriends(userId);
+    // return ResponseEntity.ok(friends);
+    // }
 
-    // Get pending friend requests
-    @GetMapping("/pending/{userId}")
-    public ResponseEntity<List<Friend>> getPendingRequests(@PathVariable Long userId) {
-        List<Friend> requests = friendService.getPendingRequests(userId);
+    // // Get pending friend requests
+    @GetMapping("/{userId}")
+    public ResponseEntity<List<Friend>> getAcceptRequests(@PathVariable String userId) {
+        List<Friend> requests = friendService.getAcceptRequests(userId);
+        System.out.println("===<resueqts are : " + requests);
+        System.out.println("===<for a user is : " + userId);
         return ResponseEntity.ok(requests);
     }
 }

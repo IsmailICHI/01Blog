@@ -3,6 +3,7 @@ package com.example.demo.controllers;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -61,17 +62,17 @@ public class CommentsController {
         String creator = jwtService.extractUsername(token);
         comment.getPostId();
         comment.setCreator(creator);
-        List<Users> comment_creator = userRepository.findByUsername(creator);
+        Optional<Users> comment_creator = userRepository.findByUsername(creator);
         // System.out.println("=====================user_CREATOR================\n" +
         // comment_creator.toString());
 
-        for (Users user : comment_creator) {
+        // for (Users user : comment_creator) {
             // System.out.println("=====================user================\n" +
             // user.getUsername());
             // System.out.println("=====================user================\n" +
             // user.getUsername());
-            comment.setComment_pfp(user.getFile());
-        }
+            comment.setComment_pfp(comment_creator.get().getFile());
+        // }
         comment.setDate(LocalDateTime.now());
         comment.setLikes(0);
         if (comment.getContent().isEmpty()) {
