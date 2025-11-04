@@ -58,36 +58,37 @@ export class Feed implements OnInit {
       content: ['', Validators.required],
     });
   }
-  useQueryParams() {
-    this.user = this.activeRoute.snapshot.paramMap.get('user');
-    // If not found, try query param
-    if (!this.user) {
-      this.user = this.activeRoute.snapshot.queryParamMap.get('user');
-      // console.log("query params in feed = ", this.user)
-    }
-  }
+  // useQueryParams() {
+  //   this.user = this.activeRoute.snapshot.paramMap.get('user');
+  //   // If not found, try query param
+  //   if (!this.user) {
+  //     this.user = this.activeRoute.snapshot.queryParamMap.get('user');
+  //     // console.log("query params in feed = ", this.user)
+  //   }
+  // }
   ngOnInit(): void {
     // this.isAdmin = this.auth.isAdmin();
     // console.log("is the user admin =============>", this.isAdmin)
     // Load posts initially
+    this.user = this.auth.getUsername()
     this.getPosts();
-    this.profileService.getClientData(this.user).subscribe({
-      next: () => {
-        this.username = this.profileService.username;
-        this.pfp = this.profileService.filepath;
-      },
-      error: (err) => {
-        console.error('Profile load failed:', err);
-      }
-    });
-    // Reload posts on route navigation to /feed
-    this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
-    ).subscribe((event: NavigationEnd) => {
-      if (event.urlAfterRedirects === '/feed') {
-        this.getPosts();
-      }
-    });
+    // this.profileService.getClientData(this.user).subscribe({
+    //   next: () => {
+    //     this.username = this.profileService.username;
+    //     this.pfp = this.profileService.filepath;
+    //   },
+    //   error: (err: any) => {
+    //     console.error('Profile load failed:', err);
+    //   }
+    // });
+    // // Reload posts on route navigation to /feed
+    // this.router.events.pipe(
+    //   filter(event => event instanceof NavigationEnd)
+    // ).subscribe((event: NavigationEnd) => {
+    //   if (event.urlAfterRedirects === '/feed') {
+    //     this.getPosts();
+    //   }
+    // });
     this.cd.detectChanges();
   }
   postData(id: Number) {
@@ -119,6 +120,7 @@ export class Feed implements OnInit {
           this.err = "No Posts available.";
           this.posts = [];
           this.commentsMap = {};
+          this.cd.detectChanges()
           return;
         }
         this.err = '';

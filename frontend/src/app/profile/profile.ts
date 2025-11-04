@@ -7,6 +7,7 @@ import { filter } from 'rxjs';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Comment, Comments } from '../services/postsService/comment-service';
 import { ProfileService } from '../services/profileService/profile-service';
+import { AuthService } from '../services/authService/auth-service';
 @Component({
   standalone: true,
   selector: 'app-profile',
@@ -42,7 +43,8 @@ export class Profile implements OnInit {
     private commentsService: Comments,
     private router: Router,
     private activeRoute: ActivatedRoute,
-    private cd: ChangeDetectorRef // optional, for change detection triggering
+    private cd: ChangeDetectorRef, // optional, for change detection triggering
+    private auth: AuthService
   ) {
     this.postForm = this.fb.group({
       title: ['', Validators.required],
@@ -52,34 +54,37 @@ export class Profile implements OnInit {
       content: ['', Validators.required],
     });
   }
-  useQueryParams() {
+  // useQueryParams() {
 
-    this.activeRoute.queryParamMap.subscribe((params: ParamMap) => {
-      // console.log('Query parameter "myParam" changed to:', params.get('myParam'));
-      // You can access all query parameters using params.keys and params.get()
-      params.keys.forEach(key => {
-        this.user = params.get(key)
-        // console.log(`key is : ${key}: ${params.get(key)}`);
-      });
-    });
-    // If not found, try query param
-    // if (!this.user) {
-    //   // this.user = this.activeRoute.params('user');
-    //   console.log("query params = ", this.user)
-    // }
-  }
+  //   this.activeRoute.queryParamMap.subscribe((params: ParamMap) => {
+  //     // console.log('Query parameter "myParam" changed to:', params.get('myParam'));
+  //     // You can access all query parameters using params.keys and params.get()
+  //     params.keys.forEach(key => {
+  //       this.user = params.get(key)
+  //       // console.log(`key is : ${key}: ${params.get(key)}`);
+  //     });
+  //   });
+  //   // If not found, try query param
+  //   // if (!this.user) {
+  //   //   // this.user = this.activeRoute.params('user');
+  //   //   console.log("query params = ", this.user)
+  //   // }
+  // }
+
   ngOnInit(): void {
-    this.useQueryParams();
+    // this.useQueryParams();
     // Load posts initially
+    this.user = this.auth.getUsername()
     this.getPosts();
     // this.getProfileData();
     // this.cd.detectChanges();
+    console.log("the query user :", this.user)
     this.profileService.getClientData(this.user).subscribe({
       next: () => {
         this.username = this.profileService.username;
         this.filepath = this.profileService.filepath;
       },
-      error: (err) => {
+      error: (err: any) => {
         this.userNotFound = true;
         console.error('Profile load failed:', err);
       }
@@ -100,7 +105,7 @@ export class Profile implements OnInit {
 
 
   getPosts() {
-    this.postsService.getProfilePosts().subscribe(
+    this.postsService.getProfilePosts(this.user).subscribe(
       (res: Post[]) => {
         if (!res) {
           this.err = "No Posts available.";

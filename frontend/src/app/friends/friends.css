@@ -1,4 +1,4 @@
-/* 🌈 Base variables */
+/* Base variables */
 :root {
     --card-bg: rgba(240, 248, 255, 0.219);
     --text-dark: #000;
@@ -12,12 +12,13 @@
 /* 👥 Friends Grid Container */
 .friendsContainer {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    gap: 20px;
-    padding: 20px;
-    justify-items: center;
-    max-width: 1200px;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 220px));
+    /* gap: 20px; */
+    padding: 12px;
+    /* justify-items: center; */
+    max-width: max-content;
     margin: 0 auto;
+    border: 1px solid white;
 }
 
 /* 🧑‍🤝‍🧑 Friend Suggestion Card */

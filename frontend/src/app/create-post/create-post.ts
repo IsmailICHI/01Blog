@@ -63,7 +63,7 @@ export class CreatePost implements OnInit {
         this.username = this.profileService.username;
         this.pfp = this.profileService.filepath;
       },
-      error: (err) => {
+      error: (err:any) => {
         console.error('Profile load failed:', err);
       }
     });

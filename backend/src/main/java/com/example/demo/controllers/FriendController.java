@@ -49,9 +49,17 @@ public class FriendController {
     // }
 
     // // Get pending friend requests
-    @GetMapping("/{userId}")
-    public ResponseEntity<List<Friend>> getAcceptRequests(@PathVariable String userId) {
-        List<Friend> requests = friendService.getAcceptRequests(userId);
+    @GetMapping("/followers/{userId}")
+    public ResponseEntity<List<Friend>> getFollowers(@PathVariable String userId) {
+        List<Friend> requests = friendService.getFollowers(userId);
+        System.out.println("===<resueqts are : " + requests);
+        System.out.println("===<for a user is : " + userId);
+        return ResponseEntity.ok(requests);
+    }
+
+    @GetMapping("/followings/{userId}")
+    public ResponseEntity<List<Friend>> getFollowings(@PathVariable String userId) {
+        List<Friend> requests = friendService.getFollowings(userId);
         System.out.println("===<resueqts are : " + requests);
         System.out.println("===<for a user is : " + userId);
         return ResponseEntity.ok(requests);

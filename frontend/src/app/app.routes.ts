@@ -21,7 +21,7 @@ export const routes: Routes = [
     { path: '', component: Login, },
     { path: 'home', component: HomePage, },
     { path: 'register', component: Register, },
-    { path: 'profile', component: Profile, canActivate: [authGuard] },
+    { path: 'profile/:username', component: Profile, canActivate: [authGuard] },
     { path: 'feed', component: Feed, canActivate: [authGuard] },
     { path: 'post/:id', component: PostDetailsComponent, },
     { path: 'report/:id', component: ReportPost, },

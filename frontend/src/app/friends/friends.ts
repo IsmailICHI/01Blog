@@ -15,7 +15,7 @@ import { RouterLink } from '@angular/router';
   styleUrls: ['./friends.css']
 })
 export class FriendsComponent implements OnInit {
-  friends: any[] = [];
+  // friends: any[] = [];
   // yourFriends: FriendRequest[] = [];
   // private readonly isBrowser: boolean;
   // pfp = ''
@@ -25,10 +25,13 @@ export class FriendsComponent implements OnInit {
     private auth: AuthService,
     private usersService: Users,
     private cd: ChangeDetectorRef,
-    private notif: NotifServices
+
   ) { }
   username = ''; // replace with actual logged-in user ID
   allUsers: any[] = [];
+  followers: any[] = []
+  followings: any[] = []
+
   ngOnInit(): void {
     this.username = this.auth.getUsername() || ''
     this.loadRequests()
@@ -49,16 +52,7 @@ export class FriendsComponent implements OnInit {
         console.log("Error getting friends users :", err)
       }
     })
-    this.notif.getNotifByUser(this.username).subscribe(
-      {
-        next: (res: any) => {
-          console.log(`notifs for '${this.username}' are : `, res)
-        },
-        error: (err) => {
-          console.log("Error getting notifs: ", err)
-        }
-      }
-    )
+    // 
     this.cd.detectChanges()
     // this.loadFriends();
     // this.loadRequests();
@@ -86,14 +80,28 @@ export class FriendsComponent implements OnInit {
     // this.route.navigate([``])
     this.friendService.getFollowers(this.username).subscribe({
       next: (res: any) => {
-        this.friends = res
-        this.friends.map((user) => {
+        this.followers = res
+        this.followers.map((user) => {
           console.log("user file ===>", typeof user.sender.file)
           let temp = user.sender.file.split("/")
           user.sender.file = "app-uploads/pfp/" + temp[temp.length - 1]
           // this.pfp = user.filepath
         })
-        console.log("friends are : ", this.friends)
+        console.log("friends are : ", this.followers)
+        this.cd.detectChanges()
+      },
+      error: (err) => console.error('Failed to load requests', err)
+    });
+    this.friendService.getFollowings(this.username).subscribe({
+      next: (res: any) => {
+        this.followings = res
+        this.followings.map((user) => {
+          console.log("user file ===>", typeof user.sender.file)
+          let temp = user.sender.file.split("/")
+          user.sender.file = "app-uploads/pfp/" + temp[temp.length - 1]
+          // this.pfp = user.filepath
+        })
+        console.log("followings are : ", this.followings)
         this.cd.detectChanges()
       },
       error: (err) => console.error('Failed to load requests', err)

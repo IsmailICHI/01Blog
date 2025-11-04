@@ -42,7 +42,7 @@ export class Sidebar implements OnInit {
         }
         console.log(res)
         this.users = res
-        this.users.map((user) => {  
+        this.users.map((user) => {
           let temp = user.sender.file.split("/")
           user.sender.file = "app-uploads/pfp/" + temp[temp.length - 1]
         })
@@ -54,8 +54,10 @@ export class Sidebar implements OnInit {
     );
   }
   getUserProfile(username: string) {
-    this.router.navigate(['/profile'],
-      { queryParams: { user: username } });
+    this.router.navigate(['/profile/' + username],
+      // { queryParams: { user: username } }
+    )
+      ;
   }
 
 }

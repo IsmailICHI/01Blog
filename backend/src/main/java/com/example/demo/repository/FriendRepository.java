@@ -14,6 +14,8 @@ public interface FriendRepository extends JpaRepository<Friend, Long> {
 
     List<Friend> findByReceiverAndStatus(Users receiver, Friend.Status status);
     
+    List<Friend> findBySenderAndStatus(Users receiver, Friend.Status status);
+    
     boolean existsBySenderAndReceiver(Users sender, Users receiver);
 
     Optional<Friend> findBySenderAndReceiver(Users sender, Users receiver);

@@ -26,4 +26,11 @@ export class NotifServices {
     });
     return this.http.get(`${environment.apiUrl}/notifs/${username}`, { headers })
   }
+  markAsRead(notifId: number) {
+    const token = this.auth.getToken();
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+    return this.http.delete(`${environment.apiUrl}/notifs/read/${notifId}`, { headers })
+  }
 }

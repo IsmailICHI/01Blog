@@ -42,16 +42,16 @@ public class NotificationService {
         notificationRepo.save(notif);
     }
 
-    // public List<Notification> getNotifications(Long userId) {
-    // Users user = userRepo.findById(userId)
-    // .orElseThrow(() -> new RuntimeException("User not found"));
-    // return notificationRepo.findByRecipientOrderByCreatedAtDesc(user);
-    // }
+    public List<Notification> getNotifications(Long userId) {
+        Users user = userRepo.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        return notificationRepo.findByRecipientOrderByCreatedAtDesc(user);
+    }
 
-    // public void markAsRead(Long notificationId) {
-    // Notification notif = notificationRepo.findById(notificationId)
-    // .orElseThrow(() -> new RuntimeException("Notification not found"));
-    // notif.setRead(true);
-    // notificationRepo.save(notif);
-    // }
+    public void markAsRead(Long notificationId) {
+        Notification notif = notificationRepo.findById(notificationId)
+                .orElseThrow(() -> new RuntimeException("Notification not found"));
+        notificationRepo.delete(notif);
+        // notif.setRead(true);
+    }
 }

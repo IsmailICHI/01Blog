@@ -5,6 +5,8 @@ import { Router } from '@angular/router';
 import { Posts, Post } from "../services/postsService/posts";
 import { AuthService } from '../services/authService/auth-service';
 import { isPlatformBrowser } from '@angular/common';
+import { ProfileService } from '../services/profileService/profile-service';
+import { NotifServices } from '../services/notifService/notif-services';
 
 // import { getpost}
 // import { Sidebar } from "../sidebar/sidebar";
@@ -24,16 +26,45 @@ export class HomePage {
   err = ''
   posts: Post[] = [];
   isAdmin: boolean = false;
+  pfp = '';
+  user = '';
+  notifs: any[] = [];
   private readonly isBrowser: boolean;
 
-  constructor(@Inject(PLATFORM_ID) private platformId: object, public auth: AuthService, private postsService: Posts, private lougoutEvent: LogoutService, private router: Router, private cd: ChangeDetectorRef) {
+  constructor(@Inject(PLATFORM_ID) private platformId: object,
+    public auth: AuthService,
+    // private postsService: Posts,
+    private profileService: ProfileService,
+    private lougoutEvent: LogoutService,
+    private router: Router,
+    private notif: NotifServices,
+    private cd: ChangeDetectorRef) {
     this.isBrowser = isPlatformBrowser(this.platformId);
   }
   ngOnInit(): void {
+    this.user = this.auth.getUsername() || "";
     this.cd.detectChanges()
+    this.getNotifsByUser()
+
+    this.profileService.getClientData(this.user).subscribe({
+      next: () => {
+        // this.username = this.profileService.username;
+        this.pfp = this.profileService.filepath;
+      },
+      error: (err:any) => {
+        console.error('Profile load failed:', err);
+      }
+    });
     this.isAdmin = this.auth.isAdmin()
     console.log("is Admin ? ", this.isAdmin)
     // this.getPosts();
+  }
+  clicked: boolean = false;
+
+  showNotifs() {
+    // Toggle comment section for that post
+    this.getNotifsByUser()
+    this.clicked = !this.clicked;
   }
   // public logoutEvent() {
   logout() {
@@ -41,7 +72,6 @@ export class HomePage {
       (res: any) => {
         console.log("logout valid !!!!!!!!!!!", res.message);
         localStorage.removeItem('token');
-        // localStorage.removeItem('Admin');
         this.router.navigate([""]);
       },
       (err) => {
@@ -49,25 +79,39 @@ export class HomePage {
       }
     )
   }
-  // getPosts() {
+  getNotifsByUser() {
+    this.notif.getNotifByUser(this.user).subscribe(
+      {
+        next: (res: any) => {
+          this.notifs = res
+          console.log(`notifs for '${this.user}' are : `, res)
+          this.cd.detectChanges()
 
-  //   // console.log("is that guy an admin ?", this.isAdmin)
-  //   this.postsService.getPosts().subscribe(
-  //     (res: Post[]) => {
-  //       this.err = '';
-  //       if (res.length == 0) {
-  //         this.err = "No posts availabe!"
-  //       } else {
-  //         // console.log("posts ===> ", res)
-  //         this.posts = res;
-  //         // this.Totalposts = this.posts.length;
-  //       }
-  //     },
-  //     (err) => {
-  //       this.err = err.message;
-  //       console.error("error getting posts from backend: ", err);
-  //     }
-  //   )
-  // }
+        },
+        error: (err) => {
+          console.log("Error getting notifs: ", err)
+        }
+      }
+    )
+    this.cd.detectChanges()
 
+  }
+  markAsRead(notifId: number) {
+    this.notif.markAsRead(notifId).subscribe(
+      {
+        next: (res: any) => {
+          console.log(`notifs deleted for '${this.user}' are : `, res)
+          const notifDeleted = document.getElementById("notifDiv")
+          notifDeleted?.remove()
+
+          this.cd.detectChanges()
+        },
+        error: (err) => {
+          console.log("Error getting notifs: ", err)
+        }
+      }
+    )
+    this.cd.detectChanges()
+
+  }
 }

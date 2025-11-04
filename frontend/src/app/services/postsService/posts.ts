@@ -58,14 +58,14 @@ export class Posts {
     });
     return this.http.put<Post>(`${environment.apiUrl}/edit/${id}`, formData, { headers });
   }
-  public getProfilePosts() {
+  public getProfilePosts(user : string | null) {
     const token = this.getToken();
     // if (token) {
     const headers = new HttpHeaders({
       'Authorization': `Bearer ${token}`
     });
     // }
-    return this.http.get<Post[]>(`${environment.apiUrl}/posts/profile`, { headers });
+    return this.http.get<Post[]>(`${environment.apiUrl}/posts/profile/${user}`, { headers });
   }
   public deletePostByID(id: Number) {
     const token = this.getToken();

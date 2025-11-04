@@ -109,8 +109,9 @@ public class PostController {
         // Post saved = postService.save(post);
     }
 
-    @GetMapping("/posts/profile")
-    public ResponseEntity<?> getAllPosts(@RequestHeader("Authorization") String authHeader) {
+    @GetMapping("/posts/profile/{user}")
+    public ResponseEntity<?> getAllPosts(@RequestHeader("Authorization") String authHeader,
+            @PathVariable(required = false) String user) {
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return ResponseEntity.status(401).body("Missing or invalid Authorization header");
         }
@@ -120,8 +121,12 @@ public class PostController {
             return ResponseEntity.status(401).body("Invalid token");
         }
 
-        String username = jwtService.extractUsername(token);
-
+        String username;
+        if (!user.isEmpty()) {
+            username = user;
+        } else {
+            username = jwtService.extractUsername(token);
+        }
         // Get posts created by the logged-in user
         List<Post> myPosts = postService.getPostsByCreator(username);
 

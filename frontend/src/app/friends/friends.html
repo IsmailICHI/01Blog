@@ -1,7 +1,7 @@
 <app-home-page></app-home-page>
-<div>
-    <h2>People you might know:</h2>
+<div style="display: grid;grid-template-columns: repeat(3,1fr);">
     <div class="friendsContainer">
+        <p>People you might know:</p>
         <div *ngFor="let user of allUsers" class="userSugg" id="userSugg">
             <div [id]="user.username">
                 <!-- <img src="./user.png" alt=""> -->
@@ -14,9 +14,27 @@
             </div>
         </div>
     </div>
-    <h2>followers</h2>
     <div class="friendsContainer">
-        <div *ngFor="let user of friends" class="userSugg" id="userSugg">
+        <p>Followers</p>
+        <div *ngFor="let user of followers" class="userSugg" id="userSugg">
+            <div [id]="user.sender.username">
+                <!-- <img src="./user.png" alt=""> -->
+                <img [src]="user.sender.file ? 'http://localhost:8080/' + user.sender.file : './user.png'"
+                    alt="Profile Picture">
+                <h3>{{user.sender.username}}</h3>
+                <button class="follow" type="submit" [routerLink]="['/profile']"
+                    [queryParams]="{ user: user.sender.username }">
+                    View profile
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="friendsContainer">
+        <div>
+            <p>Followings</p>
+        </div>
+        <div *ngFor="let user of followings" class="userSugg" id="userSugg">
             <div [id]="user.sender.username">
                 <!-- <img src="./user.png" alt=""> -->
                 <img [src]="user.sender.file ? 'http://localhost:8080/' + user.sender.file : './user.png'"

@@ -53,9 +53,11 @@ export class FriendService {
   }
 
   getFollowers(userId: string) {
-    return this.http.get(`${this.api}/${userId}`);
+    return this.http.get(`${this.api}/followers/${userId}`);
   }
-
+  getFollowings(userId: string) {
+    return this.http.get(`${this.api}/followings/${userId}`);
+  }
   // getFriends(userId: string): Observable<User[]> {
   //   return this.http.get<User[]>(`${this.api}/${userId}`);
   // }

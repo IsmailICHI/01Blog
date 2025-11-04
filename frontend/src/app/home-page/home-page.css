@@ -12,7 +12,7 @@ header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background-color: var(--header-bg);
+    background-color: black;
     box-shadow: var(--shadow);
     height: 60px;
     color: var(--text-light);
@@ -25,10 +25,12 @@ header {
 /* 🔍 Search Bar */
 .search_bar {
     height: 35px;
+    background-color: transparent;
+    color: #ffffff;
     width: 100%;
     max-width: 350px;
     border-radius: 20px;
-    border: none;
+    border: 1px solid rgba(255, 255, 255, 0.253);
     padding: 5px 15px;
     font-size: 15px;
     outline: none;
@@ -37,6 +39,13 @@ header {
 
 .search_bar:focus {
     box-shadow: 0 0 5px var(--accent);
+}
+
+.profile-pic {
+    border: 1px solid black;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
 }
 
 /* ⚙️ Right Side Icons / Buttons */
@@ -64,6 +73,26 @@ header {
 .choice:hover {
     background-color: rgba(255, 255, 255, 0.2);
     color: var(--accent);
+}
+
+.notifs {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    top: 70px;
+    left: 85%;
+    background-color: black;
+    z-index: 1000;
+    border: 1px solid white ;
+    color: #ffffff;
+    height: auto;
+    width: 200px;
+    border-radius: 15px;
+    font-size: 17px;
+    padding: 15px;
+    gap: 20px;
 }
 
 /* 📱 RESPONSIVE STYLES */

@@ -11,6 +11,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -90,9 +91,9 @@ public class AuthController {
         // return ResponseEntity.ok(Map.of("token", jwt, "Admin", isAdmin));
     }
 
-    @GetMapping("/profile")
+    @GetMapping("/profile/{username}")
     public ResponseEntity<?> getCurrentUser(HttpServletRequest request,
-            @RequestParam(name = "user", required = false) String userName) {
+            @PathVariable(required = false) String username) {
         String header = request.getHeader("Authorization");
 
         if (header == null || !header.startsWith("Bearer ")) {
@@ -102,25 +103,25 @@ public class AuthController {
         // Extract JWT token
         String token = header.substring(7); // remove "Bearer "
 
-        String username = "";
+        String usernameCurr = "";
         try {
-            System.out.println("========query USER=========\n\n" + userName);
+            System.out.println("========query USER=========\n\n" + username);
 
-            if (userName == null || userName.equalsIgnoreCase("Me")) {
+            if (username == null || username.equalsIgnoreCase("Me")) {
                 // No user query param or 'Me' means current user
-                username = jwtService.extractUsername(token);
+                usernameCurr = jwtService.extractUsername(token);
             } else {
                 // Specific user requested
-                username = userName;
+                usernameCurr = username;
             }
 
-            System.out.println("========fetched USER=========\n\n" + username);
+            System.out.println("========fetched USER=========\n\n" + usernameCurr);
 
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("Invalid token");
         }
 
-        Optional<Users> users = userRepo.findByUsername(username);
+        Optional<Users> users = userRepo.findByUsername(usernameCurr);
 
         if (users == null || users.isEmpty()) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
@@ -135,7 +136,9 @@ public class AuthController {
         userData.put("status", users.get().getStatus());
         // }
         // Add more fields if needed
-
+        System.out.println("---------------------------\n");
+        System.out.println(userData);
+        System.out.println("---------------------------\n");
         return ResponseEntity.ok(userData);
     }
 

@@ -21,19 +21,20 @@ export class ProfileService {
     return null;
   }
 
-  public getClientData(user: string | null): Observable<{ username: string; filepath: string }> {
+  public getClientData(user: string | null): any {
     const token = this.getToken();
     if (token) {
       this.headers = new HttpHeaders({
         'Authorization': `Bearer ${token}`
       });
     }
-    const params = user ? new HttpParams().set('user', user) : new HttpParams().set('user', 'Me');
+    // const params = user ? new HttpParams().set('user', user) : new HttpParams().set('user', 'Me');
     return this.http.get<{ username: string; filepath: string }>(
-      `${environment.apiUrl}/profile`,
-      { headers: this.headers, params }
+      `${environment.apiUrl}/profile/${user}`,
+      { headers: this.headers }
     ).pipe(
       tap((response) => {
+        console.log("response from profile is :", response)
         this.username = response.username;
         const temp = response.filepath.split('/');
         this.filepath = 'app-uploads/pfp/' + temp[temp.length - 1];

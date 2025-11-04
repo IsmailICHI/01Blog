@@ -75,11 +75,20 @@ public class FriendService {
     }
 
     // --- Get Pending Requests (Received) ---
-    public List<Friend> getAcceptRequests(String userId) {
+    public List<Friend> getFollowers(String userId) {
         System.out.println("------------Accept service triggered-----------");
         Optional<Users> user = userRepo.findByUsername(userId);
         System.out.println(
                 "user FOUND =========+>" + user.get());
         return friendRepo.findByReceiverAndStatus(user.get(), Friend.Status.ACCEPTED);
     }
+
+    public List<Friend> getFollowings(String userId) {
+        System.out.println("------------Accept service triggered-----------");
+        Optional<Users> user = userRepo.findByUsername(userId);
+        System.out.println(
+                "user FOUND =========+>" + user.get());
+        return friendRepo.findBySenderAndStatus(user.get(), Friend.Status.ACCEPTED);
+    }
+
 }
