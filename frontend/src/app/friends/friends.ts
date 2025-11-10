@@ -5,26 +5,24 @@ import { AuthService } from '../services/authService/auth-service';
 import { Users } from '../services/usersService/users';
 import { HomePage } from '../home-page/home-page';
 import { NotifServices } from '../services/notifService/notif-services';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+// import { Router } from 'express';
 
 
 @Component({
   selector: 'app-friends',
   templateUrl: './friends.html',
-  imports: [CommonModule, HomePage, RouterLink],
+  imports: [CommonModule, HomePage],
   styleUrls: ['./friends.css']
 })
 export class FriendsComponent implements OnInit {
-  // friends: any[] = [];
-  // yourFriends: FriendRequest[] = [];
-  // private readonly isBrowser: boolean;
-  // pfp = ''
 
   constructor(private friendService: FriendService,
     @Inject(PLATFORM_ID) private platformId: object,
     private auth: AuthService,
     private usersService: Users,
     private cd: ChangeDetectorRef,
+    private route: Router,
 
   ) { }
   username = ''; // replace with actual logged-in user ID
@@ -54,28 +52,8 @@ export class FriendsComponent implements OnInit {
     })
     // 
     this.cd.detectChanges()
-    // this.loadFriends();
-    // this.loadRequests();
+   
   }
-  // sendNotif(username: string, receiver: string) {
-  //   this.notif.createNotif(username, receiver).subscribe(
-  //     {
-  //       next: (res: any) => {
-  //         console.log("response from the notif : ", res)
-  //       },
-  //       error: (err) => {
-  //         console.log("Error sending the notif : ", err)
-  //       }
-  //     }
-  //   )
-  // }
-  // loadFriends(): void {
-  //   this.friendService.getFriends(this.username).subscribe({
-  //     next: (res) => this.friends = res,
-  //     error: (err) => console.error('Failed to load friends', err)
-  //   });
-  // }
-
   loadRequests(): void {
     // this.route.navigate([``])
     this.friendService.getFollowers(this.username).subscribe({
@@ -107,23 +85,9 @@ export class FriendsComponent implements OnInit {
       error: (err) => console.error('Failed to load requests', err)
     });
   }
-
-  // acceptRequest(requestId: string): void {
-  //   this.friendService.respondToRequest(requestId, true).subscribe({
-  //     next: () => {
-  //       this.loadRequests();
-  //       this.loadFriends();
-  //     },
-  //     error: (err) => console.error('Failed to accept request', err)
-  //   });
-  // }
-
-  // declineRequest(requestId: string): void {
-  //   this.friendService.respondToRequest(requestId, false).subscribe({
-  //     next: () => this.loadRequests(),
-  //     error: (err) => console.error('Failed to decline request', err)
-  //   });
-  // }
+  veiwProfile(username: string) {
+    this.route.navigate([`/profile/${username}`])
+  }
 
   sendRequest(receiverId: string): void {
     if (receiverId === this.username) {
@@ -135,10 +99,6 @@ export class FriendsComponent implements OnInit {
       next: (msg) => {
         const userCard = document.getElementById("userSugg")
         userCard?.remove()
-        // this.loadRequests()
-        // this.sendNotif(this.username, receiverId)
-        // const user = this.allUsers.find(u => u.username === receiverId);
-        // if (user) user.status = "PENDING"; // instantly reflect change
         this.loadRequests();
         this.cd.detectChanges()
         alert(msg);

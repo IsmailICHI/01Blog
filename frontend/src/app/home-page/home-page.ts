@@ -51,7 +51,7 @@ export class HomePage {
         // this.username = this.profileService.username;
         this.pfp = this.profileService.filepath;
       },
-      error: (err:any) => {
+      error: (err: any) => {
         console.error('Profile load failed:', err);
       }
     });
@@ -60,7 +60,9 @@ export class HomePage {
     // this.getPosts();
   }
   clicked: boolean = false;
-
+  MyProfile() {
+    this.router.navigate([`/profile/${this.user}`])
+  }
   showNotifs() {
     // Toggle comment section for that post
     this.getNotifsByUser()

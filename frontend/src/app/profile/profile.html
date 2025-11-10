@@ -31,7 +31,7 @@
         </div>
     </div>
     <div class="activity-bar">
-        <button type="button" class="toggle" (click)="getPosts()">
+        <button type="button" class="toggle" (click)="getFollowingPosts()">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="1.5">
                     <path
@@ -41,7 +41,8 @@
                         opacity=".5" />
                 </g>
             </svg>Posts</button>
-        <button type="button" class="toggle">
+        @if (myProfile) {
+        <button type="button" class="toggle" (click)="getPosts()">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="1.5">
                     <circle cx="12" cy="6" r="4" />
@@ -53,6 +54,7 @@
                 <path fill="currentColor"
                     d="M17.869 3.889c-2.096 0-3.887 1.494-4.871 2.524c-.984-1.03-2.771-2.524-4.866-2.524C4.521 3.889 2 6.406 2 10.009c0 3.97 3.131 6.536 6.16 9.018c1.43 1.173 2.91 2.385 4.045 3.729c.191.225.471.355.765.355h.058c.295 0 .574-.131.764-.355c1.137-1.344 2.616-2.557 4.047-3.729C20.867 16.546 24 13.98 24 10.009c0-3.603-2.521-6.12-6.131-6.12z" />
             </svg>Liked</button>
+        }
     </div>
     <h1 *ngIf="err" style="color: red; top: 100%; left: 40%; position: absolute; z-index: 1000;">{{err}}</h1>
 
@@ -82,6 +84,19 @@
             <p>{{dateFormatter(post.date)}}</p>
             <h2>{{post.title}}</h2>
             <p class="post-content">{{post.content}}</p>
+            @if (post.postFile) {
+            <div>
+                @if (post.fileType === 'image') {
+                <img [src]="post.postFilePath ? 'http://localhost:8080/app-uploads/posts/images/' + post.postFilePath : './user.png'"
+                    class="post_image">
+                } @else if (post.fileType ==='video') {
+                <video controls
+                    [src]="post.postFilePath ? 'http://localhost:8080/app-uploads/posts/videos/' + post.postFilePath : './user.png'"
+                    class="post_image">
+                </video>
+                }
+            </div>
+            }
             <p>Likess : {{post.likes}}</p>
             <form class="createComment" [formGroup]="commentForm" (ngSubmit)="submitComment(post.id)">
                 <img [src]="filepath ? 'http://localhost:8080/' + filepath : '/user.png'" alt="Profile Picture"
@@ -100,7 +115,7 @@
                     </svg>
                 </button>
                 @if (commentsMap[post.id]) {
-                    <p>{{commentsMap[post.id].length }}</p>
+                <p>{{commentsMap[post.id].length }}</p>
                 }
                 <button type="submit" class="publish-comment" (click)="showComment(post.id)"><svg
                         xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24">

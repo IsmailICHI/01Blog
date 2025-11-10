@@ -30,12 +30,11 @@ export class Profile implements OnInit {
   errEmptyCom = '';
   shown = false;
   userNotFound = false;
-  // userIs = '';
-  // userData ;
   username = '';
   filepath = '';
   user: string | null = ''
-
+  userQuery = ''
+  myProfile = false;
   constructor(
     private fb: FormBuilder,
     private postsService: Posts,
@@ -75,20 +74,32 @@ export class Profile implements OnInit {
     // this.useQueryParams();
     // Load posts initially
     this.user = this.auth.getUsername()
-    this.getPosts();
     // this.getProfileData();
     // this.cd.detectChanges();
-    console.log("the query user :", this.user)
-    this.profileService.getClientData(this.user).subscribe({
-      next: () => {
-        this.username = this.profileService.username;
-        this.filepath = this.profileService.filepath;
-      },
-      error: (err: any) => {
-        this.userNotFound = true;
-        console.error('Profile load failed:', err);
-      }
+    this.activeRoute.params.subscribe(params => {
+      this.username = params['username'];
+      // console.log('Profile changed to:', this.username);
+      // const currentRoute = this.activeRoute.snapshot.routeConfig?.path;
+      this.userQuery = this.activeRoute.snapshot.paramMap.get('username') || '';
+      this.myProfile = this.user == this.userQuery;
+      this.profileService.getClientData(this.userQuery).subscribe({
+        next: () => {
+          this.username = this.profileService.username;
+          this.filepath = this.profileService.filepath;
+          this.cd.detectChanges()
+        },
+        error: (err: any) => {
+          this.userNotFound = true;
+          console.error('Profile load failed:', err);
+        }
+      });
     });
+    this.getFollowingPosts()
+    // this.getPosts();
+    // console.log("curr route = ", currentRoute)
+    // console.log("curr query = ", this.userQuery)
+    // console.log("the query user :", this.user)
+
     // console.log("not found ? ==> ", this.userNotFound)
     // Reload posts on route navigation to /feed
     this.router.events.pipe(
@@ -97,15 +108,58 @@ export class Profile implements OnInit {
       if (event.urlAfterRedirects === '/feed') {
         this.getPosts();
       }
+
     });
+    this.cd.detectChanges();
   }
   // getProfileData() {
 
   // }
 
+  getFollowingPosts() {
+    console.log("GET PROFILE TRIGGERED !!!!!!!!!!!!!!!!!!!!!!!!!");
 
+    this.postsService.getFeedPosts().subscribe({
+      next: (res: Post[]) => {
+        if (!res) {
+          this.err = "No Posts available.";
+          this.posts = [];
+          this.commentsMap = {};
+          this.cd.detectChanges()
+          return;
+        }
+        this.posts = res
+        this.posts.map((post) => {
+          // console.log("post creator image in profile = ", post.post_pfp)
+          let temp = post.post_pfp.split("/")
+          post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
+          // console.log("post.postFilePath ========+++>", post.postFile);
+          post.postFilePath = String(post.postFile).split("/").pop() || ''
+
+          const fileStr = String(post.postFile);
+          if (fileStr.includes("/images/")) {
+            // console.log("the File is an image !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", String(post.postFile))
+            post.fileType = 'image'
+          } else if (fileStr.includes("/videos/")) {
+            // console.log("the File is an video !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", String(post.postFile))
+            post.fileType = 'video'
+          } else {
+            post.fileType = "unknown"
+          }
+        })
+        this.cd.detectChanges()
+      },
+      error: (err) => {
+        this.err = err
+      }
+    })
+    this.cd.detectChanges()
+
+  }
   getPosts() {
-    this.postsService.getProfilePosts(this.user).subscribe(
+    console.log("GET POSTS TRIGGERED !!!!!!!!!!!!!!!!!!!!!!!!!");
+
+    this.postsService.getProfilePosts(this.userQuery).subscribe(
       (res: Post[]) => {
         if (!res) {
           this.err = "No Posts available.";
@@ -114,12 +168,28 @@ export class Profile implements OnInit {
           this.cd.detectChanges()
           return;
         }
+        if (this.posts.length != 0) {
+          this.posts = []
+        }
         this.posts = res;
         // this.cd.detectChanges();
         this.posts.map((post) => {
           // console.log("post creator image in profile = ", post.post_pfp)
           let temp = post.post_pfp.split("/")
           post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
+          // console.log("post.postFilePath ========+++>", post.postFile);
+          post.postFilePath = String(post.postFile).split("/").pop() || ''
+
+          const fileStr = String(post.postFile);
+          if (fileStr.includes("/images/")) {
+            // console.log("the File is an image !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", String(post.postFile))
+            post.fileType = 'image'
+          } else if (fileStr.includes("/videos/")) {
+            // console.log("the File is an video !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", String(post.postFile))
+            post.fileType = 'video'
+          } else {
+            post.fileType = "unknown"
+          }
         })
         if (this.posts) {
           this.Totalposts = this.posts.length;
@@ -135,7 +205,6 @@ export class Profile implements OnInit {
               }
               // console.log("comments map ==> ", this.commentsMap)
               this.cd.detectChanges(); // trigger change detection if needed
-
             },
             err => {
               console.error(`Error loading comments for post ${post.id}:`, err);
@@ -149,6 +218,8 @@ export class Profile implements OnInit {
         this.err = "Error loading posts.";
       }
     );
+    this.cd.detectChanges()
+
   }
   submitComment(postId: number) {
     if (this.commentForm.invalid) {
