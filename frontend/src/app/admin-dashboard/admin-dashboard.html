@@ -27,16 +27,24 @@
         <h2>Users</h2>
         <table>
             <div id="tit">
+                <th>id</th>
+                <th>pic</th>
                 <th>Name</th>
+                <th>Email</th>
                 <th>Status</th>
                 <th>Action</th>
             </div>
-            <div *ngFor="let user of users">
-                <td>{{ user.username }}</td>
-                <td>{{ user.status }}</td>
-                <td>{{ user.email }}</td>
+            <div *ngFor="let user of users" [id]="user.username">
+                <td>{{ user.id }}</td>
                 <td>
-                    <button id="ban" [disabled]="user.status === 'banned'">Ban</button>
+                    <img [src]="user.filepath ? 'http://localhost:8080/app-uploads/pfp/' + user.filepath : '/user.png'"
+                        alt="Profile Picture" class="Profile-Picture">
+                </td>
+                <td>{{ user.username }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.status }}</td>
+                <td>
+                    <button id="ban" [disabled]="user.status === 'banned'" (click)="banUsers(user.id)">Ban</button>
                     <button id="delete">Delete</button>
                 </td>
             </div>
@@ -58,7 +66,7 @@
                 <td>{{ report.reason }}</td>
                 <td>{{ report.postId }}</td>
                 <td>
-                    <button type="button" (click)="deletePostByReport(report.postId)">Delete</button>
+                    <button type="button" (click)="deletePostByReport(report.postId)" id="delete">Delete</button>
                 </td>
             </div>
         </table>

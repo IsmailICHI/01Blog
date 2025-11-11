@@ -201,6 +201,7 @@ public class AuthController {
                         "username", u.getUsername(),
                         "filepath", u.getFile(),
                         "role", u.getRole(),
+                        "email", u.getEmail(),
                         "status", u.getStatus()))
                 .collect(Collectors.toList());
 

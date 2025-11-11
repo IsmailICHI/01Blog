@@ -12,8 +12,9 @@ import { AuthService } from '../services/authService/auth-service';
 export interface User {
   id: number,
   username: string,
+  filepath: string
   status: string,
-
+  email: string,
 }
 
 @Component({
@@ -46,6 +47,11 @@ export class AdminDashboard implements OnInit {
     this.userService.getAllUsers().subscribe(
       (res: any) => {
         this.users = res
+        this.users.map((user) => {
+          // user.pfp = user.filepath
+          console.log(user.filepath)
+          user.filepath = user.filepath.split("/").pop() || ''
+        })
         this.cd.detectChanges()
         console.log("res for users : ", res)
         console.log("admin users : ", this.users)
@@ -85,9 +91,25 @@ export class AdminDashboard implements OnInit {
         }
       })
   }
-  banUser(user: Users) {
+  banUsers(id: number) {
     // user.status = 'banned';
     // alert(`${user.name} has been banned!`);
+    const token = this.auth.getToken();
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+    this.http.put<any[]>(`${environment.apiUrl}/ban/${id}`, { headers })
+      .subscribe({
+        next: (res: any[]) => {
+          // this.reports = res;
+          console.log("res for banning : ", res)
+          alert('user banned succefully!')
+          this.cd.detectChanges()
+        },
+        error: () => {
+          console.log("error getting the posts")
+        }
+      })
   }
 
   deleteUser(user: Users) {

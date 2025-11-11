@@ -18,6 +18,21 @@ body {
     padding: 5rem;
 }
 
+.Profile-Picture {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+}
+
+#ban,#delete {
+    background-color: red;
+    color: #FFFFFF;
+    border: 1px solid white;
+    padding: 2px;
+    margin: 2px;
+    cursor: pointer;
+}
+
 h1,
 h2 {
     color: var(--text-light);
