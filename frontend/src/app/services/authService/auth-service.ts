@@ -43,7 +43,7 @@ export class AuthService {
     }
   }
 
-  getUsername() : string | null {
+  getUsername(): string | null {
     const token = this.getToken();
     if (!token) return null;
     try {
@@ -61,9 +61,14 @@ export class AuthService {
   isLoggedIn(): boolean {
     const token = this.getToken();
     if (!token) return false;
-    const decoded: JwtPayload = jwtDecode(token);
+    try {
+      const decoded: JwtPayload = jwtDecode(token);
+      return decoded.exp * 1000 > Date.now();
+    } catch (error) {
+      console.error('Invalid Token!')
+      return false
+    }
     // console.log("decoed ==> ", decoded)
-    return decoded.exp * 1000 > Date.now();
   }
   // private headers = new HttpHeaders({
   //   'Authorization': `Bearer ${this.getToken()}`

@@ -26,23 +26,23 @@
     </div>
     <p><strong>Likes:</strong> {{ post.likes }}</p>
     <p class="content">{{ post.content }}</p>
-    @if (post.postFile) {
-    <div>
-        @if (post.fileType == 'image') {
-        <img [src]="post.postFilePath ? 'http://localhost:8080/app-uploads/posts/images/' + post.postFilePath : './user.png'"
-            class="post_image">
-        <!-- </div> -->
-        } @else if (post.fileType == 'video') {
-        <!-- <div> -->
-        <video
-            [src]="post.postFilePath ? 'http://localhost:8080/app-uploads/posts/videos/' + post.postFilePath : './user.png'"
-            controls class="post_image">
-        </video>
-        }
-    </div>
+    <!-- @if (post.postFile) { -->
+    <!-- <div > -->
+    @if (fileType2 == 'image') {
+    <img [src]="post.postFilePath ? 'http://localhost:8080/app-uploads/posts/images/' + post.postFilePath : './user.png'"
+        class="post_image">
+    <!-- </div> -->
+    } @else if (fileType2 == 'video') {
+    <!-- <div> -->
+    <video
+        [src]="post.postFilePath ? 'http://localhost:8080/app-uploads/posts/videos/' + post.postFilePath : './user.png'"
+        controls class="post_image">
+    </video>
+    }
+    <!-- </div> -->
     <!-- <img class="post_image"
         [src]="'http://localhost:8080/app-uploads/posts/images/' + post.postFilePath.split('/').pop()" alt=""> -->
-    }
+    <!-- } -->
 </div>
 @if (post.comments) {
 <!-- <div>{{comments}}</div> -->

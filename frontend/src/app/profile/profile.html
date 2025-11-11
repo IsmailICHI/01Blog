@@ -42,7 +42,7 @@
                 </g>
             </svg>Posts</button>
         @if (myProfile) {
-        <button type="button" class="toggle" (click)="getPosts()">
+        <button type="button" class="toggle" (click)="getMyPosts()">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="1.5">
                     <circle cx="12" cy="6" r="4" />
@@ -55,11 +55,11 @@
                     d="M17.869 3.889c-2.096 0-3.887 1.494-4.871 2.524c-.984-1.03-2.771-2.524-4.866-2.524C4.521 3.889 2 6.406 2 10.009c0 3.97 3.131 6.536 6.16 9.018c1.43 1.173 2.91 2.385 4.045 3.729c.191.225.471.355.765.355h.058c.295 0 .574-.131.764-.355c1.137-1.344 2.616-2.557 4.047-3.729C20.867 16.546 24 13.98 24 10.009c0-3.603-2.521-6.12-6.131-6.12z" />
             </svg>Liked</button>
         }
+        <h1 *ngIf="err" style="color: red; top: 100%; left: 40%; position: absolute; z-index: 1000;">{{err}}</h1>
     </div>
-    <h1 *ngIf="err" style="color: red; top: 100%; left: 40%; position: absolute; z-index: 1000;">{{err}}</h1>
 
     <div *ngIf="!err" class="posts">
-        <div *ngFor="let post of posts " class="post">
+        <div *ngFor="let post of posts " class="post" [id]="post.id">
             <div class="creator">
                 <picture>
                     <img [src]="post.post_pfp ? 'http://localhost:8080/' + post.post_pfp : '/user.png'"
@@ -67,18 +67,33 @@
                 </picture>
                 <h4>{{post.creator}}</h4>
                 <div class="edit">
-                    <button class="editing">
+                    @if (canDelete || isAdmin) {
+                    <button class="editing" (click)="deletePost(post.id)">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256">
                             <path fill="red"
                                 d="M216 48h-40v-8a24 24 0 0 0-24-24h-48a24 24 0 0 0-24 24v8H40a8 8 0 0 0 0 16h8v144a16 16 0 0 0 16 16h128a16 16 0 0 0 16-16V64h8a8 8 0 0 0 0-16ZM96 40a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v8H96Zm96 168H64V64h128Zm-80-104v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0Zm48 0v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0Z" />
                         </svg>
                     </button>
-                    <button class="editing">
+                    }
+                    @if (canEdit) {
+
+                    <button class="editing" id="editPost" (click)="editPost(post.id)">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
                             <path fill="blue"
                                 d="M21 12a1 1 0 0 0-1 1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6a1 1 0 0 0 0-2H5a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-6a1 1 0 0 0-1-1Zm-15 .76V17a1 1 0 0 0 1 1h4.24a1 1 0 0 0 .71-.29l6.92-6.93L21.71 8a1 1 0 0 0 0-1.42l-4.24-4.29a1 1 0 0 0-1.42 0l-2.82 2.83l-6.94 6.93a1 1 0 0 0-.29.71Zm10.76-8.35l2.83 2.83l-1.42 1.42l-2.83-2.83ZM8 13.17l5.93-5.93l2.83 2.83L10.83 16H8Z" />
                         </svg>
                     </button>
+                    }
+                    @if(canReport) {
+                    <button class="editing" id="report" (click)="reportPost(post.id)">
+                        <svg class="editing" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                            viewBox="0 0 24 24">
+                            <path fill="red" fill-rule="evenodd"
+                                d="M5.312 10.761C8.23 5.587 9.689 3 12 3c2.31 0 3.77 2.587 6.688 7.761l.364.645c2.425 4.3 3.638 6.45 2.542 8.022S17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572s.117-3.722 2.542-8.022l.364-.645ZM12 7.25a.75.75 0 0 1 .75.75v5a.75.75 0 0 1-1.5 0V8a.75.75 0 0 1 .75-.75ZM12 17a1 1 0 1 0 0-2a1 1 0 0 0 0 2Z"
+                                clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                    }
                 </div>
             </div>
             <p>{{dateFormatter(post.date)}}</p>

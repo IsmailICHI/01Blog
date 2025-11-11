@@ -1,16 +1,20 @@
 .container {
     position: fixed;
-    margin: 2px;
-    top: 6.7%;
+    top: 17%;
     left: 0;
-    margin: 50px 0;
-    width: 77px;
-    height: max-content;
+    width: 80px;
+    /* uses root var */
+    height: auto;
     color: white;
-    padding: 10px;
-    border: 1px solid white;
+    padding: 10px 8px;
     border-radius: 10px;
     box-shadow: 1px 1px 10px 1px rgb(189, 189, 189);
+    background-color: #1e1e1e00;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    z-index: 1000;
 }
 
 .searching-bar {
@@ -72,4 +76,36 @@
     border-radius: 50%;
     width: 40px;
     height: 40px;
+}
+
+@media (max-width: 1338px) {
+    .container {
+        flex-direction: row;
+        position: absolute;
+        top: 70px;
+        width: auto;
+        height: 45px;
+        margin-left: 80px;
+        justify-self: center;
+        align-self: center;
+        justify-content: center;
+        align-items: center;
+        padding: 10px 0;
+    }
+
+    .searching-bar {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .container {
+        top: 200px;
+        margin-left: 60px;
+        font-size: small;
+    }
+
+    .searching-bar {
+        display: none;
+    }
 }

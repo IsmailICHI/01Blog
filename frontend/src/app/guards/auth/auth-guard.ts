@@ -1,7 +1,7 @@
 import { inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { CanActivateFn, Router } from '@angular/router';
-import { AuthService } from '../services/authService/auth-service';
+import { AuthService } from '../../services/authService/auth-service';
 // import { Observable, of } from 'rxjs';
 // import { map, catchError } from 'rxjs/operators';
 

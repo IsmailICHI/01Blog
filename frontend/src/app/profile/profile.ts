@@ -35,6 +35,10 @@ export class Profile implements OnInit {
   user: string | null = ''
   userQuery = ''
   myProfile = false;
+  canEdit = false;
+  canDelete = false;
+  canReport = true;
+  isAdmin = false;
   constructor(
     private fb: FormBuilder,
     private postsService: Posts,
@@ -53,27 +57,13 @@ export class Profile implements OnInit {
       content: ['', Validators.required],
     });
   }
-  // useQueryParams() {
-
-  //   this.activeRoute.queryParamMap.subscribe((params: ParamMap) => {
-  //     // console.log('Query parameter "myParam" changed to:', params.get('myParam'));
-  //     // You can access all query parameters using params.keys and params.get()
-  //     params.keys.forEach(key => {
-  //       this.user = params.get(key)
-  //       // console.log(`key is : ${key}: ${params.get(key)}`);
-  //     });
-  //   });
-  //   // If not found, try query param
-  //   // if (!this.user) {
-  //   //   // this.user = this.activeRoute.params('user');
-  //   //   console.log("query params = ", this.user)
-  //   // }
-  // }
 
   ngOnInit(): void {
     // this.useQueryParams();
     // Load posts initially
     this.user = this.auth.getUsername()
+    this.isAdmin = this.auth.isAdmin();
+    this.canEdit = this.user == this.userQuery
     // this.getProfileData();
     // this.cd.detectChanges();
     this.activeRoute.params.subscribe(params => {
@@ -94,19 +84,12 @@ export class Profile implements OnInit {
         }
       });
     });
-    this.getFollowingPosts()
-    // this.getPosts();
-    // console.log("curr route = ", currentRoute)
-    // console.log("curr query = ", this.userQuery)
-    // console.log("the query user :", this.user)
-
-    // console.log("not found ? ==> ", this.userNotFound)
-    // Reload posts on route navigation to /feed
+    this.getMyPosts()
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd)
     ).subscribe((event: NavigationEnd) => {
       if (event.urlAfterRedirects === '/feed') {
-        this.getPosts();
+        this.getMyPosts();
       }
 
     });
@@ -115,10 +98,38 @@ export class Profile implements OnInit {
   // getProfileData() {
 
   // }
-
+  reportPost(id: Number) {
+    if (this.canReport) {
+      this.router.navigate([`/report/${id}`])
+    }
+  }
+  editPost(id: Number) {
+    if (this.canEdit) {
+      this.router.navigate([`/edit/${id}`])
+    }
+  }
+  deletePost(id: Number) {
+    console.log("----------------------DELETE POST TRIGERRED----------------------")
+    this.postsService.deletePostByID(id).subscribe(
+      (res: any) => {
+        let postDiv = document.getElementById((id).toString())
+        // console.log("parent !: ", postDiv?.parentElement)
+        // postDiv?.parentElement?.remove()
+        postDiv?.remove()
+      },
+      (err) => {
+        this.err = err.message
+      }
+    )
+  }
   getFollowingPosts() {
     console.log("GET PROFILE TRIGGERED !!!!!!!!!!!!!!!!!!!!!!!!!");
+    this.canEdit = false
+    this.canReport = true
+    this.canDelete = false
 
+    console.log(this.canReport)
+    // this.canEdit = false
     this.postsService.getFeedPosts().subscribe({
       next: (res: Post[]) => {
         if (!res) {
@@ -156,9 +167,11 @@ export class Profile implements OnInit {
     this.cd.detectChanges()
 
   }
-  getPosts() {
+  getMyPosts() {
     console.log("GET POSTS TRIGGERED !!!!!!!!!!!!!!!!!!!!!!!!!");
-
+    this.canReport = false
+    this.canEdit = true
+    this.canDelete = true
     this.postsService.getProfilePosts(this.userQuery).subscribe(
       (res: Post[]) => {
         if (!res) {

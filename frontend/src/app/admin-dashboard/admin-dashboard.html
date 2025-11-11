@@ -34,6 +34,7 @@
             <div *ngFor="let user of users">
                 <td>{{ user.username }}</td>
                 <td>{{ user.status }}</td>
+                <td>{{ user.email }}</td>
                 <td>
                     <button id="ban" [disabled]="user.status === 'banned'">Ban</button>
                     <button id="delete">Delete</button>

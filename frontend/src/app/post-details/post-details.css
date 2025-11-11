@@ -3,7 +3,6 @@
     justify-content: center;
     align-items: center;
     flex-direction: column;
-    background-color: transparent;
     justify-self: center;
     font-family: 'Times New Roman', Times, serif;
 }
@@ -20,9 +19,11 @@
     border: 2px solid black;
     /* box-shadow: 1px 4px 10px 1px rgba(177, 177, 177, 0.705); */
 }
-.container .post_image {
+.post_image {
     width: 50%;
     height: 50%;
+    justify-self: center;
+    align-self: center;
 }
 a {
     text-decoration: none;

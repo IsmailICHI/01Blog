@@ -24,18 +24,22 @@
                 <h4>{{post.creator}}</h4>
                 <p style="font-size: 11px;">{{dateFormatter(post.date)}}</p>
                 <div class="edit">
+                    @if (isAdmin) {
                     <button class="editing" id="deletePost" (click)="deletePost(post.id)">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256">
                             <path fill="red"
                                 d="M216 48h-40v-8a24 24 0 0 0-24-24h-48a24 24 0 0 0-24 24v8H40a8 8 0 0 0 0 16h8v144a16 16 0 0 0 16 16h128a16 16 0 0 0 16-16V64h8a8 8 0 0 0 0-16ZM96 40a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v8H96Zm96 168H64V64h128Zm-80-104v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0Zm48 0v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0Z" />
                         </svg>
                     </button>
-                    <button class="editing" id="editPost" (click)="editPost(post.id)">
+                    }
+                    <!-- @if (canEdit) {
+                    <button class="editing" id="editPost">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
                             <path fill="blue"
                                 d="M21 12a1 1 0 0 0-1 1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6a1 1 0 0 0 0-2H5a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-6a1 1 0 0 0-1-1Zm-15 .76V17a1 1 0 0 0 1 1h4.24a1 1 0 0 0 .71-.29l6.92-6.93L21.71 8a1 1 0 0 0 0-1.42l-4.24-4.29a1 1 0 0 0-1.42 0l-2.82 2.83l-6.94 6.93a1 1 0 0 0-.29.71Zm10.76-8.35l2.83 2.83l-1.42 1.42l-2.83-2.83ZM8 13.17l5.93-5.93l2.83 2.83L10.83 16H8Z" />
                         </svg>
                     </button>
+                    } -->
                     <button class="editing" id="report" (click)="reportPost(post.id)">
                         <svg class="editing" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
                             viewBox="0 0 24 24">
@@ -103,7 +107,7 @@
                 </div>
             </form>
 
-            <div *ngIf="shownPostId == post.id " class="container">
+            <div *ngIf="shownPostId == post.id " class="containerComment">
                 <div *ngFor="let comment of commentsMap[post.id] " class="comment">
                     <div class="content-inside">
                         <div class="comment-creator">

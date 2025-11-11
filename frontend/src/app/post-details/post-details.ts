@@ -49,7 +49,9 @@ export class PostDetailsComponent {
         this.postService.getPostById(this.postId).subscribe({
           next: (data: any) => {
             this.post = data
+            console.log("data :::: " , data)
             this.post.postFilePath = String(this.post.postFile).split('/').pop() || '';
+            console.log(this.post.postFilePath)
             if (String(this.post.postFile).includes("/images/")) {
               // console.log("the File is an image !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
               this.fileType2 = 'image'

@@ -39,6 +39,7 @@ export class Feed implements OnInit {
   fileType!: string;
   fileType2!: string;
   isAdmin: boolean = false
+  canEdit = false;
   fb = inject(FormBuilder);
   constructor(
     private auth: AuthService,
@@ -67,20 +68,20 @@ export class Feed implements OnInit {
   //   }
   // }
   ngOnInit(): void {
-    // this.isAdmin = this.auth.isAdmin();
+    this.isAdmin = this.auth.isAdmin();
     // console.log("is the user admin =============>", this.isAdmin)
     // Load posts initially
     this.user = this.auth.getUsername()
     this.getPosts();
-    // this.profileService.getClientData(this.user).subscribe({
-    //   next: () => {
-    //     this.username = this.profileService.username;
-    //     this.pfp = this.profileService.filepath;
-    //   },
-    //   error: (err: any) => {
-    //     console.error('Profile load failed:', err);
-    //   }
-    // });
+    this.profileService.getClientData(this.user).subscribe({
+      next: () => {
+        this.username = this.profileService.username;
+        this.pfp = this.profileService.filepath;
+      },
+      error: (err: any) => {
+        console.error('Profile load failed:', err);
+      }
+    });
     // // Reload posts on route navigation to /feed
     // this.router.events.pipe(
     //   filter(event => event instanceof NavigationEnd)
@@ -94,24 +95,28 @@ export class Feed implements OnInit {
   postData(id: Number) {
     this.router.navigate([`/post/${id}`])
   }
-  editPost(id: Number) {
-    this.router.navigate([`/edit/${id}`])
-  }
+  // editPost(id: Number) {
+  //   if (this.canEdit) {
+  //     this.router.navigate([`/edit/${id}`])
+  //   }
+  // }
   reportPost(id: Number) {
     this.router.navigate([`/report/${id}`])
   }
   deletePost(id: Number) {
-    this.postsService.deletePostByID(id).subscribe(
-      (res: any) => {
-        let postDiv = document.getElementById((id).toString())
-        console.log("parent !: ", postDiv?.parentElement)
-        postDiv?.parentElement?.remove()
-        // postDiv?.remove()
-      },
-      (err) => {
-        this.err = err.message
-      }
-    )
+    if (this.isAdmin) {
+      this.postsService.deletePostByID(id).subscribe(
+        (res: any) => {
+          let postDiv = document.getElementById((id).toString())
+          console.log("parent !: ", postDiv?.parentElement)
+          postDiv?.parentElement?.remove()
+          // postDiv?.remove()
+        },
+        (err) => {
+          this.err = err.message
+        }
+      )
+    }
   }
   async getPosts() {
     this.postsService.getFeedPosts().subscribe(
@@ -128,6 +133,7 @@ export class Feed implements OnInit {
         this.posts.map((post) => {
           // console.log("post creator image = ", post.post_pfp)
           // console.log("--File in post is = ", String(post.postFile).split('/').pop())
+          this.canEdit = this.user == post.creator
           if (post.post_pfp) {
             let temp = post.post_pfp.split("/")
             post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]

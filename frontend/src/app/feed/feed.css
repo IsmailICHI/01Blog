@@ -6,6 +6,10 @@
     --shadow: 1px 1px 10px 1px rgb(189, 189, 189);
     --radius: 10px;
     --font-main: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    --sidebar-width: 70px;
+    /* width of fixed left sidebar on desktop */
+    --sidebar-topbar-height: 70px;
+    /* height of top bar on mobile */
 }
 
 /* 🧩 General Reset */
@@ -84,7 +88,7 @@ textarea {
     border-left: 1px solid rgba(0, 0, 0, 0.3);
 }
 
-.container {
+.containerComment {
     max-height: 250px;
     overflow-y: auto;
     scroll-behavior: smooth;
@@ -94,6 +98,7 @@ textarea {
     width: 90%;
     border-radius: 15px;
     padding: 5px;
+    color: #f5f5f5;
     font-size: 12px;
     background-color: var(--light-bg);
 }
@@ -172,15 +177,17 @@ textarea {
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 16px;
     max-width: 1300px;
-    margin: auto;
-    padding: 10px;
+    /* margin: auto; */
+    /* margin-left: 90px; */
+    justify-self: center;
+    padding: 80px;
 }
 
 /* 📰 Post Card */
 .post {
     position: relative;
     padding: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.274) ;
+    border: 1px solid rgba(255, 255, 255, 0.274);
     border-radius: var(--radius);
     color: aliceblue;
     background-color: var(--primary-color);
@@ -278,4 +285,5 @@ a {
     .posts {
         grid-template-columns: 1fr;
     }
+
 }
