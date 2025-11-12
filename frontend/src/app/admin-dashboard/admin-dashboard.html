@@ -44,7 +44,9 @@
                 <td>{{ user.email }}</td>
                 <td>{{ user.status }}</td>
                 <td>
-                    <button id="ban" [disabled]="user.status === 'banned'" (click)="banUsers(user.id)">Ban</button>
+                    <button (click)="user.status === 'banned' ? UnbanUsers(user.id) : banUsers(user.id)" id="ban">
+                        {{ user.status === 'banned' ? 'Unban' : 'Ban' }}
+                    </button>
                     <button id="delete">Delete</button>
                 </td>
             </div>

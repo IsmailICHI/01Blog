@@ -40,11 +40,12 @@ export class ReportPost {
     })
     this.reportService.reportPost(this.postId, finalReason).subscribe(
       (res: any) => {
+        alert("your report has been submitted successfully.")
         this.submitedReport = res.message;
         finalReason = ''
         this.selectedReason = ''
         this.err = ''
-
+        this.cd.detectChanges()
       },
       (err) => {
         this.err = err.message

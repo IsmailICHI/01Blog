@@ -33,7 +33,9 @@ public class SecurityConfig implements WebMvcConfigurer {
                         .requestMatchers("/api/edit/**").permitAll() // "/api/edit/**"
                         .requestMatchers("/api/report/**").permitAll() // /api/friends
                         .requestMatchers("/api/friends/**").permitAll() // /api/notifs
-                        .requestMatchers("/api/notifs**").permitAll() // /api/notifs
+                        .requestMatchers("/api/notifs/**").permitAll() // /api/notifs
+                        .requestMatchers("/api/admin/**").permitAll() // /api/notifs
+                        // .requestMatchers("/api/likes/**").permitAll() // /api/notifs
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .logout(logout -> logout

@@ -26,11 +26,14 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.example.demo.model.Comment;
+import com.example.demo.model.Friend;
 import com.example.demo.model.Post;
 import com.example.demo.model.Reports;
 import com.example.demo.model.Users;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.security.JwtService;
+import com.example.demo.service.FriendService;
+import com.example.demo.service.NotificationService;
 import com.example.demo.service.PostService;
 import com.example.demo.service.ReportService;
 
@@ -43,17 +46,20 @@ public class PostController {
     private final PostService postService;
     private final JwtService jwtService;
     private final UserRepository userRepository;
-    private final ReportService reportService;
+    private final NotificationService notificationService;
     // private final JwtAuthFilter jwtAuthFilter;
+    private final FriendService friendService;
 
     public PostController(PostService postService,
             JwtService jwtService,
             UserRepository userRepository,
-            ReportService reportService) {
+            FriendService friendService,
+            NotificationService notificationService) {
         this.postService = postService;
         this.jwtService = jwtService;
         this.userRepository = userRepository;
-        this.reportService = reportService;
+        this.friendService = friendService;
+        this.notificationService = notificationService;
         // this.jwtAuthFilter = jwtAuthFilter;
 
     }
@@ -99,6 +105,24 @@ public class PostController {
             Post newPost = post;
             if (postFile != null) {
                 newPost = postService.addFile(post, postFile);
+            }
+            // ✅ Notify all followers
+            List<Friend> followers = friendService.getFollowers(creator);
+            if (followers != null && !followers.isEmpty()) {
+                for (Friend follower : followers) {
+                    System.out.println(
+                            "-----------------------------------------------Followers are ==> " + follower.getSender());
+                    Users followerName = follower.getSender();
+                    if (followerName != null && !followerName.getUsername().equals(creator)) {
+                        System.out.println("-------creator IS ::::::> " + creator + "\nANd the follower is ::::> "
+                                + followerName.getUsername());
+                        notificationService.createNotification(
+                                followerName.getUsername(),
+                                creator + " has just created a new post!");
+                    }
+                }
+            } else {
+                return ResponseEntity.status(404).body(Map.of("Error: ", "No followers Found."));
             }
             System.out.println("post with no file : \n" + newPost);
             postService.save(newPost);
@@ -265,7 +289,6 @@ public class PostController {
 
         try {
             if (updatedPost != null) {
-
                 // Update fields on the existing, managed entity
                 existingPost.setTitle(updatedPost.getTitle());
                 existingPost.setContent(updatedPost.getContent());

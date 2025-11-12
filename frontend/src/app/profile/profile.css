@@ -331,3 +331,9 @@ html {
     height: 35px;
     border-radius: 50%;
 }
+
+@media (max-width: 400px) {
+    .profile-container {
+        flex-direction: column;
+    }
+}

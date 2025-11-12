@@ -227,9 +227,6 @@ textarea {
     background: none;
     cursor: pointer;
     transition: color 0.3s;
-}
-
-.like:hover {
     color: var(--accent-color);
 }
 

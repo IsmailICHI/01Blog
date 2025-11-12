@@ -77,12 +77,12 @@ header {
 
 .notifs {
     display: flex;
-    flex-direction: column;
+    /* flex-direction: column; */
     justify-content: center;
     align-items: center;
     position: absolute;
     top: 70px;
-    left: 85%;
+    left: 50%;
     background-color: black;
     z-index: 1000;
     border: 1px solid white ;
@@ -93,6 +93,19 @@ header {
     font-size: 17px;
     padding: 15px;
     gap: 20px;
+    justify-self: center;
+    align-self:center ;
+}
+
+.not {
+    cursor: pointer;
+    background-color: transparent;
+    border: none;
+
+}
+
+.notifContent {
+    align-items: center;
 }
 
 /* 📱 RESPONSIVE STYLES */
@@ -116,13 +129,17 @@ header {
 @media (max-width: 600px) {
     header {
         flex-direction: column;
-        align-items: flex-start;
+        align-items: center;
         justify-content: center;
         height: auto;
         padding: 10px 15px;
         gap: 10px;
     }
-
+    .notifs {
+        top: 200px;
+        left: 20%;
+        z-index: 1000;
+    }
     .search_bar {
         width: 100%;
         max-width: 100%;

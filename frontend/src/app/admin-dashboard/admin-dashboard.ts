@@ -28,6 +28,7 @@ export interface User {
 
 export class AdminDashboard implements OnInit {
   users: User[] = [];
+  userBanned = ''
   err = ''
   posts: Post[] = [];
   reports: any[] = [];
@@ -44,11 +45,12 @@ export class AdminDashboard implements OnInit {
 
   dashboardData() {
     //users
-    this.userService.getAllUsers().subscribe(
+    this.userService.getAllUsersForAdmin().subscribe(
       (res: any) => {
         this.users = res
         this.users.map((user) => {
           // user.pfp = user.filepath
+          this.userBanned = user.status
           console.log(user.filepath)
           user.filepath = user.filepath.split("/").pop() || ''
         })
@@ -98,20 +100,44 @@ export class AdminDashboard implements OnInit {
     const headers = new HttpHeaders({
       'Authorization': `Bearer ${token}`
     });
-    this.http.put<any[]>(`${environment.apiUrl}/ban/${id}`, { headers })
+    this.http.put(`${environment.apiUrl}/admin/ban/${id}`, {}, { headers })
       .subscribe({
-        next: (res: any[]) => {
+        next: (response: any) => {
+          alert('user banned succefully!');
           // this.reports = res;
-          console.log("res for banning : ", res)
-          alert('user banned succefully!')
-          this.cd.detectChanges()
+          // this.userBanned = response.status
+          this.cd.detectChanges();
         },
-        error: () => {
-          console.log("error getting the posts")
+        error: (err) => {
+          console.log(err)
         }
       })
-  }
+    this.cd.detectChanges();
 
+  }
+  UnbanUsers(id: number) {
+    // user.status = 'banned';
+    // alert(`${user.name} has been banned!`);
+    const token = this.auth.getToken();
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+    this.http.put(`${environment.apiUrl}/admin/unban/${id}`, {}, { headers })
+      .subscribe({
+        next: (response: any) => {
+          alert('user unbanned succefully!');
+          // this.reports = res;
+          console.log("res for banning : ", response);
+          // this.userBanned = response.status
+          this.cd.detectChanges();
+        },
+        error: (err) => {
+          console.log(err)
+        }
+      })
+    this.cd.detectChanges();
+
+  }
   deleteUser(user: Users) {
     // this.users = this.users.filter(u => u.username !== user.id);
     // alert(`${user.username} has been deleted!`);

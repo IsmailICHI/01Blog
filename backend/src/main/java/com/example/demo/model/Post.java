@@ -42,7 +42,7 @@ public class Post {
     @Column
     private LocalDateTime date;
 
-    @Column
+    @Column(columnDefinition = "int default 0")
     private int likes;
 
     @Column

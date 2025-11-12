@@ -33,7 +33,6 @@ export class Sidebar implements OnInit {
     this.cd.detectChanges();
   }
   getFriends() {
-    this.cd.detectChanges();
     this.frdService.getFollowers(this.auth.getUsername() || '').subscribe(
       (res: any) => {
         if (!res) {
@@ -52,12 +51,11 @@ export class Sidebar implements OnInit {
         console.error('Error getting users:', err);
       }
     );
+    this.cd.detectChanges();
   }
   getUserProfile(username: string) {
     this.router.navigate(['/profile/' + username],
-      // { queryParams: { user: username } }
     )
-      ;
   }
 
 }

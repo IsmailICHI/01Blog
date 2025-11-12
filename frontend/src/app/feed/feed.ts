@@ -182,7 +182,25 @@ export class Feed implements OnInit {
       }
     );
   }
-
+  toggleLike(post: Post) {
+    if (!post.isLiked) {
+      this.postsService.likePost(post.id).subscribe({
+        next: (res: any) => {
+          post.isLiked = true;
+          post.likes += 1;
+        },
+        error: (err) => console.error(err)
+      });
+    } else {
+      this.postsService.unlikePost(post.id).subscribe({
+        next: (res: any) => {
+          post.isLiked = false;
+          post.likes -= 1;
+        },
+        error: (err) => console.error(err)
+      });
+    }
+  }
   submitPost() {
     if (this.postForm.invalid) {
       this.errEmptyPost = 'All fields are required!';

@@ -45,5 +45,10 @@ export class Users {
       headers: this.getHeaders(),
     });
   }
+  getAllUsersForAdmin() {
+    return this.http.get<User[]>(`${environment.apiUrl}/admin/users`, {
+      headers: this.getHeaders(),
+    });
+  }
 }
 

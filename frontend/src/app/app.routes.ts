@@ -29,7 +29,6 @@ export const routes: Routes = [
     { path: 'edit/:id', component: CreatePost, },
     { path: 'admin', component: AdminDashboard, canActivate: [adminGuardGuard] },
     { path: 'friends', component: FriendsComponent, },
-
 ];
 
 @NgModule({
