@@ -79,4 +79,12 @@ public class LikesService {
 
         return "Post unliked successfully.";
     }
+
+    public boolean isPostLikedByUser(Long postId, String username) {
+
+        Users user = userRepo.findByUsername(username)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        return likesRepo.existsByPostIdAndLikedById(postId, user.getId());
+    }
 }

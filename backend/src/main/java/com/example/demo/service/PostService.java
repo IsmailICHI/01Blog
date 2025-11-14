@@ -13,7 +13,9 @@ import org.springframework.web.multipart.MultipartFile;
 import com.example.demo.model.Comment;
 import com.example.demo.model.Post;
 import com.example.demo.model.Users;
+import com.example.demo.repository.LikesRepository;
 import com.example.demo.repository.PostRepository;
+import com.example.demo.repository.UserRepository;
 
 import jakarta.transaction.Transactional;
 
@@ -21,6 +23,8 @@ import jakarta.transaction.Transactional;
 public class PostService {
     private static final String UPLOADS_DIR = System.getProperty("user.dir") + "/app-uploads/posts";
     private final PostRepository postRepository;
+    private final UserRepository userRepo;
+    private final LikesRepository likeRepo;
     private final CommentService commentService;
 
     public PostService(PostRepository postRepository, CommentService commentService) {
@@ -100,7 +104,19 @@ public class PostService {
     }
 
     public List<Post> getFeedPosts(String username) {
-        return postRepository.findPostsByFollowedUsers(username);
+        List<Post> feedPosts = postRepository.findPostsByFollowedUsers(username);
+        Optional<Users> userId = userRepo.findByUsername(username);
+        feedPosts = feedPosts.stream().map(post -> {
+
+            boolean liked = likeRepo.existsByPostIdAndLikedById(
+                    post.getId(),
+                    userId.get().getId());
+
+            post.setLiked(liked); // this adds the field dynamically
+
+            return post;
+        }).toList();
+        return feedPosts;
     }
     // public Post updatePost(Post post) {
     // return postRepository.

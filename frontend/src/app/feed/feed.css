@@ -224,10 +224,22 @@ textarea {
     gap: 7px;
     font-size: 17px;
     border: none;
-    background: none;
+    background: red;
     cursor: pointer;
     transition: color 0.3s;
     color: var(--accent-color);
+}
+
+.notLiked {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 17px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    transition: color 0.3s;
+    color: red;
 }
 
 /* ✏️ Edit Button */

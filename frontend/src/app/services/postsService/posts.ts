@@ -93,7 +93,7 @@ export class Posts {
       'Authorization': `Bearer ${token}`
     });
 
-    return this.http.put(`${environment.apiUrl}/posts/${postId}/like`, {}, { headers });
+    return this.http.put(`${environment.apiUrl}/posts/like/${postId}`, {}, { headers });
   }
 
   unlikePost(postId: number) {
@@ -102,7 +102,7 @@ export class Posts {
       'Authorization': `Bearer ${token}`
     });
 
-    return this.http.put(`${environment.apiUrl}/posts/${postId}/unlike`, {}, { headers });
+    return this.http.delete(`${environment.apiUrl}/posts/unlike/${postId}`, { headers });
   }
 }
 

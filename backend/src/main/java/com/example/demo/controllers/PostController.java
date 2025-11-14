@@ -176,13 +176,13 @@ public class PostController {
         String username = jwtService.extractUsername(token);
 
         // Get posts created by the logged-in user
-        List<Post> myPosts = postService.getFeedPosts(username);
+        List<Post> feedPosts = postService.getFeedPosts(username);
 
-        if (myPosts.isEmpty()) {
+        if (feedPosts.isEmpty()) {
             return ResponseEntity.ok(false);
         } else {
-            Collections.reverse(myPosts); // optional: latest first
-            return ResponseEntity.ok(myPosts);
+            Collections.reverse(feedPosts); // optional: latest first
+            return ResponseEntity.ok(feedPosts);
         }
     }
 

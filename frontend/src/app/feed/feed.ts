@@ -59,14 +59,6 @@ export class Feed implements OnInit {
       content: ['', Validators.required],
     });
   }
-  // useQueryParams() {
-  //   this.user = this.activeRoute.snapshot.paramMap.get('user');
-  //   // If not found, try query param
-  //   if (!this.user) {
-  //     this.user = this.activeRoute.snapshot.queryParamMap.get('user');
-  //     // console.log("query params in feed = ", this.user)
-  //   }
-  // }
   ngOnInit(): void {
     this.isAdmin = this.auth.isAdmin();
     // console.log("is the user admin =============>", this.isAdmin)
@@ -186,16 +178,25 @@ export class Feed implements OnInit {
     if (!post.isLiked) {
       this.postsService.likePost(post.id).subscribe({
         next: (res: any) => {
-          post.isLiked = true;
+          if (res.isLiked) {
+            post.isLiked = true;
+          }
           post.likes += 1;
+          console.log("likes response ===> ", res)
         },
         error: (err) => console.error(err)
       });
     } else {
       this.postsService.unlikePost(post.id).subscribe({
         next: (res: any) => {
-          post.isLiked = false;
-          post.likes -= 1;
+          if (res.isLiked) {
+            post.isLiked = false;
+          }
+          // post.isLiked = false;
+          if (post.likes > 0) {
+            post.likes -= 1;
+          }
+          console.log("unlikes response ===> ", res)
         },
         error: (err) => console.error(err)
       });
