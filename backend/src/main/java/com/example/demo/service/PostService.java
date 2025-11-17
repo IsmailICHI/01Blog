@@ -27,9 +27,14 @@ public class PostService {
     private final LikesRepository likeRepo;
     private final CommentService commentService;
 
-    public PostService(PostRepository postRepository, CommentService commentService) {
+    public PostService(PostRepository postRepository,
+            CommentService commentService,
+            LikesRepository likeRepo,
+            UserRepository userRepo) {
         this.postRepository = postRepository;
         this.commentService = commentService;
+        this.userRepo = userRepo;
+        this.likeRepo = likeRepo;
     }
 
     public Post save(Post post) {
@@ -106,18 +111,29 @@ public class PostService {
     public List<Post> getFeedPosts(String username) {
         List<Post> feedPosts = postRepository.findPostsByFollowedUsers(username);
         Optional<Users> userId = userRepo.findByUsername(username);
+        System.out.println(
+                "user is in the post service : " + userId.get().getId() + " His Id is : " + userId.get().getUsername());
         feedPosts = feedPosts.stream().map(post -> {
+            try {
+                boolean liked = likeRepo.existsByPostIdAndLikedById(
+                        post.getId(),
+                        userId.get().getId());
+                System.out.println("it is Liked by " + username + "? ==========> " + liked);
+                post.setLiked(liked); // this adds the field dynamically
 
-            boolean liked = likeRepo.existsByPostIdAndLikedById(
-                    post.getId(),
-                    userId.get().getId());
-
-            post.setLiked(liked); // this adds the field dynamically
-
-            return post;
+                return post;
+            } catch (Exception e) {
+                return null;
+            }
         }).toList();
         return feedPosts;
     }
+
+    public List<Post> getLikePosts(String username) {
+        Optional<Users> userLiked = userRepo.findByUsername(username);
+        return postRepository.findPostsLikedByUser(userLiked.get());
+    }
+
     // public Post updatePost(Post post) {
     // return postRepository.
     // }

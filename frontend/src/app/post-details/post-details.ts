@@ -16,6 +16,7 @@ import { HomePage } from '../home-page/home-page';
 })
 export class PostDetailsComponent {
   post!: Post;
+  errorFound = ''
   comments!: Comment[];
   postId!: number;
   fileType2!: string;
@@ -28,15 +29,7 @@ export class PostDetailsComponent {
 
 
   ngOnInit(): void {
-    // this.route.events.pipe(
-    //   filter(event => event instanceof NavigationEnd)
-    // ).subscribe((event: NavigationEnd) => {
-    //   if (event.urlAfterRedirects === '/feed') {
-    //     this.getPostData();
-    //   }
-    // });
     this.getPostData()
-
   }
   async getPostData() {
     // this.postId = Number(this.route.snapshot.paramMap.get('id'));
@@ -49,7 +42,7 @@ export class PostDetailsComponent {
         this.postService.getPostById(this.postId).subscribe({
           next: (data: any) => {
             this.post = data
-            console.log("data :::: " , data)
+            console.log("data :::: ", data)
             this.post.postFilePath = String(this.post.postFile).split('/').pop() || '';
             console.log(this.post.postFilePath)
             if (String(this.post.postFile).includes("/images/")) {
@@ -63,11 +56,14 @@ export class PostDetailsComponent {
             }
             this.comments = data.comments
             this.isLoading = false
+            this.errorFound = ""
             this.cd.detectChanges();
             // console.log(`----------post data with id = ${this.postId} : `, data)
           },
-          error: (err: Error) => console.error('Post not found:', err)
-
+          error: (err: Error) => {
+            this.isLoading = true
+            this.errorFound = "Error getting post with id " + this.postId
+          }
         });
       }
     })

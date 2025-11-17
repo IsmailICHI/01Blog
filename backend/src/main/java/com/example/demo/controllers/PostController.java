@@ -121,8 +121,6 @@ public class PostController {
                                 creator + " has just created a new post!");
                     }
                 }
-            } else {
-                return ResponseEntity.status(404).body(Map.of("Error: ", "No followers Found."));
             }
             System.out.println("post with no file : \n" + newPost);
             postService.save(newPost);
@@ -178,10 +176,11 @@ public class PostController {
         // Get posts created by the logged-in user
         List<Post> feedPosts = postService.getFeedPosts(username);
 
-        if (feedPosts.isEmpty()) {
-            return ResponseEntity.ok(false);
+        if (feedPosts == null || feedPosts.isEmpty()) {
+            System.out.println("-----------Error getting posts for the FEED !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
+            return ResponseEntity.status(202).body(Map.of("message", "No Posts Available Yet."));
         } else {
-            Collections.reverse(feedPosts); // optional: latest first
+            // Collections.reverse(feedPosts); // optional: latest first
             return ResponseEntity.ok(feedPosts);
         }
     }
@@ -194,6 +193,27 @@ public class PostController {
         } else {
             Collections.reverse(posts);
             return ResponseEntity.ok(posts);
+        }
+    }
+
+    @GetMapping("/posts/Liked")
+    public ResponseEntity<?> getLikedPosts(@RequestHeader("Authorization") String authHeader) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            System.out.println("-------------------authhead \n" + authHeader);
+            return ResponseEntity.status(401).body("Missing or invalid Authorization header");
+        }
+
+        String token = authHeader.substring(7);
+        if (!jwtService.isTokenValid(token)) {
+            return ResponseEntity.status(401).body("Invalid token");
+        }
+        String username = jwtService.extractUsername(token);
+        try {
+            List<Post> postsLiked = postService.getLikePosts(username);
+            return ResponseEntity.ok().body(postsLiked);
+        } catch (Exception e) {
+            // TODO: handle exception
+            return ResponseEntity.status(500).body(Map.of("Error", "Error getting liked posts."));
         }
     }
 

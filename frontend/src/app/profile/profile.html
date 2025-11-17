@@ -1,13 +1,14 @@
 <app-home-page></app-home-page>
 
 <!-- <body> -->
-<div *ngIf="userNotFound">
+@if (userNotFound) {
+<div>
     <div class="userNotFound">
-        <h1>User Not found "{{user}}"</h1>
+        <h1>User Not found "{{userQuery}}"</h1>
     </div>
 </div>
-
-<div *ngIf="!userNotFound" class="profile">
+} @else {
+<div class="profile">
     <div class="profile-container">
         <picture class="profile-tag">
             <img [src]="filepath ? 'http://localhost:8080/' + filepath : '/user.png'" alt="Profile Picture"
@@ -17,12 +18,12 @@
         <div>
             <div class="profile-data">
                 <p>@{{username}}</p>
-                <button class="sub">
+                <!-- <button class="sub">
                     <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 1024 1024">
                         <path fill="white"
                             d="M64.064 894.688c0-25.44 19.091-33.405 26.723-36.94l281.04-132.625c20.144-9.248 34.048-28.32 36.752-50.32c2.72-22-6.16-43.84-23.456-57.712c-66.48-53.376-97.456-170.688-97.456-233.185V224.002c0-66.864 116.4-159.856 224.128-159.856c108.672 0 223.92 91.536 223.92 159.856v159.92c0 61.552-25.6 179.312-94.256 233.359a63.99 63.99 0 0 0-23.968 57.809c2.624 22.16 16.592 41.312 36.848 50.623l95.92 45.504l15.808-63.872l-85.008-39.776c88.656-69.776 118.656-206.832 118.656-283.648V224C799.715 118.08 653.09.146 511.795.146C370.483.146 223.665 118.082 223.665 224v159.92c0 69.872 31.888 211.248 121.393 283.088L64.018 799.633S.066 828.129.066 863.6v96.032c0 35.344 28.64 63.968 63.95 63.968h703.92v-64l-703.871.032v-64.944zm927.875-62.813h-96v-96c0-17.68-14.336-32-32-32s-32 14.32-32 32v96h-96c-17.664 0-32 14.32-32 32c0 17.664 14.336 32 32 32h96v96c0 17.664 14.336 32 32 32s32-14.336 32-32v-96h96c17.664 0 32-14.336 32-32c0-17.68-14.32-32-32-32z" />
                     </svg>
-                </button>
+                </button> -->
                 <h4> {{followers}} <span>Followers</span></h4>
                 <h4> {{following}} <span>Following</span></h4>
                 <h4> {{Totalposts}} <span>Posts</span></h4>
@@ -31,7 +32,6 @@
         </div>
     </div>
     <div class="activity-bar">
-        @if (myProfile) {
         <button type="button" class="toggle" (click)="getMyPosts()">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="1.5">
@@ -39,7 +39,7 @@
                     <path d="M20 17.5c0 2.485 0 4.5-8 4.5s-8-2.015-8-4.5S7.582 13 12 13s8 2.015 8 4.5Z" />
                 </g>
             </svg>My Posts</button>
-        }
+        @if (myProfile) {
         <button type="button" class="toggle" (click)="getFollowingPosts()">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="1.5">
@@ -51,8 +51,7 @@
                 </g>
             </svg>Posts
         </button>
-        @if (myProfile) {
-        <button type="button" class="toggle">
+        <button type="button" class="toggle" (click)="getLikedByMe()">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 26 26">
                 <path fill="currentColor"
                     d="M17.869 3.889c-2.096 0-3.887 1.494-4.871 2.524c-.984-1.03-2.771-2.524-4.866-2.524C4.521 3.889 2 6.406 2 10.009c0 3.97 3.131 6.536 6.16 9.018c1.43 1.173 2.91 2.385 4.045 3.729c.191.225.471.355.765.355h.058c.295 0 .574-.131.764-.355c1.137-1.344 2.616-2.557 4.047-3.729C20.867 16.546 24 13.98 24 10.009c0-3.603-2.521-6.12-6.131-6.12z" />
@@ -75,7 +74,7 @@
                     @if (canDelete || isAdmin) {
                     <button class="editing" (click)="deletePost(post.id)">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256">
-                            <path fill="red"
+                            <path fill="white"
                                 d="M216 48h-40v-8a24 24 0 0 0-24-24h-48a24 24 0 0 0-24 24v8H40a8 8 0 0 0 0 16h8v144a16 16 0 0 0 16 16h128a16 16 0 0 0 16-16V64h8a8 8 0 0 0 0-16ZM96 40a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v8H96Zm96 168H64V64h128Zm-80-104v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0Zm48 0v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0Z" />
                         </svg>
                     </button>
@@ -93,7 +92,7 @@
                     <button class="editing" id="report" (click)="reportPost(post.id)">
                         <svg class="editing" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
                             viewBox="0 0 24 24">
-                            <path fill="red" fill-rule="evenodd"
+                            <path fill="white" fill-rule="evenodd"
                                 d="M5.312 10.761C8.23 5.587 9.689 3 12 3c2.31 0 3.77 2.587 6.688 7.761l.364.645c2.425 4.3 3.638 6.45 2.542 8.022S17.786 21 12.364 21h-.728c-5.422 0-8.134 0-9.23-1.572s.117-3.722 2.542-8.022l.364-.645ZM12 7.25a.75.75 0 0 1 .75.75v5a.75.75 0 0 1-1.5 0V8a.75.75 0 0 1 .75-.75ZM12 17a1 1 0 1 0 0-2a1 1 0 0 0 0 2Z"
                                 clip-rule="evenodd" />
                         </svg>
@@ -117,7 +116,13 @@
                 }
             </div>
             }
-            <p>Likess : {{post.likes}}</p>
+            <button (click)="toggleLike(post)" class="liked">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
+                    <path [attr.fill]="post.liked ? 'red' : 'white'" stroke=""
+                        d="m8.962 18.91l.464-.588l-.464.589ZM12 5.5l-.54.52a.75.75 0 0 0 1.08 0L12 5.5Zm3.038 13.41l.465.59l-.465-.59Zm-5.612-.588C7.91 17.127 6.253 15.96 4.938 14.48C3.65 13.028 2.75 11.334 2.75 9.137h-1.5c0 2.666 1.11 4.7 2.567 6.339c1.43 1.61 3.254 2.9 4.68 4.024l.93-1.178ZM2.75 9.137c0-2.15 1.215-3.954 2.874-4.713c1.612-.737 3.778-.541 5.836 1.597l1.08-1.04C10.1 2.444 7.264 2.025 5 3.06C2.786 4.073 1.25 6.425 1.25 9.137h1.5ZM8.497 19.5c.513.404 1.063.834 1.62 1.16c.557.325 1.193.59 1.883.59v-1.5c-.31 0-.674-.12-1.126-.385c-.453-.264-.922-.628-1.448-1.043L8.497 19.5Zm7.006 0c1.426-1.125 3.25-2.413 4.68-4.024c1.457-1.64 2.567-3.673 2.567-6.339h-1.5c0 2.197-.9 3.891-2.188 5.343c-1.315 1.48-2.972 2.647-4.488 3.842l.929 1.178ZM22.75 9.137c0-2.712-1.535-5.064-3.75-6.077c-2.264-1.035-5.098-.616-7.54 1.92l1.08 1.04c2.058-2.137 4.224-2.333 5.836-1.596c1.659.759 2.874 2.562 2.874 4.713h1.5Zm-8.176 9.185c-.526.415-.995.779-1.448 1.043c-.452.264-.816.385-1.126.385v1.5c.69 0 1.326-.265 1.883-.59c.558-.326 1.107-.756 1.62-1.16l-.929-1.178Z" />
+                </svg>
+                {{post.likes}}
+            </button>
             <form class="createComment" [formGroup]="commentForm" (ngSubmit)="submitComment(post.id)">
                 <img [src]="filepath ? 'http://localhost:8080/' + filepath : '/user.png'" alt="Profile Picture"
                     class="commentator">
@@ -168,4 +173,5 @@
         </div>
     </div>
 </div>
+}
 <!-- </body> -->

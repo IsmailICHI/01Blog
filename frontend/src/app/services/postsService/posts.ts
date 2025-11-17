@@ -16,7 +16,7 @@ export interface Post {
   postFile: File | null
   postFilePath: String;
   fileType: String;
-  isLiked: boolean
+  liked: boolean
 }
 
 @Injectable({
@@ -103,6 +103,44 @@ export class Posts {
     });
 
     return this.http.delete(`${environment.apiUrl}/posts/unlike/${postId}`, { headers });
+  }
+  toggleLike(post: Post) {
+    const originalLiked = post.liked;
+    const originalLikes = post.likes;
+
+    // --- OPTIMISTIC UI UPDATE ---
+    post.liked = !post.liked;
+    post.likes += post.liked ? 1 : -1;
+
+    if (post.liked) {
+      // LIKE
+      this.likePost(post.id).subscribe({
+        next: () => { },
+        error: () => {
+          // revert on error
+          post.liked = originalLiked;
+          post.likes = originalLikes;
+        }
+      });
+
+    } else {
+      // UNLIKE
+      this.unlikePost(post.id).subscribe({
+        next: () => { },
+        error: () => {
+          // revert on error
+          post.liked = originalLiked;
+          post.likes = originalLikes;
+        }
+      });
+    }
+  }
+  getLikedPosts() {
+    const token = this.getToken();
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+    return this.http.get<Post[]>(`${environment.apiUrl}/posts/Liked`, { headers });
   }
 }
 

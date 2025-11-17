@@ -52,11 +52,11 @@ export class FriendService {
     return this.http.post(`${this.api}/respond`, null, { params, responseType: 'text' });
   }
 
-  getFollowers(userId: string) {
-    return this.http.get(`${this.api}/followers/${userId}`);
+  getFollowers(username: string) {
+    return this.http.get(`${this.api}/followers/${username}`);
   }
-  getFollowings(userId: string) {
-    return this.http.get(`${this.api}/followings/${userId}`);
+  getFollowings(username: string) {
+    return this.http.get(`${this.api}/followings/${username}`);
   }
   // getFriends(userId: string): Observable<User[]> {
   //   return this.http.get<User[]>(`${this.api}/${userId}`);

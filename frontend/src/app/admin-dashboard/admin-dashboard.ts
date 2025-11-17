@@ -27,9 +27,8 @@ export interface User {
 
 
 export class AdminDashboard implements OnInit {
-  users: User[] = [];
-  userBanned = ''
   err = ''
+  users: User[] = [];
   posts: Post[] = [];
   reports: any[] = [];
   constructor(private userService: Users,
@@ -49,9 +48,7 @@ export class AdminDashboard implements OnInit {
       (res: any) => {
         this.users = res
         this.users.map((user) => {
-          // user.pfp = user.filepath
-          this.userBanned = user.status
-          console.log(user.filepath)
+          // this.userBanned = user.status
           user.filepath = user.filepath.split("/").pop() || ''
         })
         this.cd.detectChanges()
@@ -71,6 +68,7 @@ export class AdminDashboard implements OnInit {
       .subscribe({
         next: (res: Post[]) => {
           this.posts = res;
+          this.posts.reverse()
           console.log("res for posts : ", res)
           console.log("admin posts : ", this.posts)
           this.cd.detectChanges()
@@ -104,8 +102,12 @@ export class AdminDashboard implements OnInit {
       .subscribe({
         next: (response: any) => {
           alert('user banned succefully!');
-          // this.reports = res;
-          // this.userBanned = response.status
+          const banDiv = document.getElementById(id.toString())
+          console.log("innerHtml in ban ===> ", banDiv)
+          if (banDiv?.innerHTML.trim() == 'Ban') {
+            banDiv.innerHTML = 'Unban'
+            console.log("innerHtml in Unban Afetr chnging ===> ", banDiv)
+          }
           this.cd.detectChanges();
         },
         error: (err) => {
@@ -116,8 +118,6 @@ export class AdminDashboard implements OnInit {
 
   }
   UnbanUsers(id: number) {
-    // user.status = 'banned';
-    // alert(`${user.name} has been banned!`);
     const token = this.auth.getToken();
     const headers = new HttpHeaders({
       'Authorization': `Bearer ${token}`
@@ -126,7 +126,14 @@ export class AdminDashboard implements OnInit {
       .subscribe({
         next: (response: any) => {
           alert('user unbanned succefully!');
-          // this.reports = res;
+          const banDiv = document.getElementById(id.toString())
+          console.log("innerHtml in Unban ===> ", banDiv)
+
+          if (banDiv?.innerHTML.trim() == 'Unban') {
+            banDiv.innerHTML = 'Ban'
+            console.log("innerHtml in Unban Afetr chnging ===> ", banDiv)
+          }
+          this.cd.detectChanges();
           console.log("res for banning : ", response);
           // this.userBanned = response.status
           this.cd.detectChanges();

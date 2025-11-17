@@ -23,7 +23,7 @@ public class FriendService {
         if (senderName.equals(receiverName)) {
             return "You cannot send a request to yourself.";
         }
-        notificationService.createNotification(receiverName, senderName + " sent you a friend request.");
+        notificationService.createNotification(receiverName, senderName + " followed you.");
 
         Optional<Users> sender = userRepo.findByUsername(senderName);
         Optional<Users> receiver = userRepo.findByUsername(receiverName);

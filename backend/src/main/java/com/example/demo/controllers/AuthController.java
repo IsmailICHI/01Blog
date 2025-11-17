@@ -69,26 +69,14 @@ public class AuthController {
 
         Optional<Users> res = userService.login(user.getUsername(), user.getPassword());
 
-        if (res.isEmpty()) {
-            return ResponseEntity.status(401).body(Map.of("error", "Invalid credentials"));
+        if (res == null || res.isEmpty()) {
+            return ResponseEntity.status(401).body(Map.of("message", "Invalid credentials Or Unavailable Account."));
         }
 
         // String jwt = jwtService.generateToken(res.get().getUsername());
         String jwt = jwtService.generateToken(res.get().getUsername(), res.get().getRole());
         boolean isAdmin = res.get().getRole().equalsIgnoreCase("admin");
         return ResponseEntity.ok(Map.of("token", jwt, "isAdmin", isAdmin));
-        // List<Users> users = userService.findByRoleAdmin(user.getUsername());
-        // boolean isAdmin = false;
-        // for (Users admin : users) {
-        // System.out.println("user is ===========> \n" + admin.getUsername());
-        // System.out.println("role is ===========> \n" + admin.getRole());
-        // if (admin.getRole().equalsIgnoreCase("admin")) {
-        // isAdmin = true;
-        // }
-        // System.out.println(isAdmin);
-        // }
-        // // ✅ Send token directly in response body
-        // return ResponseEntity.ok(Map.of("token", jwt, "Admin", isAdmin));
     }
 
     @GetMapping("/profile/{username}")
@@ -124,7 +112,7 @@ public class AuthController {
         Optional<Users> users = userRepo.findByUsername(usernameCurr);
 
         if (users == null || users.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found");
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("User not found " + usernameCurr);
         }
 
         Map<String, Object> userData = new HashMap<>();

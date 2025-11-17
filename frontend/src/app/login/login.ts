@@ -1,4 +1,4 @@
-import { Component, Inject } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LoginData } from '../services/loginService/login-data';
 import { HttpClientModule } from '@angular/common/http';
@@ -24,6 +24,7 @@ export class Login {
   constructor(
     private loginService: LoginData,
     private router: Router,
+    private cd: ChangeDetectorRef,
     private auth: AuthService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) { }
@@ -48,13 +49,16 @@ export class Login {
           this.router.navigate(['/feed']);
         },
         (err) => {
-          console.error("❌ Login failed:", err);
-          this.errorMessage = "Invalid login credentials";
+          // console.error("❌ Login failed:", err);
+          this.errorMessage = err.error.message;
+          this.cd.detectChanges()
         }
       );
     } catch (error) {
-      console.error("⚠️ Error while connecting to the server:", error);
+      // console.error("⚠️ Error while connecting to the server:", error);
       this.errorMessage = "Connection error. Try again later.";
     }
+    this.cd.detectChanges()
   }
+
 }

@@ -40,7 +40,7 @@ export class FriendsComponent implements OnInit {
         this.allUsers.map((user) => {
           let temp = user.filepath.split("/")
           user.filepath = "app-uploads/pfp/" + temp[temp.length - 1]
-          // this.pfp = user.filepath
+
         })
         this.loadRequests()
         this.cd.detectChanges()
@@ -52,7 +52,7 @@ export class FriendsComponent implements OnInit {
     })
     // 
     this.cd.detectChanges()
-   
+
   }
   loadRequests(): void {
     // this.route.navigate([``])
@@ -77,7 +77,6 @@ export class FriendsComponent implements OnInit {
           console.log("user file ===>", typeof user.sender.file)
           let temp = user.sender.file.split("/")
           user.sender.file = "app-uploads/pfp/" + temp[temp.length - 1]
-          // this.pfp = user.filepath
         })
         console.log("followings are : ", this.followings)
         this.cd.detectChanges()

@@ -1,7 +1,11 @@
 <app-home-page></app-home-page>
 @if (isLoading) {
 <div style="color: aliceblue;">
+    @if (errorFound != '') {
+    <h1>{{errorFound}}</h1>
+    } @else {
     <h1>Post is Loading...</h1>
+    }
 </div>
 }
 @if (post) {

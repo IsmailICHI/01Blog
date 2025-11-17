@@ -2,6 +2,7 @@
 :root {
     --primary-color: #3130367c;
     --accent-color: rgb(38, 38, 201);
+    --like-color: rgb(201, 38, 38);
     --light-bg: #ffffff;
     --shadow: 1px 1px 10px 1px rgb(189, 189, 189);
     --radius: 10px;
@@ -218,16 +219,28 @@ textarea {
 }
 
 /* ❤️ Like Button */
-.like {
+.liked {
     display: flex;
     align-items: center;
     gap: 7px;
     font-size: 17px;
     border: none;
-    background: red;
+    background: none;
     cursor: pointer;
     transition: color 0.3s;
-    color: var(--accent-color);
+    color: var(--like-color);
+}
+
+.not-liked {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 17px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    transition: color 0.3s;
+    color: var(--like-color);
 }
 
 .notLiked {
@@ -240,6 +253,13 @@ textarea {
     cursor: pointer;
     transition: color 0.3s;
     color: red;
+}
+
+svg path {
+  transition: fill 0.25s ease, transform 0.15s ease;
+}
+svg path:active {
+  transform: scale(1.2);
 }
 
 /* ✏️ Edit Button */

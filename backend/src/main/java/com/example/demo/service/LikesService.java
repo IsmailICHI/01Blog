@@ -49,7 +49,9 @@ public class LikesService {
         postRepo.save(post);
 
         // Optional: trigger notification to post owner
-        notificationService.createNotification(post.getCreator(), user.getUsername() + " liked your post.");
+        if (post.getCreator() != user.getUsername()) {
+            notificationService.createNotification(post.getCreator(), user.getUsername() + " liked your post.");
+        }
 
         return "Post liked successfully.";
     }

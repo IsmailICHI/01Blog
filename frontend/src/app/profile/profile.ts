@@ -8,6 +8,8 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { Comment, Comments } from '../services/postsService/comment-service';
 import { ProfileService } from '../services/profileService/profile-service';
 import { AuthService } from '../services/authService/auth-service';
+import { FriendService } from '../services/friendService/friend-service';
+// import { FriendService } from '../services/friendService/friend-service';
 @Component({
   standalone: true,
   selector: 'app-profile',
@@ -17,8 +19,8 @@ import { AuthService } from '../services/authService/auth-service';
 })
 
 export class Profile implements OnInit {
-  followers = 300;
-  following = 1000;
+  followers = 0;
+  following = 0;
   posts: Post[] = [];
   Totalposts = 0;
   commentsMap: { [postId: number]: Comment[] } = {}; // store comments per post
@@ -76,6 +78,9 @@ export class Profile implements OnInit {
         next: () => {
           this.username = this.profileService.username;
           this.filepath = this.profileService.filepath;
+          if (this.userNotFound) {
+            this.userNotFound = false
+          }
           this.cd.detectChanges()
         },
         error: (err: any) => {
@@ -83,6 +88,30 @@ export class Profile implements OnInit {
           console.error('Profile load failed:', err);
         }
       });
+      console.log("this.userQuery ========================================================+>", this.userQuery);
+      this.profileService.getFollowers(this.userQuery).subscribe({
+
+        next: (res: any) => {
+          console.log("res get Followers ===>", res)
+          this.followers = res.length
+          this.cd.detectChanges()
+        },
+        error: (err) => {
+          this.err = err
+          // console.error("error in getting followings => ", err)
+        }
+      })
+      this.profileService.getFollowings(this.userQuery).subscribe({
+        next: (res: any) => {
+          console.log("res get Followings ===>", res)
+          this.following = res.length
+          this.cd.detectChanges()
+        },
+        error: (err) => {
+          // console.error("error in getting followings => ", err)
+          this.err = err
+        }
+      })
     });
     this.getMyPosts()
     this.router.events.pipe(
@@ -140,6 +169,7 @@ export class Profile implements OnInit {
           return;
         }
         this.posts = res
+        this.posts.reverse()
         this.posts.map((post) => {
           // console.log("post creator image in profile = ", post.post_pfp)
           let temp = post.post_pfp.split("/")
@@ -185,6 +215,7 @@ export class Profile implements OnInit {
           this.posts = []
         }
         this.posts = res;
+        this.posts.reverse()
         // this.cd.detectChanges();
         this.posts.map((post) => {
           // console.log("post creator image in profile = ", post.post_pfp)
@@ -233,6 +264,45 @@ export class Profile implements OnInit {
     );
     this.cd.detectChanges()
 
+  }
+  getLikedByMe() {
+    this.postsService.getLikedPosts().subscribe({
+      next: (res: any) => {
+        console.log("liked posts ====>", res);
+        this.posts = res
+        this.posts.reverse()
+        this.posts.map((post) => {
+          // console.log("post creator image in profile = ", post.post_pfp)
+          post.liked = true
+          let temp = post.post_pfp.split("/")
+          post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
+          // console.log("post.postFilePath ========+++>", post.postFile);
+          post.postFilePath = String(post.postFile).split("/").pop() || ''
+
+          const fileStr = String(post.postFile);
+          if (fileStr.includes("/images/")) {
+            // console.log("the File is an image !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", String(post.postFile))
+            post.fileType = 'image'
+          } else if (fileStr.includes("/videos/")) {
+            // console.log("the File is an video !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", String(post.postFile))
+            post.fileType = 'video'
+          } else {
+            post.fileType = "unknown"
+          }
+        })
+        this.cd.detectChanges()
+      },
+      error: (err) => {
+        console.error(err)
+      }
+    })
+    this.cd.detectChanges()
+
+  }
+
+
+  toggleLike(post: Post) {
+    this.postsService.toggleLike(post)
   }
   submitComment(postId: number) {
     if (this.commentForm.invalid) {

@@ -58,7 +58,7 @@ public class Post {
     @OneToMany(mappedBy = "post", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Reports> reports;
     @Transient
-    private boolean isLiked;
+    private boolean liked;
 
     // public Post() {
     // } // Default constructor required by JPA

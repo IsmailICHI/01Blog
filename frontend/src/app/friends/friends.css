@@ -11,14 +11,13 @@
 
 /* 👥 Friends Grid Container */
 .friendsContainer {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 220px));
-    /* gap: 20px; */
+    display: flex;
+    justify-content: center;
     padding: 12px;
-    /* justify-items: center; */
-    max-width: max-content;
+    /* max-width: max-content; */
+    width: 100%;
     margin: 0 auto;
-    border: 1px solid white;
+    border-radius: 15px;
 }
 
 /* 🧑‍🤝‍🧑 Friend Suggestion Card */
@@ -46,8 +45,8 @@
 
 /* 🖼️ User Image */
 .userSugg img {
-    width: 60px;
-    height: 60px;
+    width: 100px;
+    height: 100px;
     border-radius: 50%;
     border: 2px solid var(--border-light);
     object-fit: cover;
@@ -80,7 +79,7 @@
 /* Tablets (≤900px) */
 @media (max-width: 900px) {
     .friendsContainer {
-        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        /* grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); */
         gap: 15px;
         padding: 15px;
     }
@@ -99,7 +98,8 @@
 /* Mobile (≤600px) */
 @media (max-width: 600px) {
     .friendsContainer {
-        grid-template-columns: 1fr;
+        /* grid-template-columns: 1fr; */
+        flex-direction: column;
         padding: 10px;
         gap: 12px;
     }

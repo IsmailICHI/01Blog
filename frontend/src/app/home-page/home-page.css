@@ -70,6 +70,20 @@ header {
     transition: background-color 0.3s, color 0.3s;
 }
 
+.choiceNotif {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    width: 40px;
+    border: 2px solid red;
+    border-radius: 50%;
+    background-color: transparent;
+    color: var(--text-light);
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
+}
+
 .choice:hover {
     background-color: rgba(255, 255, 255, 0.2);
     color: var(--accent);
@@ -77,7 +91,12 @@ header {
 
 .notifs {
     display: flex;
-    /* flex-direction: column; */
+    flex-direction: column;
+    max-height: 500px;
+    overflow-y: scroll;
+    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: red;
     justify-content: center;
     align-items: center;
     position: absolute;
@@ -88,23 +107,25 @@ header {
     border: 1px solid white ;
     color: #ffffff;
     height: auto;
-    width: 200px;
+    width: 220px;
     border-radius: 15px;
     font-size: 17px;
     padding: 15px;
     gap: 20px;
     justify-self: center;
     align-self:center ;
+    font-size: 14px;
+
 }
 
 .not {
     cursor: pointer;
     background-color: transparent;
     border: none;
-
 }
 
 .notifContent {
+    display: flex;
     align-items: center;
 }
 

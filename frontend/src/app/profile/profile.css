@@ -191,7 +191,7 @@ html {
 }
 
 /* ❤️ Like Button */
-.like {
+.liked {
     display: flex;
     align-items: center;
     gap: 7px;
@@ -199,12 +199,10 @@ html {
     border: none;
     background: none;
     cursor: pointer;
+    color: var(--accent-color);
     transition: color 0.3s;
 }
 
-.like:hover {
-    color: var(--accent-color);
-}
 
 .post_image {
     max-width: 100%;

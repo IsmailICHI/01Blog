@@ -3,11 +3,11 @@
     top: 17%;
     left: 0;
     width: 80px;
-    /* uses root var */
     height: auto;
+    gap: 20px;
     color: white;
-    border-radius: 10px;
-    box-shadow: 1px 1px 10px 1px rgb(189, 189, 189);
+    border-radius: 0px 10px 10px 0;
+    box-shadow: 1px 1px 5px 1px rgb(189, 189, 189);
     background-color: #1e1e1e00;
     display: flex;
     flex-direction: column;
@@ -51,7 +51,13 @@
     font-weight: 600;
 }
 
-.user:hover {
+.user img {
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+}
+
+.user img:hover {
     color: blue;
     cursor: pointer;
     transition: ease-out 0.3s;
@@ -71,11 +77,7 @@
     color: blue;
 }
 
-.user img {
-    border-radius: 50%;
-    width: 40px;
-    height: 40px;
-}
+
 
 @media (max-width: 1338px) {
     .container {
@@ -94,6 +96,7 @@
         padding-top: 20px;
         padding-bottom: 10px;
         z-index: 0;
+        border-radius: 0;
     }
 
     .searching-bar {
@@ -107,6 +110,7 @@
         margin-left: 60px;
         font-size: small;
     }
+
     .searching-bar {
         display: none;
     }

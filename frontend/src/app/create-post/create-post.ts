@@ -7,6 +7,7 @@ import { ProfileService } from '../services/profileService/profile-service';
 import { HomePage } from '../home-page/home-page';
 import { ActivatedRoute, Route } from '@angular/router';
 import { PostDetailsService } from '../services/postsService/post-details-service';
+import { AuthService } from '../services/authService/auth-service';
 // import { Router } from 'express';
 
 @Component({
@@ -38,7 +39,8 @@ export class CreatePost implements OnInit {
     private profileService: ProfileService,
     private cd: ChangeDetectorRef,
     private route: ActivatedRoute,
-    private postDetailsService: PostDetailsService
+    private postDetailsService: PostDetailsService,
+    private authService: AuthService
   ) {
     this.postForm = this.fb.group({
       title: ['', Validators.required],
@@ -56,14 +58,18 @@ export class CreatePost implements OnInit {
     } else {
       this.isEditMode = false
     }
+    this.user = this.authService.getUsername() || ''
     console.log("isEditMode ? == ", this.isEditMode);
+    console.log("this user in create post is =====> ", this.user);
 
     this.profileService.getClientData(this.user).subscribe({
       next: () => {
         this.username = this.profileService.username;
         this.pfp = this.profileService.filepath;
+        this.cd.detectChanges()
       },
-      error: (err:any) => {
+      error: (err: any) => {
+        this.err = err.message
         console.error('Profile load failed:', err);
       }
     });
@@ -72,6 +78,7 @@ export class CreatePost implements OnInit {
   }
   loadPost(id: number): void {
     console.log("edit the post id = ", id)
+    if (!id || id == 0) return
     this.postDetailsService.getPostById(id).subscribe({
       next: (post: Post) => {
         // ✅ This is the key line that fills in the form
@@ -90,6 +97,7 @@ export class CreatePost implements OnInit {
       },
       error: (err) => console.error('Error loading post:', err)
     });
+    this.cd.detectChanges()
   }
 
   submitPost() {
@@ -129,9 +137,6 @@ export class CreatePost implements OnInit {
         }
       )
     } else {
-
-
-
       this.postsService.createPosts(post, this.file).subscribe(
         (newPost: Post) => {
           if (!newPost) {

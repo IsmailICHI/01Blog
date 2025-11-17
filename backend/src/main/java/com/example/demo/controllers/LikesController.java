@@ -59,6 +59,6 @@ public class LikesController {
         if (result) {
             response = likesService.removeLike(username, postId);
         }
-        return ResponseEntity.ok().body(Map.of("message", response, "isLiked", result));
+        return ResponseEntity.ok().body(Map.of("message", response, "isLiked", !result));
     }
 }

@@ -41,4 +41,11 @@ export class ProfileService {
       })
     );
   }
+  private api = `${environment.apiUrl}/friends`;
+  getFollowers(username: string) {
+    return this.http.get(`${this.api}/followers/${username}`);
+  }
+  getFollowings(username: string) {
+    return this.http.get(`${this.api}/followings/${username}`);
+  }
 }

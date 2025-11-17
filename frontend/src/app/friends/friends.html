@@ -1,5 +1,5 @@
 <app-home-page></app-home-page>
-<div style="display: grid;grid-template-columns: repeat(3,1fr);">
+<div style="display: grid;grid-template-columns: repeat(auto-fill, minmax(500px, 1000px));align-self: center;justify-self: center">
     <div class="friendsContainer">
         <p>People you might know:</p>
         <div *ngFor="let user of allUsers" class="userSugg" id="userSugg">

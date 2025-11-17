@@ -4,7 +4,9 @@
     <div
         style="position: sticky;top: 0px;z-index: 1000;;justify-self: center;border: 1px solid rgba(255, 255, 255, 0.308);border-radius: 512px;padding: 5px 15px;">
         <div class="rightDiv">
-
+            <button class="choice" id="profile" (click)="MyProfile()">
+                <img [src]="pfp ? 'http://localhost:8080/' + pfp : '/user.png'" alt="Profile" class="profile-pic">
+            </button>
             <button class="choice" id="create" routerLink="/create">
                 <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 21 21">
                     <g fill="none" fill-rule="evenodd" stroke="currentColor" stroke-linecap="round"
@@ -26,7 +28,7 @@
 
                 </svg>
             </button>
-            <button class="choice" id="notifs" (click)="showNotifs()">
+            <button class="choice" [ngClass]="{ 'choiceNotif': NotifEx}" id="notifs" (click)="showNotifs()">
                 <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24">
                     <g fill="none" stroke="currentColor" stroke-width="1.5">
                         <path
@@ -36,9 +38,7 @@
 
                 </svg>
             </button>
-            <button class="choice" id="profile" (click)="MyProfile()">
-                <img [src]="pfp ? 'http://localhost:8080/' + pfp : '/user.png'" alt="Profile" class="profile-pic">
-            </button>
+
             <button class="choice" id="friends" routerLink="/friends">
                 <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 1024 1024">
                     <path fill="currentColor"
@@ -54,25 +54,24 @@
                 </svg>
             </button>
             }
-            <!-- <button class="choice" routerLink="/"> -->
-            <button class="choice" id="logout" (click)="logout()" routerLink="/">
-                <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24">
-                    <g fill="none" stroke="currentColor" stroke-width="1.5">
-                        <path stroke-linecap="round"
-                            d="M8.002 7c.012-2.175.109-3.353.877-4.121C9.758 2 11.172 2 14 2h1c2.829 0 4.243 0 5.122.879C21 3.757 21 5.172 21 8v8c0 2.828 0 4.243-.878 5.121C19.242 22 17.829 22 15 22h-1c-2.828 0-4.242 0-5.121-.879c-.768-.768-.865-1.946-.877-4.121" />
-                        <path
-                            d="M8 19.5c-2.357 0-3.536 0-4.268-.732C3 18.035 3 16.857 3 14.5v-5c0-2.357 0-3.536.732-4.268C4.464 4.5 5.643 4.5 8 4.5" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12H6m0 0l2 2m-2-2l2-2" />
-                    </g>
-
-                </svg>
-            </button>
-
         </div>
+
     </div>
-    <search>
+    <button class="choice" id="logout" (click)="logout()" routerLink="/">
+        <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24">
+            <g fill="none" stroke="currentColor" stroke-width="1.5">
+                <path stroke-linecap="round"
+                    d="M8.002 7c.012-2.175.109-3.353.877-4.121C9.758 2 11.172 2 14 2h1c2.829 0 4.243 0 5.122.879C21 3.757 21 5.172 21 8v8c0 2.828 0 4.243-.878 5.121C19.242 22 17.829 22 15 22h-1c-2.828 0-4.242 0-5.121-.879c-.768-.768-.865-1.946-.877-4.121" />
+                <path
+                    d="M8 19.5c-2.357 0-3.536 0-4.268-.732C3 18.035 3 16.857 3 14.5v-5c0-2.357 0-3.536.732-4.268C4.464 4.5 5.643 4.5 8 4.5" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12H6m0 0l2 2m-2-2l2-2" />
+            </g>
+
+        </svg>
+    </button>
+    <!-- <search>
         <input type="search" class="search_bar" placeholder="🔎  Search">
-    </search>
+    </search> -->
 </header>
 @if (clicked) {
 <div class="notifs">
@@ -81,8 +80,7 @@
         {{notif.message}}
         @if (!notif.read) {
         <button class="not" type="submit" (click)="markAsRead(notif.id)">
-            <svg xmlns="http://www.w3.org/2000/svg"
-                width="20" height="20" viewBox="0 0 472 384">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 472 384">
                 <path fill="red"
                     d="M235 32q79 0 142.5 44.5T469 192q-28 71-91.5 115.5T235 352T92 307.5T0 192q28-71 92-115.5T235 32zm0 267q44 0 75-31.5t31-75.5t-31-75.5T235 85t-75.5 31.5T128 192t31.5 75.5T235 299zm-.5-171q26.5 0 45.5 18.5t19 45.5t-19 45.5t-45.5 18.5t-45-18.5T171 192t18.5-45.5t45-18.5z" />
             </svg></button>

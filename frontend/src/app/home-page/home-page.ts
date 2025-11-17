@@ -7,7 +7,7 @@ import { AuthService } from '../services/authService/auth-service';
 import { isPlatformBrowser } from '@angular/common';
 import { ProfileService } from '../services/profileService/profile-service';
 import { NotifServices } from '../services/notifService/notif-services';
-
+import { NgClass } from '@angular/common';
 // import { getpost}
 // import { Sidebar } from "../sidebar/sidebar";
 // import { getPosts } from '../services/posts'
@@ -16,7 +16,7 @@ import { NotifServices } from '../services/notifService/notif-services';
 @Component({
   standalone: true,
   selector: 'app-home-page',
-  imports: [RouterLink],
+  imports: [RouterLink, NgClass],
   templateUrl: './home-page.html',
   styleUrl: './home-page.css'
 })
@@ -24,6 +24,7 @@ import { NotifServices } from '../services/notifService/notif-services';
 
 export class HomePage {
   err = ''
+  NotifEx = false
   posts: Post[] = [];
   isAdmin: boolean = false;
   pfp = '';
@@ -86,6 +87,11 @@ export class HomePage {
       {
         next: (res: any) => {
           this.notifs = res
+          if (this.notifs.length > 0) {
+            this.NotifEx = true;
+          } else {
+            this.NotifEx = false;
+          }
           console.log(`notifs for '${this.user}' are : `, res)
           this.cd.detectChanges()
 
@@ -96,7 +102,6 @@ export class HomePage {
       }
     )
     this.cd.detectChanges()
-
   }
   markAsRead(notifId: number) {
     this.notif.markAsRead(notifId).subscribe(

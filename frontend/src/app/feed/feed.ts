@@ -23,6 +23,7 @@ import { AuthService } from "../services/authService/auth-service"
 })
 export class Feed implements OnInit {
   posts: Post[] = [];
+  liked = false
   commentsMap: { [postId: number]: Comment[] } = {}; // store comments per post
   postForm: FormGroup;
   commentForm: FormGroup;
@@ -113,7 +114,7 @@ export class Feed implements OnInit {
   async getPosts() {
     this.postsService.getFeedPosts().subscribe(
       (res: Post[]) => {
-        if (!res) {
+        if (!res || res.length == 0) {
           this.err = "No Posts available.";
           this.posts = [];
           this.commentsMap = {};
@@ -121,10 +122,21 @@ export class Feed implements OnInit {
           return;
         }
         this.err = '';
-        this.posts = res || [];
+        if (Array.isArray(res)) {
+          this.posts = res || [];
+          this.posts.reverse()
+        }
+        console.log(res)
+        if (this.posts.length == 0) {
+          this.err = "No posts available."
+          this.cd.detectChanges()
+          return;
+        }
         this.posts.map((post) => {
           // console.log("post creator image = ", post.post_pfp)
           // console.log("--File in post is = ", String(post.postFile).split('/').pop())
+          console.log("post is liked ? ", post.liked)
+
           this.canEdit = this.user == post.creator
           if (post.post_pfp) {
             let temp = post.post_pfp.split("/")
@@ -170,38 +182,16 @@ export class Feed implements OnInit {
       },
       err => {
         console.error("Error getting posts from backend: ", err);
-        this.err = "Error loading posts.";
+        this.err = err.message;
       }
     );
   }
+
   toggleLike(post: Post) {
-    if (!post.isLiked) {
-      this.postsService.likePost(post.id).subscribe({
-        next: (res: any) => {
-          if (res.isLiked) {
-            post.isLiked = true;
-          }
-          post.likes += 1;
-          console.log("likes response ===> ", res)
-        },
-        error: (err) => console.error(err)
-      });
-    } else {
-      this.postsService.unlikePost(post.id).subscribe({
-        next: (res: any) => {
-          if (res.isLiked) {
-            post.isLiked = false;
-          }
-          // post.isLiked = false;
-          if (post.likes > 0) {
-            post.likes -= 1;
-          }
-          console.log("unlikes response ===> ", res)
-        },
-        error: (err) => console.error(err)
-      });
-    }
+    this.postsService.toggleLike(post)
   }
+
+
   submitPost() {
     if (this.postForm.invalid) {
       this.errEmptyPost = 'All fields are required!';

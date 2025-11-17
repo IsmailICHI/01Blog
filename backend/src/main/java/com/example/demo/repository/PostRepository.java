@@ -1,6 +1,7 @@
 package com.example.demo.repository;
 
 import com.example.demo.model.Post;
+import com.example.demo.model.Users;
 
 import java.util.List;
 
@@ -23,4 +24,6 @@ public interface PostRepository extends JpaRepository<Post, Long> {
             """)
     List<Post> findPostsByFollowedUsers(@Param("username") String username);
 
+    @Query("SELECT l.post FROM likes l WHERE l.likedBy = :user")
+    List<Post> findPostsLikedByUser(@Param("user") Users user);
 }

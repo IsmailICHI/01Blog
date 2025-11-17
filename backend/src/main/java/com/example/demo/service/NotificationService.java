@@ -38,7 +38,6 @@ public class NotificationService {
         Notification notif = new Notification();
         notif.setMessage(message);
         notif.setRecipient(recipientData.get());
-        System.out.println(notif);
         notificationRepo.save(notif);
     }
 

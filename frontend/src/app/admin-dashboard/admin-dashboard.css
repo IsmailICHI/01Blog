@@ -24,7 +24,8 @@ body {
     border-radius: 50%;
 }
 
-#ban,#delete {
+.ban,
+#delete {
     background-color: red;
     color: #FFFFFF;
     border: 1px solid white;

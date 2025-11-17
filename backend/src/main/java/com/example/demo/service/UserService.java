@@ -70,6 +70,12 @@ public class UserService {
     }
 
     public Optional<Users> login(String username, String password) {
-        return userRepository.findByUsernameAndPassword(username, password);
+        Optional<Users> user = userRepository.findByUsernameAndPassword(username, password);
+        if (user.get().getStatus().equals("active")) {
+            return userRepository.findByUsernameAndPassword(username, password);
+        } else {
+            return null;
+        }
+        // return userRepository.findByUsernameAndPassword(username, password);
     }
 }
