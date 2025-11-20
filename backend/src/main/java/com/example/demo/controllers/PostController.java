@@ -6,8 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.web.header.Header;
+// import org.springframework.security.web.header.Header;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,11 +16,12 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+// import org.springframework.web.bind.annotation.RequestBody;
 // import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+// import org.springframework.web.bind.annotation.RequestParam;
 // import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
@@ -28,14 +30,14 @@ import org.springframework.web.multipart.MultipartFile;
 import com.example.demo.model.Comment;
 import com.example.demo.model.Friend;
 import com.example.demo.model.Post;
-import com.example.demo.model.Reports;
+// import com.example.demo.model.Reports;
 import com.example.demo.model.Users;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.security.JwtService;
 import com.example.demo.service.FriendService;
 import com.example.demo.service.NotificationService;
 import com.example.demo.service.PostService;
-import com.example.demo.service.ReportService;
+// import com.example.demo.service.ReportService;
 
 @RestController
 @RequestMapping("/api")
@@ -161,7 +163,9 @@ public class PostController {
     }
 
     @GetMapping("/posts/feed")
-    public ResponseEntity<?> getFeedPosts(@RequestHeader("Authorization") String authHeader) {
+    public ResponseEntity<?> getFeedPosts(@RequestHeader("Authorization") String authHeader,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size) {
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return ResponseEntity.status(401).body("Missing or invalid Authorization header");
         }
@@ -174,7 +178,7 @@ public class PostController {
         String username = jwtService.extractUsername(token);
 
         // Get posts created by the logged-in user
-        List<Post> feedPosts = postService.getFeedPosts(username);
+        Page<Post> feedPosts = postService.getFeedPosts(username, page, size);
 
         if (feedPosts == null || feedPosts.isEmpty()) {
             System.out.println("-----------Error getting posts for the FEED !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
@@ -218,10 +222,12 @@ public class PostController {
     }
 
     @GetMapping("/post/{id}")
-    public ResponseEntity<?> getPostById(@PathVariable Long id) {
+    public ResponseEntity<?> getPostById(@PathVariable Long id,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size) {
         System.out.println("*********************** post by Id Triggedred *****************************");
         Optional<Post> post = postService.getPostById(id);
-        List<Comment> comments = postService.getCommentPostById(id);
+        List<Comment> comments = postService.getCommentPostById(id, page, size).getContent();
         if (comments != null) {
             post.get().setComments(comments);
         }

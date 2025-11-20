@@ -3,8 +3,10 @@ package com.example.demo.controllers;
 import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -67,29 +69,43 @@ public class CommentsController {
         // comment_creator.toString());
 
         // for (Users user : comment_creator) {
-            // System.out.println("=====================user================\n" +
-            // user.getUsername());
-            // System.out.println("=====================user================\n" +
-            // user.getUsername());
-            comment.setComment_pfp(comment_creator.get().getFile());
+        // System.out.println("=====================user================\n" +
+        // user.getUsername());
+        // System.out.println("=====================user================\n" +
+        // user.getUsername());
+        comment.setComment_pfp(comment_creator.get().getFile());
         // }
         comment.setDate(LocalDateTime.now());
         comment.setLikes(0);
         if (comment.getContent().isEmpty()) {
-            return ResponseEntity.ok().body(false);
+            return ResponseEntity.ok().body(Map.of("Message", "No Comments"));
         }
         Comment saved = commentService.save(comment);
         return ResponseEntity.ok(saved);
     }
 
     @GetMapping("/comments")
-    public ResponseEntity<?> getCommentByPostId(@RequestParam Long postId) {
-        List<Comment> comments = commentService.getCommentByPostId(postId);
-        if (comments.isEmpty()) {
-            return ResponseEntity.ok(Collections.emptyList());
-        } else {
-            Collections.reverse(comments); // optional
-            return ResponseEntity.ok(comments);
+    public ResponseEntity<?> getCommentByPostId(
+            @RequestParam Long postId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestHeader("Authorization") String authHeader) {
+
+        System.out.println("-------- COMMENTS ENDPOINT TRIGGERED --------\n");
+
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.status(401).body("Missing or invalid Authorization header");
         }
+
+        String token = authHeader.substring(7);
+
+        if (!jwtService.isTokenValid(token)) {
+            return ResponseEntity.status(401).body("Invalid token");
+        }
+
+        Page<Comment> commentsPage = commentService.getCommentByPostId(postId, page, size);
+
+        return ResponseEntity.ok(commentsPage);
     }
+
 }

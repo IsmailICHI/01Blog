@@ -127,6 +127,7 @@ public class AdminController {
                         "username", u.getUsername(),
                         "filepath", u.getFile(),
                         "role", u.getRole(),
+                        "email", u.getEmail(),
                         "status", u.getStatus()))
                 .collect(Collectors.toList());
         // return ResponseEntity.ok(users);

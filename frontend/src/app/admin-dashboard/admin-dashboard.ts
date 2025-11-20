@@ -39,7 +39,6 @@ export class AdminDashboard implements OnInit {
   ) { }
   ngOnInit(): void {
     this.dashboardData()
-    // this.cd.detectChanges()
   }
 
   dashboardData() {
@@ -67,8 +66,11 @@ export class AdminDashboard implements OnInit {
     this.http.get<Post[]>(`${environment.apiUrl}/posts/all`, { headers })
       .subscribe({
         next: (res: Post[]) => {
+          
           this.posts = res;
-          this.posts.reverse()
+          if (this.posts && Array.isArray(this.posts)) {
+            this.posts.reverse()
+          }
           console.log("res for posts : ", res)
           console.log("admin posts : ", this.posts)
           this.cd.detectChanges()

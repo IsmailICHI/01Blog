@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, effect, Signal, inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, effect, Signal, inject, HostListener, ElementRef, ViewChild } from '@angular/core';
 import { HomePage } from '../home-page/home-page';
 import { Post, Posts } from '../services/postsService/posts';
 import { ReactiveFormsModule, Validators } from '@angular/forms';
@@ -15,7 +15,6 @@ import { AuthService } from "../services/authService/auth-service"
 
 
 @Component({
-  standalone: true,
   selector: 'app-feed',
   imports: [HomePage, CommonModule, Sidebar, ReactiveFormsModule],
   templateUrl: './feed.html',
@@ -24,7 +23,14 @@ import { AuthService } from "../services/authService/auth-service"
 export class Feed implements OnInit {
   posts: Post[] = [];
   liked = false
-  commentsMap: { [postId: number]: Comment[] } = {}; // store comments per post
+  // commentsMap: { [postId: number]: Comment[] } = {}; // store comments per post
+  commentsMap: {
+    [postId: number]: {
+      comments: Comment[],
+      page: number,
+      noMore: boolean
+    }
+  } = {};
   postForm: FormGroup;
   commentForm: FormGroup;
   post_id = 0;
@@ -41,7 +47,17 @@ export class Feed implements OnInit {
   fileType2!: string;
   isAdmin: boolean = false
   canEdit = false;
+  isLoading = false
   fb = inject(FormBuilder);
+
+  //pagination
+  postPage = 0
+  commentPage = 0
+  postSize = 5
+  commentSize = 5
+  noMorePosts = false
+  noMoreComments = false
+
   constructor(
     private auth: AuthService,
     private postsService: Posts,
@@ -61,8 +77,8 @@ export class Feed implements OnInit {
     });
   }
   ngOnInit(): void {
-    this.isAdmin = this.auth.isAdmin();
-    // console.log("is the user admin =============>", this.isAdmin)
+    this.isAdmin = this.auth.getRole()?.toLocaleLowerCase() == 'admin';
+    console.log("is the user admin =============>", this.isAdmin)
     // Load posts initially
     this.user = this.auth.getUsername()
     this.getPosts();
@@ -70,9 +86,12 @@ export class Feed implements OnInit {
       next: () => {
         this.username = this.profileService.username;
         this.pfp = this.profileService.filepath;
+        this.isLoading = false
+        this.cd.detectChanges()
       },
       error: (err: any) => {
-        console.error('Profile load failed:', err);
+        this.isLoading = true
+        // console.error('Profile load failed:', err);
       }
     });
     // // Reload posts on route navigation to /feed
@@ -112,85 +131,150 @@ export class Feed implements OnInit {
     }
   }
   async getPosts() {
-    this.postsService.getFeedPosts().subscribe(
-      (res: Post[]) => {
-        if (!res || res.length == 0) {
-          this.err = "No Posts available.";
-          this.posts = [];
-          this.commentsMap = {};
-          this.cd.detectChanges()
-          return;
-        }
-        this.err = '';
-        if (Array.isArray(res)) {
-          this.posts = res || [];
-          this.posts.reverse()
-        }
-        console.log(res)
-        if (this.posts.length == 0) {
-          this.err = "No posts available."
-          this.cd.detectChanges()
-          return;
-        }
-        this.posts.map((post) => {
-          // console.log("post creator image = ", post.post_pfp)
-          // console.log("--File in post is = ", String(post.postFile).split('/').pop())
-          console.log("post is liked ? ", post.liked)
+    this.postsService.getFeedPosts(this.postPage, this.postSize).subscribe(
+      {
+        next: (res: any) => {
 
-          this.canEdit = this.user == post.creator
-          if (post.post_pfp) {
-            let temp = post.post_pfp.split("/")
-            post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
-            post.postFilePath = String(post.postFile).split('/').pop() || '';
+          if (!res || res.length == 0) {
+            this.err = "No Posts available.";
+            this.posts = [];
+            this.commentsMap = {};
+            this.cd.detectChanges()
+            return;
           }
-          // console.log("post File path ==========================+>", String(post.postFile))
-          const fileStr = String(post.postFile);
-          if (fileStr.includes("/images/")) {
-            // console.log("the File is an image !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
-            post.fileType = 'image'
-          } else if (fileStr.includes("/videos/")) {
-            // console.log("the File is an video !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
-            post.fileType = 'video'
-          } else {
-            post.fileType = "unknown"
-          }
-          // console.log("-------------------------FileType : ", this.fileType2)
-        })
-        this.commentsMap = {}; // reset comments map
+          console.log('posts res ===========+++>', res)
+          this.err = '';
+          if (res.content && res.content.length > 0) {
+            this.posts.push(...res.content); // append to existing posts
+            console.log("res.totalPages ======================++>", res.totalPages);
 
-        // Fetch comments for each post
-        this.posts.forEach(post => {
-          this.commentsService.getcomments(post.id).subscribe(
-            (comments: Comment[]) => {
-              this.commentsMap[post.id] = comments || [];
-              // console.log("comments map ==> ", this.commentsMap)
-              this.commentsMap[post.id].map((comment) => {
-                // console.log("comment creator image = ", comment.comment_pfp)
-                if (comment.comment_pfp) {
-                  let temp = comment.comment_pfp.split("/")
-                  comment.comment_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
-                }
-              })
-              this.cd.detectChanges(); // trigger change detection if needed
-            },
-            err => {
-              console.error(`Error loading comments for post ${post.id}:`, err);
+            this.postPage++;
+            if (this.postPage >= res.totalPages) {
+              console.log("res.pages ======================++>", this.postPage);
+              this.noMorePosts = true
             }
-          );
-        });
-        this.err = '';
-      },
-      err => {
-        console.error("Error getting posts from backend: ", err);
-        this.err = err.message;
+            console.log("<==================>post after fetch ==================>\n", res)
+          }
+          this.isLoading = false;
+          if (Array.isArray(res)) {
+            this.posts = res || [];
+            this.posts.reverse()
+          }
+          console.log(res)
+          if (this.posts.length == 0) {
+            this.err = "No posts available."
+            this.cd.detectChanges()
+            return;
+          }
+          this.posts.map((post) => {
+            // console.log("post creator image = ", post.post_pfp)
+            // console.log("--File in post is = ", String(post.postFile).split('/').pop())
+            console.log("post is liked ? ", post.liked)
+
+            this.canEdit = this.user == post.creator
+            if (post.post_pfp) {
+              let temp = post.post_pfp.split("/")
+              post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
+              post.postFilePath = String(post.postFile).split('/').pop() || '';
+            }
+            // console.log("post File path ==========================+>", String(post.postFile))
+            const fileStr = String(post.postFile);
+            if (fileStr.includes("/images/")) {
+              // console.log("the File is an image !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
+              post.fileType = 'image'
+            } else if (fileStr.includes("/videos/")) {
+              // console.log("the File is an video !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
+              post.fileType = 'video'
+            } else {
+              post.fileType = "unknown"
+            }
+            // console.log("-------------------------FileType : ", this.fileType2)
+            // this.getComments(post)
+          })
+          // this.commentsMap = {}; // reset comments map
+          // Fetch comments for each post
+          this.isLoading = false
+          this.err = '';
+        },
+        error: (err) => {
+          // console.error("Error getting posts from backend: ", err);
+          this.isLoading = true
+          this.err = err.message;
+        }
       }
     );
+  }
+  // Infinite scroll detection
+  @HostListener('window:scroll', [])
+  onWindowScroll(): void {
+    const scrollPosition = window.pageYOffset + window.innerHeight;
+    const documentHeight = document.documentElement.scrollHeight;
+    console.log("NO more content ????????????????????? ", this.noMorePosts);
+
+    if ((scrollPosition) >= documentHeight - 400 && !this.noMorePosts) {
+      console.log("************************************************");
+      this.getPosts();
+    }
+  }
+  
+  getComments(post: Post) {
+
+    if (!this.commentsMap[post.id]) {
+      this.commentsMap[post.id] = {
+        comments: [],
+        page: 0,
+        noMore: false
+      };
+    }
+
+    const info = this.commentsMap[post.id];
+
+    if (info.noMore) return;  // stop if no more pages
+
+    this.commentsService
+      .getcomments(post.id, info.page, this.commentSize)
+      .subscribe({
+        next: (res: any) => {
+
+          if (!res.content || res.content.length === 0) {
+            info.noMore = true;
+            return;
+          }
+
+          info.comments.push(...res.content);
+          console.log("Comment map ======++>", info)
+          info.page++;
+
+          if (info.page >= res.totalPages) {
+            info.noMore = true;
+          }
+
+          // apply pfp formatting:
+          info.comments = info.comments.map(c => {
+            if (c.comment_pfp) {
+              let temp = c.comment_pfp.split("/");
+              c.comment_pfp = "app-uploads/pfp/" + temp[temp.length - 1];
+            }
+            return c;
+          });
+
+          this.cd.detectChanges();
+        }
+      });
+  }
+
+  @ViewChild('commentsContainer') commentsContainer!: ElementRef;
+  onCommentsScroll(post: Post, container: HTMLElement): void {
+    const scrollPosition = container.scrollTop + container.clientHeight;
+    const scrollHeight = container.scrollHeight;
+    if (scrollPosition >= scrollHeight - 50) {
+      this.getComments(post);
+    }
   }
 
   toggleLike(post: Post) {
     this.postsService.toggleLike(post)
   }
-
 
   submitPost() {
     if (this.postForm.invalid) {
@@ -246,14 +330,14 @@ export class Feed implements OnInit {
           return;
         }
         if (!this.commentsMap[postId]) {
-          this.commentsMap[postId] = [];
+          return
         }
         newComment.comment_pfp = this.pfp;
         if (newComment.comment_pfp) {
           let temp = newComment.comment_pfp.split("/")
           newComment.comment_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
         }
-        this.commentsMap[postId].unshift(newComment);
+        this.commentsMap[postId].comments.unshift(newComment);
         this.commentForm.reset();
         this.errEmptyCom = '';
         this.cd.detectChanges();
@@ -266,11 +350,32 @@ export class Feed implements OnInit {
   }
 
   shownPostId: number | null = null;
+  showComment(postId: number, event?: MouseEvent) {
+    if (event) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
 
-  showComment(postId: number) {
-    // Toggle comment section for that post
+    console.log("this.shownPostId ==> ", this.shownPostId, "postId ==> ", postId);
+
     this.shownPostId = this.shownPostId === postId ? null : postId;
+
+    console.log("AFTER SET =====> ", this.shownPostId);
+    this.getComments(this.posts.find(p => p.id === postId)!);
   }
+
+  // showComment(postId: number) {
+  //   this.shownPostId = this.shownPostId === postId ? null : postId;
+  //   console.log("============> this.shownPostId ==> ", this.shownPostId, "postd id ==> ", postId);
+  //   this.cd.detectChanges()
+
+  //   if (this.shownPostId == postId) {
+  //     console.log("============> this.shownPostId ==> ", this.shownPostId == postId);
+  //     // Load comments ONLY when showing the section
+  //     console.log("FOUND !!!!!!!!!!!!!!!", this.posts.find(p => p.id === postId)!)
+  //     this.cd.detectChanges()
+  //   }
+  // }
 
   public dateFormatter(time: string | number | Date): string {
     const now = new Date();

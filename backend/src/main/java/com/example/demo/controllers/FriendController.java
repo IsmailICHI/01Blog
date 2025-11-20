@@ -6,7 +6,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import com.example.demo.model.Friend;
-import com.example.demo.model.Users;
+import com.example.demo.security.JwtService;
+// import com.example.demo.model.Users;
 import com.example.demo.service.FriendService;
 
 // import lombok.RequiredArgsConstructor;
@@ -19,14 +20,33 @@ import com.example.demo.service.FriendService;
 public class FriendController {
 
     private final FriendService friendService;
+    private final JwtService jwtService;
 
-    public FriendController(FriendService friendService) {
+    public FriendController(FriendService friendService, JwtService jwtService) {
         this.friendService = friendService;
+        this.jwtService = jwtService;
     }
 
     // Send a friend request
     @PostMapping("/request")
-    public ResponseEntity<String> sendRequest(@RequestParam String senderName, @RequestParam String receiverName) {
+    public ResponseEntity<String> sendRequest(@RequestParam String senderName,
+            @RequestParam String receiverName,
+            @RequestHeader("Authorization") String authHeader) {
+        System.out.println("------------SENDING REQUEST CONTROLLER triggered-----------");
+
+        System.out.println("Authorization ===+++> \n" + authHeader.toString());
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+
+            // System.out.println("------------Accept service triggered-----------");
+
+            System.out.println("-------------------authhead \n" + authHeader);
+            return ResponseEntity.status(401).body("Missing or invalid Authorization header");
+        }
+
+        String token = authHeader.substring(7);
+        if (!jwtService.isTokenValid(token)) {
+            return ResponseEntity.status(401).body("Invalid token");
+        }
         String response = friendService.sendRequest(senderName, receiverName);
         System.out.println("FREIND REQUEST HAS BEEN SENT SUCCEFULY!!!!!!!!!\n");
         return ResponseEntity.ok(response);

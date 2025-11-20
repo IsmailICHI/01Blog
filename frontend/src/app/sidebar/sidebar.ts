@@ -19,7 +19,7 @@ import { AuthService } from '../services/authService/auth-service';
 
 export class Sidebar implements OnInit {
   users: any[] = [];
-
+  isLoading = false;
   constructor(
     private usersService: Users,
     private frdService: FriendService,
@@ -39,6 +39,7 @@ export class Sidebar implements OnInit {
           console.log('No users found');
           return;
         }
+        this.isLoading = false
         console.log(res)
         this.users = res
         this.users.map((user) => {
@@ -48,7 +49,8 @@ export class Sidebar implements OnInit {
         console.log('Users are:', this.users);
       },
       (err) => {
-        console.error('Error getting users:', err);
+        this.isLoading = true
+        // console.error('Error getting users:', err);
       }
     );
     this.cd.detectChanges();

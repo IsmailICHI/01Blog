@@ -6,6 +6,9 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -21,21 +24,13 @@ public class SecurityConfig implements WebMvcConfigurer {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, JwtAuthFilter jwtAuthFilter) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
-                .cors(cors -> {
-                })
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/login", "/api/register", "/api/logout", "/api/validate",
-                                "/app-uploads/**", "/api/users", "api/profile/**")
+                        .requestMatchers("/api/login", "/api/register", "/api/logout",
+                                "/app-uploads/**", "/api/users", "/api/profile/**", "/api/isAdmin")
                         .permitAll()
-                        .requestMatchers("/api/posts/**", "/api/comments").permitAll()
-                        .requestMatchers("/api/post/**").permitAll() // "/api/edit/**"
-                        .requestMatchers("/api/edit/**").permitAll() // "/api/edit/**"
-                        .requestMatchers("/api/report/**").permitAll() // /api/friends
-                        .requestMatchers("/api/friends/**").permitAll() // /api/notifs
-                        .requestMatchers("/api/notifs/**").permitAll() // /api/notifs
-                        .requestMatchers("/api/admin/**").permitAll() // /api/notifs
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .logout(logout -> logout
                         .logoutUrl("/spring-logout") // avoid conflict with your custom /logout
@@ -50,5 +45,18 @@ public class SecurityConfig implements WebMvcConfigurer {
         registry
                 .addResourceHandler("/pfp/**")
                 .addResourceLocations("file:/home/iichi/Desktop/01Blog_V2/backend/app-uploads/pfp/");
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowCredentials(true);
+        config.addAllowedOrigin("http://localhost:4200");
+        config.addAllowedHeader("*");
+        config.addAllowedMethod("*");
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
     }
 }

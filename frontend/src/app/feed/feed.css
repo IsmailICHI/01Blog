@@ -142,11 +142,12 @@ textarea {
     border-radius: 50%;
     cursor: pointer;
     transition: 0.3s ease;
+    color: #f5f5f5;
 }
 
-.publish-comment:hover {
+/* .publish-comment:hover {
     color: var(--accent-color);
-}
+} */
 
 /* 👤 Publisher */
 .publisher {

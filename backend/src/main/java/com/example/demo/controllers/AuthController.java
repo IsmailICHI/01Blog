@@ -171,8 +171,8 @@ public class AuthController {
         return ResponseEntity.ok(filteredUsers);
     }
 
-    @GetMapping("/validate")
-    public ResponseEntity<String> validate(HttpServletRequest request) {
+    @GetMapping("/isAdmin")
+    public ResponseEntity<?> validate(HttpServletRequest request) {
         System.out.println("============Validate triggered========");
 
         String header = request.getHeader("Authorization");
@@ -183,13 +183,18 @@ public class AuthController {
         }
 
         String token = header.substring(7);
+        String username = jwtService.extractUsername(token);
+
         System.out.println("token in middleware: " + token);
         try {
-            jwtService.isTokenValid(token);
-            return ResponseEntity.ok().body("Valid token");
+            Optional<Users> userToCheck = userRepo.findByUsername(username);
+            // jwtService.isTokenValid(token);
+            String role = userToCheck.get().getRole();
+            boolean isAdmin = role.toLowerCase().equals("admin");
+            return ResponseEntity.ok(Map.of("username", username, "role", role, "isAdmin", isAdmin));
 
         } catch (Exception e) {
-            return ResponseEntity.status(401).body("Invalid token");
+            return ResponseEntity.status(401).body(Map.of("message", "You are not allowed to access this"));
         }
     }
 }

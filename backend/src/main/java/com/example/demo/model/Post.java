@@ -59,6 +59,8 @@ public class Post {
     private List<Reports> reports;
     @Transient
     private boolean liked;
+    @Transient
+    private int commentCount;
 
     // public Post() {
     // } // Default constructor required by JPA

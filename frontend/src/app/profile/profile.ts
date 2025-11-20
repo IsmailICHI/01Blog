@@ -23,7 +23,13 @@ export class Profile implements OnInit {
   following = 0;
   posts: Post[] = [];
   Totalposts = 0;
-  commentsMap: { [postId: number]: Comment[] } = {}; // store comments per post
+  commentsMap: {
+    [postId: number]: {
+      comments: Comment[],
+      page: number,
+      noMore: boolean
+    }
+  } = {};// store comments per post
   postForm: FormGroup;
   commentForm: FormGroup;
   post_id = 0;
@@ -41,6 +47,10 @@ export class Profile implements OnInit {
   canDelete = false;
   canReport = true;
   isAdmin = false;
+  isLoading = false
+  page = 0
+  size = 5
+  commentSize = 5
   constructor(
     private fb: FormBuilder,
     private postsService: Posts,
@@ -64,7 +74,7 @@ export class Profile implements OnInit {
     // this.useQueryParams();
     // Load posts initially
     this.user = this.auth.getUsername()
-    this.isAdmin = this.auth.isAdmin();
+    this.isAdmin = this.auth.getRole()?.toLowerCase() == 'admin';
     this.canEdit = this.user == this.userQuery
     // this.getProfileData();
     // this.cd.detectChanges();
@@ -85,7 +95,7 @@ export class Profile implements OnInit {
         },
         error: (err: any) => {
           this.userNotFound = true;
-          console.error('Profile load failed:', err);
+          // console.error('Profile load failed:', err);
         }
       });
       console.log("this.userQuery ========================================================+>", this.userQuery);
@@ -159,17 +169,20 @@ export class Profile implements OnInit {
 
     console.log(this.canReport)
     // this.canEdit = false
-    this.postsService.getFeedPosts().subscribe({
-      next: (res: Post[]) => {
+    this.postsService.getFeedPosts(this.page, this.size).subscribe({
+      next: (res: any) => {
         if (!res) {
           this.err = "No Posts available.";
           this.posts = [];
-          this.commentsMap = {};
+          // this.commentsMap = {};
           this.cd.detectChanges()
           return;
         }
-        this.posts = res
-        this.posts.reverse()
+        console.log("res in profile", res);
+        this.posts = res.content
+        if (this.posts && this.posts.length > 0 && Array.isArray(this.posts)) {
+          this.posts.reverse()
+        }
         this.posts.map((post) => {
           // console.log("post creator image in profile = ", post.post_pfp)
           let temp = post.post_pfp.split("/")
@@ -207,7 +220,7 @@ export class Profile implements OnInit {
         if (!res) {
           this.err = "No Posts available.";
           this.posts = [];
-          this.commentsMap = {};
+          // this.commentsMap = {};
           this.cd.detectChanges()
           return;
         }
@@ -215,7 +228,9 @@ export class Profile implements OnInit {
           this.posts = []
         }
         this.posts = res;
-        this.posts.reverse()
+        if (this.posts && this.posts.length > 0 && Array.isArray(this.posts)) {
+          this.posts.reverse()
+        }
         // this.cd.detectChanges();
         this.posts.map((post) => {
           // console.log("post creator image in profile = ", post.post_pfp)
@@ -238,39 +253,89 @@ export class Profile implements OnInit {
         if (this.posts) {
           this.Totalposts = this.posts.length;
         }
-        this.commentsMap = {}; // reset comments map
+        // this.commentsMap = {}; // reset comments map
 
         // Fetch comments for each post
-        this.posts.forEach(post => {
-          this.commentsService.getcomments(post.id).subscribe(
-            (comments: Comment[]) => {
-              if (this.commentsMap[post.id]) {
-                this.commentsMap[post.id] = comments || [];
-              }
-              // console.log("comments map ==> ", this.commentsMap)
-              this.cd.detectChanges(); // trigger change detection if needed
-            },
-            err => {
-              console.error(`Error loading comments for post ${post.id}:`, err);
-            }
-          );
-        });
+        // this.posts.forEach(post => {
+        //   this.commentsService.getcomments(post.id, this.page, this.size).subscribe(
+        //     (comments: Comment[]) => {
+        //       if (this.commentsMap[post.id]) {
+        //         this.commentsMap[post.id].comments = comments || {};
+        //       }
+        //       // console.log("comments map ==> ", this.commentsMap)
+        //       this.cd.detectChanges(); // trigger change detection if needed
+        //     },
+        //     err => {
+        //       console.error(`Error loading comments for post ${post.id}:`, err);
+        //     }
+        //   );
+        // });
+        this.isLoading = false
         this.err = '';
       },
       err => {
-        console.error("Error getting posts from backend: ", err);
+        // console.error("Error getting posts from backend: ", err);
+        this.isLoading = true
         this.err = "Error loading posts.";
       }
     );
     this.cd.detectChanges()
 
   }
+  getComments(post: Post) {
+
+    if (!this.commentsMap[post.id]) {
+      this.commentsMap[post.id] = {
+        comments: [],
+        page: 0,
+        noMore: false
+      };
+    }
+
+    const info = this.commentsMap[post.id];
+
+    if (info.noMore) return;  // stop if no more pages
+
+    this.commentsService
+      .getcomments(post.id, info.page, this.commentSize)
+      .subscribe({
+        next: (res: any) => {
+
+          if (!res.content || res.content.length === 0) {
+            info.noMore = true;
+            return;
+          }
+
+          info.comments.push(...res.content);
+          console.log("Comment map ======++>", info)
+          info.page++;
+
+          if (info.page >= res.totalPages) {
+            info.noMore = true;
+          }
+
+          // apply pfp formatting:
+          info.comments = info.comments.map(c => {
+            if (c.comment_pfp) {
+              let temp = c.comment_pfp.split("/");
+              c.comment_pfp = "app-uploads/pfp/" + temp[temp.length - 1];
+            }
+            return c;
+          });
+
+          this.cd.detectChanges();
+        }
+      });
+  }
+
   getLikedByMe() {
     this.postsService.getLikedPosts().subscribe({
       next: (res: any) => {
         console.log("liked posts ====>", res);
         this.posts = res
-        this.posts.reverse()
+        if (this.posts && this.posts.length > 0 && Array.isArray(this.posts)) {
+          this.posts.reverse()
+        }
         this.posts.map((post) => {
           // console.log("post creator image in profile = ", post.post_pfp)
           post.liked = true
@@ -278,7 +343,7 @@ export class Profile implements OnInit {
           post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
           // console.log("post.postFilePath ========+++>", post.postFile);
           post.postFilePath = String(post.postFile).split("/").pop() || ''
-
+          
           const fileStr = String(post.postFile);
           if (fileStr.includes("/images/")) {
             // console.log("the File is an image !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", String(post.postFile))
@@ -319,9 +384,9 @@ export class Profile implements OnInit {
           return;
         }
         if (!this.commentsMap[postId]) {
-          this.commentsMap[postId] = [];
+          return
         }
-        this.commentsMap[postId].unshift(newComment);
+        this.commentsMap[postId].comments.unshift(newComment);
         this.commentForm.reset();
         this.errEmptyCom = '';
       },
@@ -333,11 +398,20 @@ export class Profile implements OnInit {
   }
 
   shownPostId: number | null = null;
+  showComment(postId: number, event?: MouseEvent) {
+    if (event) {
+      event.stopPropagation();
+      event.preventDefault();
+    }
 
-  showComment(postId: number) {
-    // Toggle comment section for that post
+    console.log("this.shownPostId ==> ", this.shownPostId, "postId ==> ", postId);
+
     this.shownPostId = this.shownPostId === postId ? null : postId;
+
+    console.log("AFTER SET =====> ", this.shownPostId);
+    this.getComments(this.posts.find(p => p.id === postId)!);
   }
+
   dateFormatter(time: string | number | Date): string {
     const now = new Date();
     const then = new Date(time);

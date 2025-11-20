@@ -20,7 +20,7 @@ import { NotFound } from './not-found/not-found';
 // import { AuthGuard } from './middleware/auth-guard';
 
 export const routes: Routes = [
-    { path: '', component: Login, canActivate: [loginGuardGuard] },
+    { path: '', component: Login, canActivate: [loginGuardGuard], pathMatch: 'full' },
     { path: 'register', component: Register, },
     { path: 'profile/:username', component: Profile, canActivate: [authGuard] },
     { path: 'feed', component: Feed, canActivate: [authGuard] },
@@ -28,7 +28,7 @@ export const routes: Routes = [
     { path: 'report/:id', component: ReportPost, },
     { path: 'create', component: CreatePost, },
     { path: 'edit/:id', component: CreatePost, },
-    { path: 'admin', component: AdminDashboard, canActivate: [adminGuardGuard] },
+    { path: 'admin', component: AdminDashboard, },
     { path: 'friends', component: FriendsComponent, },
     { path: '**', component: NotFound, },
 ];

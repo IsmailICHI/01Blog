@@ -15,9 +15,10 @@ export class JwtInterceptor implements HttpInterceptor {
   private readonly authService = inject(AuthService);
   constructor(private router: Router) { }
 
-  
+
   intercept(req: HttpRequest<any>, next: HttpHandler) {
     const token = this.authService.getToken();
+    console.log("Token in interceptor ======++>", token);
 
     const cloned = token
       ? req.clone({

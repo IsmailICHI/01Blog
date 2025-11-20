@@ -63,12 +63,13 @@ public class ReportController {
         String username = jwtService.extractUsername(token);
 
         Optional<Post> postOpt = postService.getPostById(id);
+        if (postOpt.get().getCreator().equals(username)) {
+            return ResponseEntity.ok().body(Map.of("message", "You can't report you own post."));
+        }
         if (postOpt.isEmpty()) {
             return ResponseEntity.status(404).body(Map.of("message", "Post not found"));
         }
-
         reportService.reportPost(postOpt.get(), username, reason);
-
         return ResponseEntity.ok(Map.of("message", "Report submitted succefully"));
     }
 

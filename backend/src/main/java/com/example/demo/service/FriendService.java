@@ -42,26 +42,26 @@ public class FriendService {
     }
 
     // --- Respond to Request ---
-    public String respondToRequest(Long requestId, boolean accept) {
-        Friend request = friendRepo.findById(requestId)
-                .orElseThrow(() -> new RuntimeException("Request not found"));
+    // public String respondToRequest(Long requestId, boolean accept) {
+    //     Friend request = friendRepo.findById(requestId)
+    //             .orElseThrow(() -> new RuntimeException("Request not found"));
 
-        if (request.getStatus() == Friend.Status.ACCEPTED) {
-            return "This request has already been processed.";
-        }
+    //     if (request.getStatus() == Friend.Status.ACCEPTED) {
+    //         return "This request has already been processed.";
+    //     }
 
-        if (accept) {
-            request.setStatus(Friend.Status.ACCEPTED);
-            friendRepo.save(request);
-            // No need to create a reverse record; logic checks both directions.
-        }
-        return "Friend request accepted.";
-        // else {
-        // request.setStatus(Friend.Status.DECLINED);
-        // friendRepo.save(request);
-        // return "Friend request declined.";
-        // }
-    }
+    //     if (accept) {
+    //         request.setStatus(Friend.Status.ACCEPTED);
+    //         friendRepo.save(request);
+    //         // No need to create a reverse record; logic checks both directions.
+    //     }
+    //     return "Friend request accepted.";
+    //     // else {
+    //     // request.setStatus(Friend.Status.DECLINED);
+    //     // friendRepo.save(request);
+    //     // return "Friend request declined.";
+    //     // }
+    // }
 
     // --- Get All Friends of a User ---
     public List<Users> getFriends(Long userId) {

@@ -6,17 +6,23 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
+// import org.hibernate.query.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.jaxb.SpringDataJaxb.PageRequestDto;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.example.demo.model.Comment;
+import com.example.demo.model.Friend;
 import com.example.demo.model.Post;
 import com.example.demo.model.Users;
 import com.example.demo.repository.LikesRepository;
 import com.example.demo.repository.PostRepository;
 import com.example.demo.repository.UserRepository;
-
+import org.springframework.data.domain.Page;
 import jakarta.transaction.Transactional;
 
 @Service
@@ -25,13 +31,16 @@ public class PostService {
     private final PostRepository postRepository;
     private final UserRepository userRepo;
     private final LikesRepository likeRepo;
+    private final FriendService friendService;
     private final CommentService commentService;
 
     public PostService(PostRepository postRepository,
             CommentService commentService,
             LikesRepository likeRepo,
-            UserRepository userRepo) {
+            UserRepository userRepo,
+            FriendService friendService) {
         this.postRepository = postRepository;
+        this.friendService = friendService;
         this.commentService = commentService;
         this.userRepo = userRepo;
         this.likeRepo = likeRepo;
@@ -96,8 +105,8 @@ public class PostService {
         return postRepository.findById(id);
     }
 
-    public List<Comment> getCommentPostById(Long id) {
-        return commentService.getCommentByPostId(id);
+    public Page<Comment> getCommentPostById(Long id, int page, int size) {
+        return commentService.getCommentByPostId(id, page, size);
     }
 
     public List<Post> getPostsByCreator(String username) {
@@ -105,27 +114,55 @@ public class PostService {
     }
 
     public void deletePostById(Long id) {
+        System.out.println("deleted Id is ===> " + id);
         postRepository.deleteById(id);
     }
 
-    public List<Post> getFeedPosts(String username) {
-        List<Post> feedPosts = postRepository.findPostsByFollowedUsers(username);
-        Optional<Users> userId = userRepo.findByUsername(username);
-        System.out.println(
-                "user is in the post service : " + userId.get().getId() + " His Id is : " + userId.get().getUsername());
-        feedPosts = feedPosts.stream().map(post -> {
-            try {
-                boolean liked = likeRepo.existsByPostIdAndLikedById(
-                        post.getId(),
-                        userId.get().getId());
-                System.out.println("it is Liked by " + username + "? ==========> " + liked);
-                post.setLiked(liked); // this adds the field dynamically
+    // public List<Post> getFeedPosts(String username) {
+    // List<Post> feedPosts = postRepository.findPostsByFollowedUsers(username);
+    // Optional<Users> userId = userRepo.findByUsername(username);
+    // System.out.println(
+    // "user is in the post service : " + userId.get().getId() + " His Id is : " +
+    // userId.get().getUsername());
+    // feedPosts = feedPosts.stream().map(post -> {
+    // try {
+    // boolean liked = likeRepo.existsByPostIdAndLikedById(
+    // post.getId(),
+    // userId.get().getId());
+    // System.out.println("it is Liked by " + username + "? ==========> " + liked);
+    // post.setLiked(liked); // this adds the field dynamically
 
-                return post;
-            } catch (Exception e) {
-                return null;
-            }
-        }).toList();
+    // return post;
+    // } catch (Exception e) {
+    // return null;
+    // }
+    // }).toList();
+    // return feedPosts;
+    // }
+    public Page<Post> getFeedPosts(String username, int page, int size) {
+        // Get all users to include in feed (self + followed)
+        List<Friend> followers = friendService.getFollowers(username);
+        List<String> usernames = followers.stream()
+                .map(f -> f.getSender().getUsername())
+                .collect(Collectors.toList());
+        usernames.add(username); // include self
+
+        Pageable pageable = PageRequest.of(page, size); // page 0, size 10 (for example)
+        Page<Post> feedPosts = postRepository.findByCreatorInOrderByDateDesc(usernames, pageable);
+
+        Optional<Users> userOpt = userRepo.findByUsername(username);
+        if (userOpt.isPresent()) {
+            Long userId = userOpt.get().getId();
+            feedPosts.getContent().forEach(post -> {
+                boolean liked = likeRepo.existsByPostIdAndLikedById(post.getId(), userId);
+                post.setLiked(liked);
+                // NEW — add comment count
+                int count = commentService.getCommentsCount(post.getId());
+                post.setCommentCount(count);
+                
+            });
+        }
+
         return feedPosts;
     }
 

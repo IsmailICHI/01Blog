@@ -34,7 +34,11 @@ export class Comments {
     return this.http.post<Comment>(`${environment.apiUrl}/comments`, comment, { headers });
   }
 
-  public getcomments(postId: number) {
-    return this.http.get<Comment[]>(`${environment.apiUrl}/comments?postId=${postId}`);
+  public getcomments(postId: number, page: number, size: number) {
+    const token = this.getToken();
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+    return this.http.get<Comment[]>(`${environment.apiUrl}/comments?postId=${postId}&page=${page}&size=${size}`, { headers });
   }
 }

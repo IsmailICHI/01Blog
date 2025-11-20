@@ -16,7 +16,8 @@ export interface Post {
   postFile: File | null
   postFilePath: String;
   fileType: String;
-  liked: boolean
+  liked: boolean;
+  commentCount: number;
 }
 
 @Injectable({
@@ -69,14 +70,14 @@ export class Posts {
     return this.http.get<Post[]>(`${environment.apiUrl}/posts/profile/${user}`, { headers });
   }
 
-  public getFeedPosts() {
+  public getFeedPosts(page: number, size: number) {
     const token = this.getToken();
     // if (token) {
     const headers = new HttpHeaders({
       'Authorization': `Bearer ${token}`
     });
     // }
-    return this.http.get<Post[]>(`${environment.apiUrl}/posts/feed`, { headers });
+    return this.http.get<Post[]>(`${environment.apiUrl}/posts/feed?page=${page}&size=${size}`, { headers });
   }
   public deletePostByID(id: Number) {
     const token = this.getToken();

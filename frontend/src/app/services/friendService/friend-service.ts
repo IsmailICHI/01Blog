@@ -37,26 +37,36 @@ export class FriendService {
     const params = new HttpParams()
       .set('senderName', senderId)
       .set('receiverName', receiverId);
+    const headers = this.getHeaders();
+    console.log("headers =====> ", headers);
+
+    return this.http.post(`${this.api}/request`, {}, { headers: headers, params, responseType: 'text' });
+  }
+
+  // respondToRequest(requestId: string, accept: boolean): Observable<string> {
+  //   const params = new HttpParams()
+  //     .set('requestId', requestId)
+  //     .set('accept', accept);
+  //   const token = this.auth.getToken();
+  //   const headers = new HttpHeaders({
+  //     'Authorization': `Bearer ${token}`
+  //   });
+  //   return this.http.post(`${this.api}/respond`, headers, { params, responseType: 'text' });
+  // }
+
+  getFollowers(username: string) {
     const token = this.auth.getToken();
     const headers = new HttpHeaders({
       'Authorization': `Bearer ${token}`
     });
-    return this.http.post(`${this.api}/request`, headers, { params, responseType: 'text' });
-  }
-
-  respondToRequest(requestId: string, accept: boolean): Observable<string> {
-    const params = new HttpParams()
-      .set('requestId', requestId)
-      .set('accept', accept);
-
-    return this.http.post(`${this.api}/respond`, null, { params, responseType: 'text' });
-  }
-
-  getFollowers(username: string) {
-    return this.http.get(`${this.api}/followers/${username}`);
+    return this.http.get(`${this.api}/followers/${username}`, { headers });
   }
   getFollowings(username: string) {
-    return this.http.get(`${this.api}/followings/${username}`);
+    const token = this.auth.getToken();
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+    return this.http.get(`${this.api}/followings/${username}`, { headers });
   }
   // getFriends(userId: string): Observable<User[]> {
   //   return this.http.get<User[]>(`${this.api}/${userId}`);

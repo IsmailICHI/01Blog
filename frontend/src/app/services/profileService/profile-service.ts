@@ -3,6 +3,7 @@ import { Inject, Injectable, PLATFORM_ID } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { Observable, tap } from 'rxjs';
 import { isPlatformBrowser } from '@angular/common';
+import { AuthService } from '../authService/auth-service';
 
 @Injectable({
   providedIn: 'root'
@@ -12,7 +13,9 @@ export class ProfileService {
   public filepath = '';
   private headers = new HttpHeaders();
 
-  constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: object) { }
+  constructor(private http: HttpClient,
+    @Inject(PLATFORM_ID) private platformId: object,
+    private auth: AuthService) { }
 
   private getToken(): string | null {
     if (isPlatformBrowser(this.platformId)) {
@@ -23,6 +26,8 @@ export class ProfileService {
 
   public getClientData(user: string | null): any {
     const token = this.getToken();
+    // console.log("token in feed ==================+++++>", token);
+
     if (token) {
       this.headers = new HttpHeaders({
         'Authorization': `Bearer ${token}`
@@ -43,9 +48,25 @@ export class ProfileService {
   }
   private api = `${environment.apiUrl}/friends`;
   getFollowers(username: string) {
-    return this.http.get(`${this.api}/followers/${username}`);
+    const token = this.getToken();
+    // console.log("token in feed ==================+++++>", token);
+
+    if (token) {
+      this.headers = new HttpHeaders({
+        'Authorization': `Bearer ${token}`
+      });
+    }
+    return this.http.get(`${this.api}/followers/${username}`, { headers: this.headers });
   }
   getFollowings(username: string) {
-    return this.http.get(`${this.api}/followings/${username}`);
+    const token = this.getToken();
+    // console.log("token in feed ==================+++++>", token);
+
+    if (token) {
+      this.headers = new HttpHeaders({
+        'Authorization': `Bearer ${token}`
+      });
+    }
+    return this.http.get(`${this.api}/followings/${username}`, { headers: this.headers });
   }
 }

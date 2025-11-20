@@ -8,6 +8,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.*;
 
 @Entity
@@ -37,10 +38,7 @@ public class Comment {
     private Long postId;
 
     private String comment_pfp;
-    // Temporarily disabling comments if not needed yet
-    // @OneToMany(...)
-    // private List<Comment> comments;
-    // public Comment() {
-    // } // Default constructor required by JPA
-
+    @Column
+    private String createdAt;
+    
 }

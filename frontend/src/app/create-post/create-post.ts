@@ -33,6 +33,7 @@ export class CreatePost implements OnInit {
   EditTitle: string = '';
   EditContent: string = '';
   edit_postId = '';
+  isLoading = false
   constructor(
     private fb: FormBuilder,
     private postsService: Posts,
@@ -64,13 +65,16 @@ export class CreatePost implements OnInit {
 
     this.profileService.getClientData(this.user).subscribe({
       next: () => {
+        this.isLoading = false
         this.username = this.profileService.username;
         this.pfp = this.profileService.filepath;
         this.cd.detectChanges()
+
       },
       error: (err: any) => {
+        this.isLoading = true
         this.err = err.message
-        console.error('Profile load failed:', err);
+        // console.error('Profile load failed:', err);
       }
     });
     this.loadPost(Number(this.edit_postId))

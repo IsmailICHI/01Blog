@@ -30,6 +30,7 @@ export class HomePage {
   pfp = '';
   user = '';
   notifs: any[] = [];
+  isLoading = false
   private readonly isBrowser: boolean;
 
   constructor(@Inject(PLATFORM_ID) private platformId: object,
@@ -51,18 +52,21 @@ export class HomePage {
       next: () => {
         // this.username = this.profileService.username;
         this.pfp = this.profileService.filepath;
+        this.isLoading = false
       },
       error: (err: any) => {
-        console.error('Profile load failed:', err);
+        this.isLoading = true
+        // console.error('Profile load failed:', err);
       }
     });
-    this.isAdmin = this.auth.isAdmin()
-    console.log("is Admin ? ", this.isAdmin)
+    this.isAdmin = this.auth.getRole()?.toLowerCase() == 'admin'
+    console.log("is Admin in home page ??? ", this.isAdmin)
     // this.getPosts();
   }
   clicked: boolean = false;
   MyProfile() {
     this.router.navigate([`/profile/${this.user}`])
+    this.cd.detectChanges()
   }
   showNotifs() {
     // Toggle comment section for that post
@@ -97,7 +101,8 @@ export class HomePage {
 
         },
         error: (err) => {
-          console.log("Error getting notifs: ", err)
+          this.err = "Loading..."
+          // console.log("Error getting notifs: ", err)
         }
       }
     )
@@ -114,7 +119,8 @@ export class HomePage {
           this.cd.detectChanges()
         },
         error: (err) => {
-          console.log("Error getting notifs: ", err)
+          this.err = "Loading..."
+          // console.log("Error getting notifs: ", err)
         }
       }
     )
