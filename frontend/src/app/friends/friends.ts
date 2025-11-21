@@ -34,6 +34,10 @@ export class FriendsComponent implements OnInit {
     this.username = this.auth.getUsername() || ''
     this.loadRequests()
     console.log("current user is : ", this.username)
+    this.loadAllUsers()
+    this.cd.detectChanges()
+  }
+  loadAllUsers() {
     this.usersService.getAllUsers().subscribe({
       next: (res: any[]) => {
         this.allUsers = res;
@@ -50,10 +54,9 @@ export class FriendsComponent implements OnInit {
         console.log("Error getting friends users :", err)
       }
     })
-    // 
-    this.cd.detectChanges()
-
   }
+
+
   loadRequests(): void {
     // this.route.navigate([``])
     this.friendService.getFollowers(this.username).subscribe({
@@ -96,8 +99,9 @@ export class FriendsComponent implements OnInit {
 
     this.friendService.sendRequest(this.username, receiverId).subscribe({
       next: (msg) => {
-        const userCard = document.getElementById("userSugg")
+        const userCard = document.getElementById(receiverId)
         userCard?.remove()
+        userCard?.parentElement?.remove()
         this.loadRequests();
         this.cd.detectChanges()
         alert(msg);

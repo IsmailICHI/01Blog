@@ -27,7 +27,7 @@ public interface PostRepository extends JpaRepository<Post, Long> {
     List<Post> findPostsByFollowedUsers(@Param("username") String username);
 
     @Query("SELECT l.post FROM likes l WHERE l.likedBy = :user")
-    List<Post> findPostsLikedByUser(@Param("user") Users user);
+    Page<Post> findPostsLikedByUser(@Param("user") Users user, Pageable pageable);
 
     Page<Post> findByCreatorInOrderByDateDesc(List<String> usernames, Pageable pageable);
 

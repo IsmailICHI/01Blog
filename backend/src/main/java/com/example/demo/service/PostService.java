@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -109,8 +110,12 @@ public class PostService {
         return commentService.getCommentByPostId(id, page, size);
     }
 
-    public List<Post> getPostsByCreator(String username) {
-        return postRepository.findByCreator(username);
+    public Page<Post> getPostsByCreator(String username, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size); // page 0, size 10 (for example)
+        List<String> usernames = new ArrayList<>();
+        usernames.add(username);
+        Page<Post> feedPosts = postRepository.findByCreatorInOrderByDateDesc(usernames, pageable);
+        return feedPosts;
     }
 
     public void deletePostById(Long id) {
@@ -118,27 +123,6 @@ public class PostService {
         postRepository.deleteById(id);
     }
 
-    // public List<Post> getFeedPosts(String username) {
-    // List<Post> feedPosts = postRepository.findPostsByFollowedUsers(username);
-    // Optional<Users> userId = userRepo.findByUsername(username);
-    // System.out.println(
-    // "user is in the post service : " + userId.get().getId() + " His Id is : " +
-    // userId.get().getUsername());
-    // feedPosts = feedPosts.stream().map(post -> {
-    // try {
-    // boolean liked = likeRepo.existsByPostIdAndLikedById(
-    // post.getId(),
-    // userId.get().getId());
-    // System.out.println("it is Liked by " + username + "? ==========> " + liked);
-    // post.setLiked(liked); // this adds the field dynamically
-
-    // return post;
-    // } catch (Exception e) {
-    // return null;
-    // }
-    // }).toList();
-    // return feedPosts;
-    // }
     public Page<Post> getFeedPosts(String username, int page, int size) {
         // Get all users to include in feed (self + followed)
         List<Friend> followers = friendService.getFollowers(username);
@@ -159,16 +143,19 @@ public class PostService {
                 // NEW — add comment count
                 int count = commentService.getCommentsCount(post.getId());
                 post.setCommentCount(count);
-                
+
             });
         }
 
         return feedPosts;
     }
 
-    public List<Post> getLikePosts(String username) {
+    public Page<Post> getLikePosts(String username, int page, int size) {
         Optional<Users> userLiked = userRepo.findByUsername(username);
-        return postRepository.findPostsLikedByUser(userLiked.get());
+        Pageable pageable = PageRequest.of(page, size); // page 0, size 10 (for example)
+        // List<Users> usernames = new ArrayList<>();
+        // usernames.add(userLiked.get());
+        return postRepository.findPostsLikedByUser(userLiked.get(), pageable);
     }
 
     // public Post updatePost(Post post) {

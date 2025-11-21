@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnInit } from '@angular/core';
 import { HomePage } from '../home-page/home-page';
 import { Post, Posts } from '../services/postsService/posts';
 import { CommonModule } from '@angular/common';
@@ -48,9 +48,23 @@ export class Profile implements OnInit {
   canReport = true;
   isAdmin = false;
   isLoading = false
+
+  /********** */
+  mode: 'posts' | 'liked' | 'followers' = 'posts';
+  /********** */
+
+  myPostsPage = 0
+  myPostsSize = 5
+  // myPostsNoMore = false
+  /********* */
   page = 0
   size = 5
+  noMorePosts = false
   commentSize = 5
+  /********** */
+  LikedPage = 0
+  LikedSize = 5
+  /*********** */
   constructor(
     private fb: FormBuilder,
     private postsService: Posts,
@@ -124,14 +138,7 @@ export class Profile implements OnInit {
       })
     });
     this.getMyPosts()
-    this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
-    ).subscribe((event: NavigationEnd) => {
-      if (event.urlAfterRedirects === '/feed') {
-        this.getMyPosts();
-      }
-
-    });
+    // this.getFollowingPosts()
     this.cd.detectChanges();
   }
   // getProfileData() {
@@ -162,27 +169,31 @@ export class Profile implements OnInit {
     )
   }
   getFollowingPosts() {
-    console.log("GET PROFILE TRIGGERED !!!!!!!!!!!!!!!!!!!!!!!!!");
+    console.log("XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX-GET PROFILE TRIGGERED-XXXXXXXXXXXXXXXXXX");
+    // this.mode = 'followers'
     this.canEdit = false
     this.canReport = true
     this.canDelete = false
 
-    console.log(this.canReport)
+    // console.log()
     // this.canEdit = false
     this.postsService.getFeedPosts(this.page, this.size).subscribe({
       next: (res: any) => {
-        if (!res) {
+        console.log("get Follow posts ", res.content)
+        if (!res || res.content.length == 0) {
           this.err = "No Posts available.";
-          this.posts = [];
-          // this.commentsMap = {};
           this.cd.detectChanges()
           return;
         }
         console.log("res in profile", res);
-        this.posts = res.content
-        if (this.posts && this.posts.length > 0 && Array.isArray(this.posts)) {
-          this.posts.reverse()
+        this.posts.push(...res.content)
+        this.err = ''
+        this.page++
+        if (this.page >= res.totalPages) {
+          this.noMorePosts = true
         }
+        console.log("this.posts in the profile (get Followers Posts ) ===> ", this.posts);
+
         this.posts.map((post) => {
           // console.log("post creator image in profile = ", post.post_pfp)
           let temp = post.post_pfp.split("/")
@@ -212,64 +223,43 @@ export class Profile implements OnInit {
   }
   getMyPosts() {
     console.log("GET POSTS TRIGGERED !!!!!!!!!!!!!!!!!!!!!!!!!");
+    // this.mode = 'posts'
     this.canReport = false
     this.canEdit = true
     this.canDelete = true
-    this.postsService.getProfilePosts(this.userQuery).subscribe(
-      (res: Post[]) => {
-        if (!res) {
+    this.postsService.getProfilePosts(this.userQuery, this.myPostsPage, this.myPostsSize).subscribe(
+      (res: any) => {
+        console.log("get My posts ", res)
+        if (!res || res.content == 0) {
           this.err = "No Posts available.";
-          this.posts = [];
-          // this.commentsMap = {};
           this.cd.detectChanges()
           return;
         }
-        if (this.posts.length != 0) {
-          this.posts = []
+        this.posts.push(...res.content);
+        console.log("<======== My posts =======++>", this.posts)
+
+        this.myPostsPage++
+        if (this.myPostsPage >= res.totalPages) {
+          this.noMorePosts = true
         }
-        this.posts = res;
-        if (this.posts && this.posts.length > 0 && Array.isArray(this.posts)) {
-          this.posts.reverse()
-        }
-        // this.cd.detectChanges();
+        this.err = ''
         this.posts.map((post) => {
-          // console.log("post creator image in profile = ", post.post_pfp)
           let temp = post.post_pfp.split("/")
           post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
-          // console.log("post.postFilePath ========+++>", post.postFile);
           post.postFilePath = String(post.postFile).split("/").pop() || ''
 
           const fileStr = String(post.postFile);
           if (fileStr.includes("/images/")) {
-            // console.log("the File is an image !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", String(post.postFile))
             post.fileType = 'image'
           } else if (fileStr.includes("/videos/")) {
-            // console.log("the File is an video !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", String(post.postFile))
             post.fileType = 'video'
           } else {
             post.fileType = "unknown"
           }
         })
-        if (this.posts) {
-          this.Totalposts = this.posts.length;
+        if (res) {
+          this.Totalposts = res.totalElements;
         }
-        // this.commentsMap = {}; // reset comments map
-
-        // Fetch comments for each post
-        // this.posts.forEach(post => {
-        //   this.commentsService.getcomments(post.id, this.page, this.size).subscribe(
-        //     (comments: Comment[]) => {
-        //       if (this.commentsMap[post.id]) {
-        //         this.commentsMap[post.id].comments = comments || {};
-        //       }
-        //       // console.log("comments map ==> ", this.commentsMap)
-        //       this.cd.detectChanges(); // trigger change detection if needed
-        //     },
-        //     err => {
-        //       console.error(`Error loading comments for post ${post.id}:`, err);
-        //     }
-        //   );
-        // });
         this.isLoading = false
         this.err = '';
       },
@@ -283,58 +273,73 @@ export class Profile implements OnInit {
 
   }
   getComments(post: Post) {
-
     if (!this.commentsMap[post.id]) {
       this.commentsMap[post.id] = {
         comments: [],
         page: 0,
-        noMore: false
+        noMore: false,
       };
     }
 
     const info = this.commentsMap[post.id];
-
-    if (info.noMore) return;  // stop if no more pages
+    if (info.noMore) return;
 
     this.commentsService
       .getcomments(post.id, info.page, this.commentSize)
       .subscribe({
         next: (res: any) => {
-
           if (!res.content || res.content.length === 0) {
             info.noMore = true;
             return;
           }
 
           info.comments.push(...res.content);
-          console.log("Comment map ======++>", info)
           info.page++;
 
           if (info.page >= res.totalPages) {
             info.noMore = true;
           }
 
-          // apply pfp formatting:
-          info.comments = info.comments.map(c => {
+          info.comments = info.comments.map((c) => {
             if (c.comment_pfp) {
-              let temp = c.comment_pfp.split("/");
-              c.comment_pfp = "app-uploads/pfp/" + temp[temp.length - 1];
+              const temp = c.comment_pfp.split('/');
+              c.comment_pfp =
+                'app-uploads/pfp/' + temp[temp.length - 1];
             }
             return c;
           });
 
           this.cd.detectChanges();
-        }
+        },
+        error: (err) => {
+          console.error('Error loading comments:', err);
+        },
       });
   }
+  onCommentsScroll(post: Post, container: HTMLElement): void {
+    const scrollPosition =
+      container.scrollTop + container.clientHeight;
+    const scrollHeight = container.scrollHeight;
 
+    if (scrollPosition >= scrollHeight - 50) {
+      this.getComments(post);
+    }
+  }
   getLikedByMe() {
-    this.postsService.getLikedPosts().subscribe({
+    // this.mode = 'liked'
+    this.postsService.getLikedPosts(this.LikedPage, this.LikedSize).subscribe({
       next: (res: any) => {
         console.log("liked posts ====>", res);
-        this.posts = res
-        if (this.posts && this.posts.length > 0 && Array.isArray(this.posts)) {
-          this.posts.reverse()
+        // this.posts = res
+        // if (this.posts && this.posts.length > 0 && Array.isArray(this.posts)) {
+        // this.posts.reverse()
+        // }
+        console.log("res in profile", res);
+        this.posts.push(...res.content)
+        this.err = ''
+        this.LikedPage++
+        if (this.LikedPage >= res.totalPages) {
+          this.noMorePosts = true
         }
         this.posts.map((post) => {
           // console.log("post creator image in profile = ", post.post_pfp)
@@ -343,7 +348,7 @@ export class Profile implements OnInit {
           post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1]
           // console.log("post.postFilePath ========+++>", post.postFile);
           post.postFilePath = String(post.postFile).split("/").pop() || ''
-          
+
           const fileStr = String(post.postFile);
           if (fileStr.includes("/images/")) {
             // console.log("the File is an image !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!", String(post.postFile))
@@ -364,7 +369,6 @@ export class Profile implements OnInit {
     this.cd.detectChanges()
 
   }
-
 
   toggleLike(post: Post) {
     this.postsService.toggleLike(post)
@@ -396,20 +400,93 @@ export class Profile implements OnInit {
       }
     );
   }
+  // switchModeToMyPosts() {
+  //   console.log("Mode switched XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX")
+  //   this.mode = 'posts'
+  // }
+  // switchToFollowers() {
+  //   console.log("Mode switched YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYyy")
+  //   this.mode = 'followers'
+  // }
+  // switchToLiked() {
+  //   console.log("Mode switched ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ")
+  //   this.mode = 'liked'
+  // }
+  switchModeToMyPosts() {
+    console.log("Mode switched XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX")
+    if (this.mode === 'posts') return; // Already in this mode
 
+    this.mode = 'posts'
+    this.posts = [] // Reset posts
+    this.myPostsPage = 0 // Reset pagination
+    this.noMorePosts = false // Reset flag
+    this.err = ''
+    this.getMyPosts()
+  }
+
+  switchToFollowers() {
+    console.log("Mode switched YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYyy")
+    if (this.mode === 'followers') return; // Already in this mode
+
+    this.mode = 'followers'
+    this.posts = [] // Reset posts
+    this.page = 0 // Reset pagination
+    this.noMorePosts = false // Reset flag
+    this.err = ''
+    this.getFollowingPosts()
+  }
+
+  switchToLiked() {
+    console.log("Mode switched ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ")
+    if (this.mode === 'liked') return; // Already in this mode
+
+    this.mode = 'liked'
+    this.posts = [] // Reset posts
+    this.LikedPage = 0 // Reset pagination
+    this.noMorePosts = false // Reset flag
+    this.err = ''
+    this.getLikedByMe()
+  }
   shownPostId: number | null = null;
   showComment(postId: number, event?: MouseEvent) {
     if (event) {
       event.stopPropagation();
       event.preventDefault();
     }
+    this.shownPostId =
+      this.shownPostId === postId ? null : postId;
 
-    console.log("this.shownPostId ==> ", this.shownPostId, "postId ==> ", postId);
+    const post = this.posts.find((p) => p.id === postId);
+    if (post && this.shownPostId === postId) {
+      this.getComments(post);
+    }
+  }
+  // infinite scroll des posts
+  @HostListener('window:scroll', [])
+  onWindowScrollMyPosts(): void {
+    const scrollPosition =
+      window.pageYOffset + window.innerHeight;
+    const documentHeight =
+      document.documentElement.scrollHeight;
 
-    this.shownPostId = this.shownPostId === postId ? null : postId;
+    if (
+      scrollPosition >= documentHeight - 400 &&
+      !this.noMorePosts
+    ) {
+      this.LoadMore();
+    }
+  }
+  //Helpers 
 
-    console.log("AFTER SET =====> ", this.shownPostId);
-    this.getComments(this.posts.find(p => p.id === postId)!);
+  LoadMore() {
+    if (this.mode == 'followers') {
+      this.getFollowingPosts()
+    } else if (this.mode == 'liked') {
+      console.log("Mode switched YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYY")
+      this.getLikedByMe()
+    } else {
+      this.getMyPosts()
+    }
   }
 
   dateFormatter(time: string | number | Date): string {
@@ -426,3 +503,4 @@ export class Profile implements OnInit {
     return `${diffInDays} day${diffInDays !== 1 ? 's' : ''} ago`;
   }
 }
+

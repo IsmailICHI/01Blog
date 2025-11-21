@@ -60,14 +60,14 @@ export class Posts {
     });
     return this.http.put<Post>(`${environment.apiUrl}/edit/${id}`, formData, { headers });
   }
-  public getProfilePosts(user: string | null) {
+  public getProfilePosts(user: string | null, page: number, size: number) {
     const token = this.getToken();
     // if (token) {
     const headers = new HttpHeaders({
       'Authorization': `Bearer ${token}`
     });
     // }
-    return this.http.get<Post[]>(`${environment.apiUrl}/posts/profile/${user}`, { headers });
+    return this.http.get<Post[]>(`${environment.apiUrl}/posts/profile/${user}?page=${page}&size=${size}`, { headers });
   }
 
   public getFeedPosts(page: number, size: number) {
@@ -136,12 +136,12 @@ export class Posts {
       });
     }
   }
-  getLikedPosts() {
+  getLikedPosts(page: number, size: number) {
     const token = this.getToken();
     const headers = new HttpHeaders({
       'Authorization': `Bearer ${token}`
     });
-    return this.http.get<Post[]>(`${environment.apiUrl}/posts/Liked`, { headers });
+    return this.http.get<Post[]>(`${environment.apiUrl}/posts/Liked?page=${page}&size=${size}`, { headers });
   }
 }
 

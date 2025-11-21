@@ -35,7 +35,6 @@ export class HomePage {
 
   constructor(@Inject(PLATFORM_ID) private platformId: object,
     public auth: AuthService,
-    // private postsService: Posts,
     private profileService: ProfileService,
     private lougoutEvent: LogoutService,
     private router: Router,
@@ -45,7 +44,6 @@ export class HomePage {
   }
   ngOnInit(): void {
     this.user = this.auth.getUsername() || "";
-    this.cd.detectChanges()
     this.getNotifsByUser()
 
     this.profileService.getClientData(this.user).subscribe({
@@ -60,13 +58,18 @@ export class HomePage {
       }
     });
     this.isAdmin = this.auth.getRole()?.toLowerCase() == 'admin'
+    this.cd.detectChanges()
     console.log("is Admin in home page ??? ", this.isAdmin)
-    // this.getPosts();
   }
   clicked: boolean = false;
   MyProfile() {
     this.router.navigate([`/profile/${this.user}`])
     this.cd.detectChanges()
+  }
+  navigateToFeed() {
+    this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+      this.router.navigate(['/feed']);
+    });
   }
   showNotifs() {
     // Toggle comment section for that post
@@ -75,15 +78,17 @@ export class HomePage {
   }
   // public logoutEvent() {
   logout() {
-    this.lougoutEvent.logout().subscribe(
-      (res: any) => {
+    this.lougoutEvent.logout().subscribe({
+
+      next: (res: any) => {
         console.log("logout valid !!!!!!!!!!!", res.message);
         localStorage.removeItem('token');
         this.router.navigate([""]);
       },
-      (err) => {
+      error: (err) => {
         console.error("something went Wrong ====> ", err)
       }
+    }
     )
   }
   getNotifsByUser() {

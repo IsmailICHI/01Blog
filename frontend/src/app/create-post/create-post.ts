@@ -112,8 +112,9 @@ export class CreatePost implements OnInit {
     const post: Post = this.postForm.value;
     // console.log("---new post with file : ", post)
     if (this.isEditMode) {
-      this.postsService.updatePost(Number(this.edit_postId), post, this.file).subscribe(
-        (editPost: Post) => {
+      this.postsService.updatePost(Number(this.edit_postId), post, this.file).subscribe({
+
+        next: (editPost: Post) => {
           if (!editPost) {
             this.errEmptyPost = 'Failed to create post!';
             return;
@@ -135,14 +136,16 @@ export class CreatePost implements OnInit {
           this.fileType2 = ''
           this.errEmptyPost = '';
         },
-        (err) => {
+        error: (err) => {
           this.errEmptyPost = err.message || 'Something went wrong';
           console.error('Error updating post:', err);
         }
+      }
       )
     } else {
-      this.postsService.createPosts(post, this.file).subscribe(
-        (newPost: Post) => {
+      this.postsService.createPosts(post, this.file).subscribe({
+
+        next: (newPost: Post) => {
           if (!newPost) {
             this.errEmptyPost = 'Failed to create post!';
             return;
@@ -164,10 +167,11 @@ export class CreatePost implements OnInit {
           this.fileType2 = ''
           this.errEmptyPost = '';
         },
-        err => {
+        error: (err) => {
           this.errEmptyPost = err.message || 'Something went wrong';
           console.error('Error creating post:', err);
         }
+      }
       );
     }
   }

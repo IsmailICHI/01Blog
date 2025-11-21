@@ -33,8 +33,8 @@ export class Sidebar implements OnInit {
     this.cd.detectChanges();
   }
   getFriends() {
-    this.frdService.getFollowers(this.auth.getUsername() || '').subscribe(
-      (res: any) => {
+    this.frdService.getFollowers(this.auth.getUsername() || '').subscribe({
+      next: (res: any) => {
         if (!res) {
           console.log('No users found');
           return;
@@ -48,10 +48,11 @@ export class Sidebar implements OnInit {
         })
         console.log('Users are:', this.users);
       },
-      (err) => {
+      error: (err) => {
         this.isLoading = true
         // console.error('Error getting users:', err);
       }
+    }
     );
     this.cd.detectChanges();
   }

@@ -36,8 +36,9 @@ export class Login {
     }
 
     try {
-      this.loginService.login(this.username, this.password).subscribe(
-        (response: any) => {
+      this.loginService.login(this.username, this.password).subscribe({
+
+        next: (response: any) => {
           console.log("✅ Valid response from backend:", response);
 
           // ✅ Only access localStorage if we're in the browser
@@ -48,11 +49,12 @@ export class Login {
           console.log("🔐 Token saved successfully!");
           this.router.navigate(['/feed']);
         },
-        (err) => {
+        error: (err) => {
           // console.error("❌ Login failed:", err);
           this.errorMessage = err.error.message;
           this.cd.detectChanges()
         }
+      }
       );
     } catch (error) {
       // console.error("⚠️ Error while connecting to the server:", error);

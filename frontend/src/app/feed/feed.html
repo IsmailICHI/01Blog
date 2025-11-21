@@ -9,7 +9,7 @@
     <p>{{err}}</p>
 </h1>
 
-<div *ngIf="!err" class="posts">
+<div *ngIf="!err" class="posts" (scroll)="onWindowScroll()">
 
     <div *ngFor="let post of posts " class="post">
         <!-- <p>{{post.id}}</p> -->

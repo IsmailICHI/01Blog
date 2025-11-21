@@ -1,6 +1,7 @@
 package com.example.demo.controllers;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -135,7 +136,9 @@ public class PostController {
 
     @GetMapping("/posts/profile/{user}")
     public ResponseEntity<?> getAllPosts(@RequestHeader("Authorization") String authHeader,
-            @PathVariable(required = false) String user) {
+            @PathVariable(required = false) String user,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size) {
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return ResponseEntity.status(401).body("Missing or invalid Authorization header");
         }
@@ -152,12 +155,12 @@ public class PostController {
             username = jwtService.extractUsername(token);
         }
         // Get posts created by the logged-in user
-        List<Post> myPosts = postService.getPostsByCreator(username);
+        Page<Post> myPosts = postService.getPostsByCreator(username, page, size);
 
         if (myPosts.isEmpty()) {
-            return ResponseEntity.ok(false);
+            return ResponseEntity.status(202).body(new ArrayList<>());
         } else {
-            Collections.reverse(myPosts); // optional: latest first
+            // Collections.reverse(myPosts); // optional: latest first
             return ResponseEntity.ok(myPosts);
         }
     }
@@ -182,7 +185,7 @@ public class PostController {
 
         if (feedPosts == null || feedPosts.isEmpty()) {
             System.out.println("-----------Error getting posts for the FEED !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!");
-            return ResponseEntity.status(202).body(Map.of("message", "No Posts Available Yet."));
+            return ResponseEntity.status(202).body(new ArrayList<>());
         } else {
             // Collections.reverse(feedPosts); // optional: latest first
             return ResponseEntity.ok(feedPosts);
@@ -193,7 +196,7 @@ public class PostController {
     public ResponseEntity<?> getAllPosts() {
         List<Post> posts = postService.getAllPosts();
         if (posts.isEmpty()) {
-            return ResponseEntity.ok(false);
+            return ResponseEntity.status(202).body(Map.of("message", "No posts available for now."));
         } else {
             Collections.reverse(posts);
             return ResponseEntity.ok(posts);
@@ -201,7 +204,9 @@ public class PostController {
     }
 
     @GetMapping("/posts/Liked")
-    public ResponseEntity<?> getLikedPosts(@RequestHeader("Authorization") String authHeader) {
+    public ResponseEntity<?> getLikedPosts(@RequestHeader("Authorization") String authHeader,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size) {
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             System.out.println("-------------------authhead \n" + authHeader);
             return ResponseEntity.status(401).body("Missing or invalid Authorization header");
@@ -213,10 +218,13 @@ public class PostController {
         }
         String username = jwtService.extractUsername(token);
         try {
-            List<Post> postsLiked = postService.getLikePosts(username);
+            Page<Post> postsLiked = postService.getLikePosts(username, page, size);
+            if (postsLiked.isEmpty()) {
+                return ResponseEntity.status(202).body(new ArrayList<>());
+            }
             return ResponseEntity.ok().body(postsLiked);
         } catch (Exception e) {
-            // TODO: handle exception
+            System.out.println("Error getting liked posts.  \n\n ==> " + e);
             return ResponseEntity.status(500).body(Map.of("Error", "Error getting liked posts."));
         }
     }

@@ -55,14 +55,16 @@ export class Register {
       formData.append('file', this.file);
     }
     this.registerService.register(formData).subscribe(
-      (res: any) => {
-        this.response = `Registration Successful: ${res}`;
-        // console.log("res is ==> ", res);
-        this.router.navigate(['/']); // Navigate to the feed page after successful registration
-      },
-      (err) => {
-        this.response = 'Registration failed!';
-        console.error("Error in registration process: ", err);
+      {
+        next: (res: any) => {
+          this.response = `Registration Successful: ${res}`;
+          // console.log("res is ==> ", res);
+          this.router.navigate(['/']); // Navigate to the feed page after successful registration
+        },
+        error: (err) => {
+          this.response = 'Registration failed!';
+          console.error("Error in registration process: ", err);
+        }
       }
     );
   }

@@ -256,6 +256,12 @@ html {
     scroll-behavior: smooth;
 }
 
+.containerComment {
+    max-height: 250px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+}
+
 .comment {
     font-size: 15px;
     margin: 0;

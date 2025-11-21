@@ -39,19 +39,21 @@ export class ReportPost {
       console.log("key == ", this.postId)
     })
     this.reportService.reportPost(this.postId, finalReason).subscribe(
-      (res: any) => {
-        alert("your report has been submitted successfully.")
-        this.submitedReport = res.message;
-        finalReason = ''
-        this.selectedReason = ''
-        this.err = ''
-        this.cd.detectChanges()
-      },
-      (err) => {
-        this.err = err.message
-        finalReason = ''
-        this.selectedReason = ''
-        this.err = ''
+      {
+        next: (res: any) => {
+          alert("your report has been submitted successfully.")
+          this.submitedReport = res.message;
+          finalReason = ''
+          this.selectedReason = ''
+          this.err = ''
+          this.cd.detectChanges()
+        },
+        error: (err) => {
+          this.err = err.message
+          finalReason = ''
+          this.selectedReason = ''
+          this.err = ''
+        }
       }
     )
     finalReason = ''
