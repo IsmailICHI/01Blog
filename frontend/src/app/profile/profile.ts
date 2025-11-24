@@ -51,6 +51,7 @@ export class Profile implements OnInit {
 
   /********** */
   mode: 'posts' | 'liked' | 'followers' = 'posts';
+  // mode = '';
   /********** */
 
   myPostsPage = 0
@@ -137,7 +138,10 @@ export class Profile implements OnInit {
         }
       })
     });
-    this.getMyPosts()
+    if (this.mode == 'posts') {
+      this.getMyPosts()
+      this.cd.detectChanges()
+    }
     // this.getFollowingPosts()
     this.cd.detectChanges();
   }
