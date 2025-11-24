@@ -58,9 +58,10 @@
             </svg>Liked</button>
         }
 
-
-        <h1 *ngIf="err" style="color: rgb(255, 255, 255); top: 100%; left: 40%; position: absolute; z-index: 1000;">
+        @if (err != "") {
+        <h1 style="color: rgb(255, 255, 255); top: 100%; left: 40%; position: absolute; z-index: 1000;">
             {{err}}</h1>
+        }
     </div>
 
     <div *ngIf="!err" class="posts">

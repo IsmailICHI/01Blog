@@ -185,7 +185,7 @@ export class Profile implements OnInit {
           this.cd.detectChanges()
           return;
         }
-        console.log("res in profile", res);
+        // console.log("res in profile", res);
         this.posts.push(...res.content)
         this.err = ''
         this.page++
@@ -230,7 +230,9 @@ export class Profile implements OnInit {
     this.postsService.getProfilePosts(this.userQuery, this.myPostsPage, this.myPostsSize).subscribe(
       (res: any) => {
         console.log("get My posts ", res)
-        if (!res || res.content == 0) {
+        if (!res
+          || (Array.isArray(res) && res.length == 0)
+          || (!res.content || res.content.length == 0)) {
           this.err = "No Posts available.";
           this.cd.detectChanges()
           return;
@@ -261,7 +263,7 @@ export class Profile implements OnInit {
           this.Totalposts = res.totalElements;
         }
         this.isLoading = false
-        this.err = '';
+        // this.err = '';
       },
       err => {
         // console.error("Error getting posts from backend: ", err);
@@ -400,18 +402,6 @@ export class Profile implements OnInit {
       }
     );
   }
-  // switchModeToMyPosts() {
-  //   console.log("Mode switched XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX")
-  //   this.mode = 'posts'
-  // }
-  // switchToFollowers() {
-  //   console.log("Mode switched YYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYyy")
-  //   this.mode = 'followers'
-  // }
-  // switchToLiked() {
-  //   console.log("Mode switched ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ")
-  //   this.mode = 'liked'
-  // }
   switchModeToMyPosts() {
     console.log("Mode switched XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX")
     if (this.mode === 'posts') return; // Already in this mode
