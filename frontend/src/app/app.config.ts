@@ -9,7 +9,7 @@ import { JwtInterceptor } from './interceptor/validitor-interceptor';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideZonelessChangeDetection(),
+    provideZonelessChangeDetection(), // Instead of zone.js
     provideRouter(routes), provideClientHydration(withEventReplay()),
     provideHttpClient(),
     {

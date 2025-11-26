@@ -6,6 +6,7 @@ import {
   ElementRef,
   ViewChild,
   inject,
+  signal,
 } from '@angular/core';
 
 import { HomePage } from '../home-page/home-page';
@@ -71,7 +72,6 @@ export class Feed implements OnInit {
   noMoreComments = false;
 
   shownPostId: number | null = null;
-
   @ViewChild('commentsContainer') commentsContainer!: ElementRef;
 
   constructor(
@@ -99,7 +99,6 @@ export class Feed implements OnInit {
     console.log('is the user admin =============>', this.isAdmin);
 
     this.user = this.auth.getUsername();
-
     // reset pagination
     this.postPage = 0;
     this.noMorePosts = false;
@@ -130,9 +129,11 @@ export class Feed implements OnInit {
   }
 
   reportPost(id: number) {
-    this.router.navigate([`/report/${id}`]);
+    this.router.navigate([`/report/post/${id}`]);
   }
-
+  reportUser(username: string) {
+      this.router.navigate([`/report/user/${username}`]);
+  }
   deletePost(id: number) {
     if (this.isAdmin) {
       this.postsService.deletePostByID(id).subscribe({

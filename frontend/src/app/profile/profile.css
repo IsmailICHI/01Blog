@@ -246,6 +246,22 @@ html {
     border-radius: 50%;
 }
 
+.reportUser {
+    border: none;
+    background-color: transparent;
+    cursor: pointer;
+    color: #ff0000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: large;
+    gap: 10px;
+    font-family: Arial, Helvetica, sans-serif;
+    border: 1px solid white;
+    border-radius: 5px;
+    padding: 7px;
+}
+
 /* 
 .edit {
 } */

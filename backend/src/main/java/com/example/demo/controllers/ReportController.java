@@ -12,10 +12,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.model.Post;
 import com.example.demo.model.Reports;
+import com.example.demo.model.Users;
 import com.example.demo.repository.UserRepository;
 import com.example.demo.security.JwtService;
 import com.example.demo.service.PostService;
@@ -29,7 +31,7 @@ public class ReportController {
 
     private final PostService postService;
     private final JwtService jwtService;
-    // private final UserRepository userRepository;
+    private final UserRepository userRepository;
     private final ReportService reportService;
     // private final JwtAuthFilter jwtAuthFilter;
 
@@ -39,13 +41,13 @@ public class ReportController {
             ReportService reportService) {
         this.postService = postService;
         this.jwtService = jwtService;
-        // this.userRepository = userRepository;
+        this.userRepository = userRepository;
         this.reportService = reportService;
         // this.jwtAuthFilter = jwtAuthFilter;
 
     }
 
-    @PostMapping("/report/{id}")
+    @PostMapping("/report/post/{id}")
     public ResponseEntity<?> reportPost(
             @PathVariable Long id,
             @RequestBody String reason,
@@ -73,6 +75,31 @@ public class ReportController {
         return ResponseEntity.ok(Map.of("message", "Report submitted succefully"));
     }
 
+    @PostMapping("/report/user/{username}")
+    public ResponseEntity<?> reportUser(
+            @PathVariable String username,
+            @RequestBody String reason,
+            @RequestHeader("Authorization") String authHeader) {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            return ResponseEntity.status(401).body(Map.of("message", "Missing or invalid Authorization header"));
+        }
+
+        String token = authHeader.substring(7);
+        if (!jwtService.isTokenValid(token)) {
+            return ResponseEntity.status(401).body(Map.of("message", "Invalid token"));
+        }
+
+        try {
+            String reporter = jwtService.extractUsername(token);
+            Optional<Users> user = userRepository.findByUsername(username);
+            reportService.reportUser(user.get(), reporter, reason);
+
+        } catch (Exception e) {
+            ResponseEntity.status(500).body(Map.of("message", "Error reposting this user."));
+        }
+        return ResponseEntity.ok(Map.of("message", "Report user submitted succefully"));
+    }
+
     @GetMapping("/reports")
     public ResponseEntity<?> reportPost(
             @RequestHeader("Authorization") String authHeader) {
@@ -93,11 +120,15 @@ public class ReportController {
         // return ResponseEntity.status(404).body(Map.of("message", "Post not found"));
         // }
         // reportService.reportPost(postOpt.get(), username, reason);
-        List<Reports> reports = reportService.getAllReposrts();
-        if (reports.isEmpty()) {
+        try {
+            List<Reports> reports = reportService.getAllReposrts();
             return ResponseEntity.ok(reports);
+        } catch (Exception e) {
+            return ResponseEntity.status(500).body(Map.of("message", "Error getting reposrts."));
         }
-        // System.out.println("index 2 :: \n" + reports.get());
-        return ResponseEntity.ok(reports);
+        // if (reports.isEmpty()) {
+        // }
+        // // System.out.println("index 2 :: \n" + reports.get());
+        // return ResponseEntity.ok(reports);
     }
 }

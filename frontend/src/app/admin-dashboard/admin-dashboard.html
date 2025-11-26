@@ -1,32 +1,45 @@
 <app-home-page></app-home-page>
 
-<div class="dashboard">
-  <h1>Admin Dashboard</h1>
 
+
+<div class="dashboard">
+  <div class="activity-bar">
+    <button type="button" class="toggle" (click)="DashboardSection()">
+      Dashboard</button>
+    <button type="button" class="toggle" (click)="UsersSection()">
+      Users
+    </button>
+    <button type="button" class="toggle" (click)="ReportsSection()">
+      Reports</button>
+  </div>
+  @if (mode() == 'dashboard') {
   <div class="stats">
     <div class="card posts">
       <h2>Posts</h2>
       @if (posts) {
-        <p>{{ posts.length }}</p>
+      <p>{{ posts.length }}</p>
       }
     </div>
 
     <div class="card users">
       <h2>Users</h2>
       @if (users) {
-        <p>{{ users.length }}</p>
+      <p>{{ users.length }}</p>
       }
     </div>
 
     <div class="card reports">
       <h2>Reports</h2>
       @if (reports) {
-        <p>{{ reports.length || 0 }}</p>
+      <p>{{ reports.length || 0 }}</p>
       }
     </div>
   </div>
+  }
 
   <!-- USERS SECTION -->
+  @if (mode() == 'users') {
+
   <div class="section">
     <h2>Users</h2>
 
@@ -47,13 +60,9 @@
           <td>{{ user.id }}</td>
 
           <td>
-            <img
-              [src]="user.filepath
+            <img [src]="user.filepath
                 ? 'http://localhost:8080/app-uploads/pfp/' + user.filepath
-                : '/user.png'"
-              alt="Profile Picture"
-              class="Profile-Picture"
-            >
+                : '/user.png'" alt="Profile Picture" class="Profile-Picture">
           </td>
 
           <td>{{ user.username }}</td>
@@ -62,22 +71,20 @@
           <td [id]="user.id">{{ user.status }}</td>
 
           <td>
-            <button
-              class="ban"
-              [id]="user.id"
-              (click)="user.status === 'banned' ? UnbanUsers(user.id) : banUsers(user.id)"
-            >
+            <button class="ban" [id]="user.id"
+              (click)="user.status === 'banned' ? UnbanUsers(user.id) : banUsers(user.id)">
               {{ user.status === 'banned' ? 'Unban' : 'Ban' }}
             </button>
-
-            <button id="delete">Delete</button>
           </td>
         </tr>
       </tbody>
     </table>
   </div>
+  }
 
   <!-- REPORTS SECTION -->
+  @if (mode() == 'reports') {
+
   <div class="section">
     <h2>Reports</h2>
 
@@ -86,7 +93,7 @@
         <tr id="tit">
           <th>ID</th>
           <th>Reason</th>
-          <th>Post ID</th>
+          <th>Reported ID</th>
           <th>Action</th>
         </tr>
       </thead>
@@ -95,19 +102,26 @@
         <tr *ngFor="let report of reports">
           <td>{{ report.id }}</td>
           <td>{{ report.reason }}</td>
+          @if (report.postId) {
           <td>{{ report.postId }}</td>
-
+          } @else {
+          <td>{{ report.reportedUserId }}</td>
+          }
           <td>
-            <button
-              type="button"
-              id="delete"
-              (click)="deletePostByReport(report.postId)"
-            >
-              Delete
+            @if(report.postId) {
+            <button type="button" id="delete" (click)="deletePostByReport(report.postId)">
+              Delete post
             </button>
+            } @else {
+            <button type="button" id="delete" (click)="banUsers(report.reportedUserId)">
+              Ban User
+            </button>
+            }
           </td>
         </tr>
       </tbody>
     </table>
   </div>
+  }
+
 </div>

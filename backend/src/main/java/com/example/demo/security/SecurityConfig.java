@@ -27,16 +27,21 @@ public class SecurityConfig implements WebMvcConfigurer {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/login", "/api/register", "/api/logout",
-                                "/app-uploads/**", "/api/users", "/api/profile/**", "/api/isAdmin")
-                        .permitAll()
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .anyRequest().authenticated())
+                .requestMatchers("/api/login", "/api/register", "/api/logout",
+                        "/app-uploads/**", "/api/users", "/api/profile/**", "/api/isAdmin")
+                .permitAll()
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                .anyRequest().authenticated())
+                .headers(headers -> headers
+                .contentSecurityPolicy(csp -> csp
+                .policyDirectives("default-src 'self'; script-src 'self'")
+                )
+                )
                 .logout(logout -> logout
-                        .logoutUrl("/spring-logout") // avoid conflict with your custom /logout
-                        .logoutSuccessHandler((request, response, authentication) -> {
-                            response.setStatus(HttpServletResponse.SC_OK);
-                        }));
+                .logoutUrl("/spring-logout") // avoid conflict with your custom /logout
+                .logoutSuccessHandler((request, response, authentication) -> {
+                    response.setStatus(HttpServletResponse.SC_OK);
+                }));
         return http.build();
     }
 

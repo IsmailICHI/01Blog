@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, signal } from '@angular/core';
 import { HomePage } from "../home-page/home-page";
 import { NgForm } from '@angular/forms';
 import { CommonModule } from '@angular/common';
@@ -31,6 +31,8 @@ export class AdminDashboard implements OnInit {
   users: User[] = [];
   posts: Post[] = [];
   reports: any[] = [];
+  percent: number = 0;
+  mode = signal<'users' | 'reports' | 'dashboard'>('dashboard');
   constructor(private userService: Users,
     private http: HttpClient,
     private auth: AuthService,
@@ -66,7 +68,7 @@ export class AdminDashboard implements OnInit {
     this.http.get<Post[]>(`${environment.apiUrl}/posts/all`, { headers })
       .subscribe({
         next: (res: Post[]) => {
-          
+
           this.posts = res;
           if (this.posts && Array.isArray(this.posts)) {
             this.posts.reverse()
@@ -92,6 +94,9 @@ export class AdminDashboard implements OnInit {
           console.log("error getting the posts")
         }
       })
+      if (this.posts && this.reports) {
+        this.percent = Math.round((this.reports.length / this.posts.length) * 100);
+      }
   }
   banUsers(id: number) {
     // user.status = 'banned';
@@ -147,11 +152,24 @@ export class AdminDashboard implements OnInit {
     this.cd.detectChanges();
 
   }
-  deleteUser(user: Users) {
-    // this.users = this.users.filter(u => u.username !== user.id);
-    // alert(`${user.username} has been deleted!`);
+  // deleteUser(user: Users) {
+  //   // this.users = this.users.filter(u => u.username !== user.id);
+  //   // alert(`${user.username} has been deleted!`);
+  // }
+  UsersSection() {
+    if (this.mode() == 'users') return;
+    this.mode.set('users')
   }
+  DashboardSection() {
+    if (this.mode() == 'dashboard') return;
 
+    this.mode.set('dashboard')
+
+  }
+  ReportsSection() {
+    if (this.mode() == 'reports') return;
+    this.mode.set('reports')
+  }
   deletePostByReport(id: Number) {
     this.postService.deletePostByID(id).subscribe(
       (res) => {

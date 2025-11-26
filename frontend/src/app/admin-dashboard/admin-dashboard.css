@@ -110,3 +110,78 @@ table div {
     width: 70%;
     justify-self: center;
 }
+
+.activity-bar {
+    /*here is display flex*/
+    display: grid;
+    grid-auto-flow: column;
+    /* grid-auto-columns: auto; */
+    /* align-items: center; */
+    /* position: relative; */
+    /* background-color: white; */
+    /* margin-top: 2%; */
+    justify-self: center;
+    margin-bottom: 2%;
+    height: 50px;
+    width: 100%;
+    /* color: black; */
+    /* padding: 1px; */
+    /* border-radius: 20px; */
+    /* box-shadow: 1px 1px 10px 1px rgb(189, 189, 189); */
+}
+
+.toggle {
+    background-color: #0000001e;
+    color: white;
+    border-bottom: 1px solid blue;
+    border-top: none;
+    border-left: none;
+    /* width: 30%; */
+    /* height: 50px; */
+    font-size: medium;
+    font-weight: 600;
+    border-top-left-radius: 15px;
+    border-top-right-radius: 15px;
+    cursor: pointer;
+    /* flex: 1;
+    background-color: var(--primary);
+    background-color: #3130367c;
+    padding: 1rem;
+    text-align: center; */
+}
+
+.toggle:hover {
+    background-color: rgba(2, 2, 99, 0.63);
+    transition: ease-in-out 0.3s;
+    border-top: 1px solid blue;
+}
+
+/* .stats {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.card {
+    flex: 1;
+    background-color: var(--primary);
+    background-color: #3130367c;
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: center;
+} */
+.chart-container {
+  position: relative;
+  width: 200px;
+  height: 200px;
+}
+
+.chart-label {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: bold;
+  font-size: 1.8rem;
+  color: #333;
+}

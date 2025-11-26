@@ -2,8 +2,16 @@
     /* align-self: center; */
     justify-self: center;
     height: fit-content;
+    padding: 15px;
 }
-
+.profile-pic {
+    border: 1px solid black;
+    width: 70px;
+    justify-self: center;
+    align-self: center;
+    height: 70px;
+    border-radius: 50%;
+}
 form {
     display: flex;
     flex-direction: column;

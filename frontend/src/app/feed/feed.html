@@ -14,25 +14,31 @@
     <div *ngFor="let post of posts " class="post">
         <!-- <p>{{post.id}}</p> -->
         <div [id]="post.id">
-
             <div class="creator">
-
                 <picture>
                     <!-- <img src="/user.png" alt="creator"> -->
                     <img [src]="'http://localhost:8080/' + post.post_pfp" alt="Profile Picture" class="profile-pic">
                 </picture>
                 <h4>{{post.creator}}</h4>
+                @if (post.creator != user) {
+                <button title="report user" class="editing" id="report" (click)="reportUser(post.creator)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
+                        <path fill="red"
+                            d="M12 17q.425 0 .713-.288T13 16q0-.425-.288-.713T12 15q-.425 0-.713.288T11 16q0 .425.288.713T12 17Zm-1-4h2V7h-2v6Zm-2.75 8L3 15.75v-7.5L8.25 3h7.5L21 8.25v7.5L15.75 21h-7.5Z" />
+                    </svg>
+                </button>
+                }
                 <p style="font-size: 11px;">{{dateFormatter(post.date)}}</p>
                 <div class="edit">
                     @if (isAdmin) {
-                    <button class="editing" id="deletePost" (click)="deletePost(post.id)">
+                    <button title="delete post" class="editing" id="deletePost" (click)="deletePost(post.id)">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256">
                             <path fill="white"
                                 d="M216 48h-40v-8a24 24 0 0 0-24-24h-48a24 24 0 0 0-24 24v8H40a8 8 0 0 0 0 16h8v144a16 16 0 0 0 16 16h128a16 16 0 0 0 16-16V64h8a8 8 0 0 0 0-16ZM96 40a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v8H96Zm96 168H64V64h128Zm-80-104v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0Zm48 0v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0Z" />
                         </svg>
                     </button>
                     }
-                    <button class="editing" id="report" (click)="reportPost(post.id)">
+                    <button title="report post" class="editing" id="report" (click)="reportPost(post.id)">
                         <svg class="editing" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
                             viewBox="0 0 24 24">
                             <path fill="white" fill-rule="evenodd"
@@ -40,6 +46,7 @@
                                 clip-rule="evenodd" />
                         </svg>
                     </button>
+
                 </div>
             </div>
             <h2 class="title" (click)="postData(post.id)">
@@ -93,7 +100,7 @@
                         (click)="showComment(post.id, $event); $event.stopPropagation(); $event.preventDefault();"
                         class="publish-comment">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16">
-                            <path fill="green" fill-rule="evenodd"
+                            <path fill="blue" fill-rule="evenodd"
                                 d="M2 0a2 2 0 0 0-2 2v10.06l1.28-1.28l1.53-1.53H4V11a2 2 0 0 0 2 2h7l1.5 1.5L16 16V6a2 2 0 0 0-2-2h-2V2a2 2 0 0 0-2-2H2Zm8.5 4V2a.5.5 0 0 0-.5-.5H2a.5.5 0 0 0-.5.5v6.44l.47-.47l.22-.22H4V6a2 2 0 0 1 2-2h4.5Zm3.56 7.94l.44.439V6a.5.5 0 0 0-.5-.5H6a.5.5 0 0 0-.5.5v5a.5.5 0 0 0 .5.5h7.621l.44.44Z"
                                 clip-rule="evenodd" />
                         </svg>

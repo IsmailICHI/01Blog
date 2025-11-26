@@ -1,33 +1,35 @@
 <app-home-page></app-home-page>
 
-<!-- <body> -->
-@if (userNotFound) {
+@if (userNotFound()) {
 <div>
     <div class="userNotFound">
-        <h1>User Not found "{{userQuery}}"</h1>
+        <h1>User Not found "{{userQuery()}}"</h1>
     </div>
 </div>
 } @else {
 <div class="profile">
     <div class="profile-container">
         <picture class="profile-tag">
-            <img [src]="filepath ? 'http://localhost:8080/' + filepath : '/user.png'" alt="Profile Picture"
+            <img [src]="filepath() ? 'http://localhost:8080/' + filepath() : '/user.png'" alt="Profile Picture"
                 class="profile-pic">
-            <h1>{{ username }}</h1>
+            <h1>{{ username() }}</h1>
         </picture>
         <div>
+            @if (!myProfile()) {
+            <button title="Report user" class="reportUser" id="report" (click)="reportUser(username())">
+                report
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
+                    <path fill="red"
+                        d="M12 17q.425 0 .713-.288T13 16q0-.425-.288-.713T12 15q-.425 0-.713.288T11 16q0 .425.288.713T12 17Zm-1-4h2V7h-2v6Zm-2.75 8L3 15.75v-7.5L8.25 3h7.5L21 8.25v7.5L15.75 21h-7.5Z" />
+                </svg>
+            </button>
+            }
             <div class="profile-data">
-                <p>@{{username}}</p>
-                <!-- <button class="sub">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 1024 1024">
-                        <path fill="white"
-                            d="M64.064 894.688c0-25.44 19.091-33.405 26.723-36.94l281.04-132.625c20.144-9.248 34.048-28.32 36.752-50.32c2.72-22-6.16-43.84-23.456-57.712c-66.48-53.376-97.456-170.688-97.456-233.185V224.002c0-66.864 116.4-159.856 224.128-159.856c108.672 0 223.92 91.536 223.92 159.856v159.92c0 61.552-25.6 179.312-94.256 233.359a63.99 63.99 0 0 0-23.968 57.809c2.624 22.16 16.592 41.312 36.848 50.623l95.92 45.504l15.808-63.872l-85.008-39.776c88.656-69.776 118.656-206.832 118.656-283.648V224C799.715 118.08 653.09.146 511.795.146C370.483.146 223.665 118.082 223.665 224v159.92c0 69.872 31.888 211.248 121.393 283.088L64.018 799.633S.066 828.129.066 863.6v96.032c0 35.344 28.64 63.968 63.95 63.968h703.92v-64l-703.871.032v-64.944zm927.875-62.813h-96v-96c0-17.68-14.336-32-32-32s-32 14.32-32 32v96h-96c-17.664 0-32 14.32-32 32c0 17.664 14.336 32 32 32h96v96c0 17.664 14.336 32 32 32s32-14.336 32-32v-96h96c17.664 0 32-14.336 32-32c0-17.68-14.32-32-32-32z" />
-                    </svg>
-                </button> -->
-                <h4> {{followers}} <span>Followers</span></h4>
-                <h4> {{following}} <span>Following</span></h4>
-                <h4> {{Totalposts}} <span>Posts</span></h4>
-                <p>this the bio is gonna be here soon @{{username}}.</p>
+                <p>@{{username()}}</p>
+                <h4> {{followers()}} <span>Followers</span></h4>
+                <h4> {{following()}} <span>Following</span></h4>
+                <h4> {{totalPosts()}} <span>Posts</span></h4>
+                <p>this the bio is gonna be here soon @{{username()}}.</p>
             </div>
         </div>
     </div>
@@ -38,8 +40,8 @@
                     <circle cx="12" cy="6" r="4" />
                     <path d="M20 17.5c0 2.485 0 4.5-8 4.5s-8-2.015-8-4.5S7.582 13 12 13s8 2.015 8 4.5Z" />
                 </g>
-            </svg>{{myProfile ? 'My Posts' : 'Posts'}}</button>
-        @if (myProfile) {
+            </svg>{{myProfile() ? 'My Posts' : 'Posts'}}</button>
+        @if (myProfile()) {
         <button type="button" class="toggle" (click)="switchToFollowers()">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
                 <g fill="none" stroke="currentColor" stroke-width="1.5">
@@ -58,40 +60,47 @@
             </svg>Liked</button>
         }
 
-        @if (err != "") {
+        @if (err() !== "") {
         <h1 style="color: rgb(255, 255, 255); top: 100%; left: 40%; position: absolute; z-index: 1000;">
-            {{err}}</h1>
+            {{err()}}</h1>
         }
     </div>
 
-    <div *ngIf="!err" class="posts">
-        <div *ngFor="let post of posts " class="post" [id]="post.id">
+    <div *ngIf="!err()" class="posts">
+        <div *ngFor="let post of posts()" class="post" [id]="post.id">
             <div class="creator">
                 <picture>
                     <img [src]="post.post_pfp ? 'http://localhost:8080/' + post.post_pfp : '/user.png'"
                         alt="Profile Picture">
                 </picture>
                 <h4>{{post.creator}}</h4>
+                @if (!myProfile()) {
+                <button class="editing" id="report" (click)="reportUser(post.creator)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
+                        <path fill="blue"
+                            d="M12 17q.425 0 .713-.288T13 16q0-.425-.288-.713T12 15q-.425 0-.713.288T11 16q0 .425.288.713T12 17Zm-1-4h2V7h-2v6Zm-2.75 8L3 15.75v-7.5L8.25 3h7.5L21 8.25v7.5L15.75 21h-7.5Z" />
+                    </svg>
+                </button>
+                }
                 <div class="edit">
-                    @if (canDelete || isAdmin) {
-                    <button class="editing" (click)="deletePost(post.id)">
+                    @if (canDelete() || isAdmin()) {
+                    <button title="Delete post" class="editing" (click)="deletePost(post.id)">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 256 256">
                             <path fill="white"
                                 d="M216 48h-40v-8a24 24 0 0 0-24-24h-48a24 24 0 0 0-24 24v8H40a8 8 0 0 0 0 16h8v144a16 16 0 0 0 16 16h128a16 16 0 0 0 16-16V64h8a8 8 0 0 0 0-16ZM96 40a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v8H96Zm96 168H64V64h128Zm-80-104v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0Zm48 0v64a8 8 0 0 1-16 0v-64a8 8 0 0 1 16 0Z" />
                         </svg>
                     </button>
                     }
-                    @if (canEdit) {
-
-                    <button class="editing" id="editPost" (click)="editPost(post.id)">
+                    @if (canEdit()) {
+                    <button title="Edit post" class="editing" id="editPost" (click)="editPost(post.id)">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
                             <path fill="blue"
                                 d="M21 12a1 1 0 0 0-1 1v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h6a1 1 0 0 0 0-2H5a3 3 0 0 0-3 3v14a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-6a1 1 0 0 0-1-1Zm-15 .76V17a1 1 0 0 0 1 1h4.24a1 1 0 0 0 .71-.29l6.92-6.93L21.71 8a1 1 0 0 0 0-1.42l-4.24-4.29a1 1 0 0 0-1.42 0l-2.82 2.83l-6.94 6.93a1 1 0 0 0-.29.71Zm10.76-8.35l2.83 2.83l-1.42 1.42l-2.83-2.83ZM8 13.17l5.93-5.93l2.83 2.83L10.83 16H8Z" />
                         </svg>
                     </button>
                     }
-                    @if(canReport) {
-                    <button class="editing" id="report" (click)="reportPost(post.id)">
+                    @if(canReport()) {
+                    <button title="Report post" class="editing" id="report" (click)="reportPost(post.id)">
                         <svg class="editing" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
                             viewBox="0 0 24 24">
                             <path fill="white" fill-rule="evenodd"
@@ -126,17 +135,16 @@
                 {{post.likes}}
             </button>
             <form class="createComment" [formGroup]="commentForm" (ngSubmit)="submitComment(post.id)">
-                <img [src]="filepath ? 'http://localhost:8080/' + filepath : '/user.png'" alt="Profile Picture"
+                <img [src]="filepath() ? 'http://localhost:8080/' + filepath() : '/user.png'" alt="Profile Picture"
                     class="commentator">
                 <input type="text" name="content" formControlName="content" class="comment-content"
                     placeholder="Add a Comment..">
-                <!-- <p *ngIf="errEmptyCom" style="color: red;">{{errEmptyCom}}</p> -->
                 <div style="display:flex; align-items: center;">
-                    <button type="button"
+                    <button type="button" title="show comments"
                         (click)="showComment(post.id); $event.stopPropagation(); $event.preventDefault();"
                         class="publish-comment">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16">
-                            <path fill="green" fill-rule="evenodd"
+                            <path fill="blue" fill-rule="evenodd"
                                 d="M2 0a2 2 0 0 0-2 2v10.06l1.28-1.28l1.53-1.53H4V11a2 2 0 0 0 2 2h7l1.5 1.5L16 16V6a2 2 0 0 0-2-2h-2V2a2 2 0 0 0-2-2H2Zm8.5 4V2a.5.5 0 0 0-.5-.5H2a.5.5 0 0 0-.5.5v6.44l.47-.47l.22-.22H4V6a2 2 0 0 1 2-2h4.5Zm3.56 7.94l.44.439V6a.5.5 0 0 0-.5-.5H6a.5.5 0 0 0-.5.5v5a.5.5 0 0 0 .5.5h7.621l.44.44Z"
                                 clip-rule="evenodd" />
                         </svg>
@@ -147,15 +155,14 @@
                 </div>
             </form>
 
-            <div *ngIf="shownPostId == post.id " class="containerComment" #commentsContainer
+            <div *ngIf="shownPostId() === post.id" class="containerComment" #commentsContainer
                 (scroll)="onCommentsScroll(post, commentsContainer)">
-                <div *ngFor="let c of commentsMap[post.id]?.comments " class="comment">
+                <div *ngFor="let c of commentsMap()[post.id]?.comments" class="comment">
                     <div class="content-inside">
                         <div class="comment-creator">
                             <picture>
                                 <img [src]="c.comment_pfp ? 'http://localhost:8080/' + c.comment_pfp : '/user.png'"
                                     alt="Profile Picture">
-                                <!-- <img src="/user.png" alt="creator"> -->
                             </picture>
                             <h4>{{c.creator}}</h4>
                             <p>{{dateFormatter(c.date)}}</p>
@@ -174,4 +181,3 @@
     </div>
 </div>
 }
-<!-- </body> -->

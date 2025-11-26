@@ -1,6 +1,7 @@
 package com.example.demo.controllers;
 
 import java.io.IOException;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,6 +56,7 @@ public class AuthController {
         user.setPassword(password);
         user.setRole("user");
         user.setStatus("active");
+        // user.setCreatd_at("zbi");
         try {
             Users newUser = userService.register(user, profilePicture);
             return ResponseEntity.ok(Map.of("user", newUser));

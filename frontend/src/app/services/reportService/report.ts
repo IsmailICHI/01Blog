@@ -27,7 +27,16 @@ export class Report {
       'Authorization': `Bearer ${token}`
     });
 
-    return this.http.post(`${environment.apiUrl}/report/${id}`, reason, { headers });
+    return this.http.post(`${environment.apiUrl}/report/post/${id}`, reason, { headers });
+  }
+
+  public reportUser(id: string | undefined, reason: string) {
+    const token = this.getToken();
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+
+    return this.http.post(`${environment.apiUrl}/report/user/${id}`, reason, { headers });
   }
   public getReports() {
     const token = this.getToken();

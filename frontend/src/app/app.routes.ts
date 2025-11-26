@@ -10,10 +10,9 @@ import { authGuard } from './guards/auth/auth-guard';
 import { PostDetailsComponent } from './post-details/post-details';
 import { CreatePost } from './create-post/create-post';
 import { AdminDashboard } from './admin-dashboard/admin-dashboard';
-import { adminGuardGuard } from './guards/admin/admin-guard-guard';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { JwtInterceptor } from "./interceptor/validitor-interceptor";
-import { ReportPost } from './report-post/report-post';
+import { ReportComponent } from './report-post/report-post';
 import { FriendsComponent } from './friends/friends';
 import { loginGuardGuard } from './guards/redirection/login-guard-guard';
 import { NotFound } from './not-found/not-found';
@@ -25,7 +24,8 @@ export const routes: Routes = [
     { path: 'profile/:username', component: Profile, canActivate: [authGuard] },
     { path: 'feed', component: Feed, canActivate: [authGuard] },
     { path: 'post/:id', component: PostDetailsComponent, },
-    { path: 'report/:id', component: ReportPost, },
+    { path: 'report/post/:id', component: ReportComponent, },
+    { path: 'report/user/:username', component: ReportComponent, },
     { path: 'create', component: CreatePost, },
     { path: 'edit/:id', component: CreatePost, },
     { path: 'admin', component: AdminDashboard, },

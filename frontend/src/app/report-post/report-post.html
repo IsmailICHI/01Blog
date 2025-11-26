@@ -1,6 +1,26 @@
+@if (userNotFound()) {
+<div>
+    <div class="userNotFound">
+        <h1>User Not found "{{userQuery()}}"</h1>
+    </div>
+</div>
+} @else {
+
+
+@if (!isUserReport() ){
 <app-post-details></app-post-details>
+}
 <div class="reportContainer">
+    <div>
+        <img [src]="filepath() ? 'http://localhost:8080/' + filepath() : '/user.png'" alt="Profile Picture"
+            class="profile-pic">
+    </div>
     <h1>Report</h1>
+    @if (isUserReport()) {
+    <h2>
+        Why do you wanna report {{ userReported }} ?
+    </h2>
+    }
     <p>Please select a reason:</p>
 
     <!-- (ngSubmit) triggers a function in TS -->
@@ -24,8 +44,9 @@
         <p style="color: rgb(1, 219, 1);"> {{submitedReport}}</p>
         }
         @if (err) {
-            <p style="color: rgb(219, 1, 1);">{{err}}</p>
+        <p style="color: rgb(219, 1, 1);">{{err}}</p>
         }
         <button id="reportButton" type="submit">Report</button>
     </form>
 </div>
+}

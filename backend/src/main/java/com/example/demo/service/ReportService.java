@@ -7,10 +7,12 @@ import org.springframework.stereotype.Service;
 
 import com.example.demo.model.Post;
 import com.example.demo.model.Reports;
+import com.example.demo.model.Users;
 import com.example.demo.repository.ReportRepository;
 
 @Service
 public class ReportService {
+
     private final ReportRepository postReportRepository;
 
     public ReportService(ReportRepository postReportRepository) {
@@ -19,7 +21,26 @@ public class ReportService {
 
     // Save a report
     public Reports reportPost(Post post, String reporterUsername, String reason) {
-        Reports report = new Reports(null, post, reporterUsername, reason, LocalDateTime.now());
+        Reports report = new Reports(
+                null,
+                post,
+                null, // no user
+                reporterUsername,
+                reason,
+                LocalDateTime.now()
+        );
+        return postReportRepository.save(report);
+    }
+
+    public Reports reportUser(Users reportedUser, String reporterUsername, String reason) {
+        Reports report = new Reports(
+                null,
+                null, // no post
+                reportedUser,
+                reporterUsername,
+                reason,
+                LocalDateTime.now()
+        );
         return postReportRepository.save(report);
     }
 

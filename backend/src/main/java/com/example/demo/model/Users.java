@@ -1,10 +1,15 @@
 package com.example.demo.model;
 
+import java.time.Instant;
+
+import org.hibernate.annotations.CreationTimestamp;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import lombok.AllArgsConstructor;
@@ -36,6 +41,10 @@ public class Users {
 
     @Column(name = "status", nullable = false)
     private String status;
+    @Column(nullable = false)
+    @CreationTimestamp
+    private Instant creatd_at;
+
     // Constructors
     public Users() {
     }
