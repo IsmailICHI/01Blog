@@ -7,6 +7,7 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -56,10 +57,7 @@ public class UserService {
                 Files.createDirectories(uploadPath);
             } else {
                 Path filePath = uploadPath.resolve(fileName);
-                // System.out.println("file path " + filePath);
                 profilePicture.transferTo(filePath.toFile());
-                // System.out.println("File exists after save? " + Files.exists(filePath));
-                // Save the path in the user entity
                 user.setFile(filePath.toString());
             }
         } else {
@@ -69,13 +67,28 @@ public class UserService {
         return userRepository.save(user);
     }
 
-    public Optional<Users> login(String username, String password) {
-        Optional<Users> user = userRepository.findByUsernameAndPassword(username, password);
-        if (user.get().getStatus().equals("active")) {
-            return userRepository.findByUsernameAndPassword(username, password);
-        } else {
-            return null;
+    public Optional<Users> login(String username, String rawPassword) {
+        Optional<Users> userOpt = userRepository.findByUsername(username);
+
+        // If user does not exist → return empty
+        if (userOpt.isEmpty()) {
+            return Optional.empty();
         }
-        // return userRepository.findByUsernameAndPassword(username, password);
+
+        Users user = userOpt.get();
+
+        // Check user status
+        if (!user.getStatus().equalsIgnoreCase("active")) {
+            return Optional.empty();
+        }
+
+        // Validate password using BCrypt
+        boolean isMatch = new BCryptPasswordEncoder().matches(rawPassword, user.getPassword());
+
+        if (!isMatch) {
+            return Optional.empty();
+        }
+
+        return Optional.of(user);
     }
 }

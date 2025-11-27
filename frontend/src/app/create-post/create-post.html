@@ -2,13 +2,13 @@
 <form class="create-post" [formGroup]="postForm" (ngSubmit)="submitPost()">
     @if (isEditMode) {
     <div class="publisher">
-        <img [src]="pfp ? 'http://localhost:8080/' + pfp : '/user.png'" alt="Profile Picture" class="profile-pic">
+        <img [src]="(pfp && pfp != '') ? 'http://localhost:8080/' + pfp : './user.png'" alt="Profile Picture" class="profile-pic">
         <input type="text" placeholder="Title" name="title" formControlName="title" class="post-title">
     </div>
     <textarea formControlName="content" type="text" placeholder="What are you thinking about?"></textarea>
     } @else {
     <div class="publisher">
-        <img [src]="pfp ? 'http://localhost:8080/' + pfp : '/user.png'" alt="Profile Picture" class="profile-pic">
+        <img [src]="(pfp && pfp != '') ? 'http://localhost:8080/' + pfp : './user.png'" alt="Profile Picture" class="profile-pic">
         <input type="text" placeholder="Title" name="title" formControlName="title" class="post-title">
     </div>
     <textarea formControlName="content" type="text" placeholder="What are you thinking about?"></textarea>

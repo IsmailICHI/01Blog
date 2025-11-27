@@ -10,7 +10,7 @@
 <div class="profile">
     <div class="profile-container">
         <picture class="profile-tag">
-            <img [src]="filepath() ? 'http://localhost:8080/' + filepath() : '/user.png'" alt="Profile Picture"
+            <img [src]="(filepath() && filepath() != '') ? 'http://localhost:8080/' + filepath() : './user.png'" alt="Profile Picture"
                 class="profile-pic">
             <h1>{{ username() }}</h1>
         </picture>
@@ -70,7 +70,7 @@
         <div *ngFor="let post of posts()" class="post" [id]="post.id">
             <div class="creator">
                 <picture>
-                    <img [src]="post.post_pfp ? 'http://localhost:8080/' + post.post_pfp : '/user.png'"
+                    <img [src]="(post.post_pfp && post.post_pfp != '') ? 'http://localhost:8080/' + post.post_pfp : './user.png'"
                         alt="Profile Picture">
                 </picture>
                 <h4>{{post.creator}}</h4>
@@ -135,7 +135,7 @@
                 {{post.likes}}
             </button>
             <form class="createComment" [formGroup]="commentForm" (ngSubmit)="submitComment(post.id)">
-                <img [src]="filepath() ? 'http://localhost:8080/' + filepath() : '/user.png'" alt="Profile Picture"
+                <img [src]="filepath() ? 'http://localhost:8080/' + filepath() : './user.png'" alt="Profile Picture"
                     class="commentator">
                 <input type="text" name="content" formControlName="content" class="comment-content"
                     placeholder="Add a Comment..">
@@ -161,7 +161,7 @@
                     <div class="content-inside">
                         <div class="comment-creator">
                             <picture>
-                                <img [src]="c.comment_pfp ? 'http://localhost:8080/' + c.comment_pfp : '/user.png'"
+                                <img [src]="(c.comment_pfp && c.comment_pfp != '') ? 'http://localhost:8080/' + c.comment_pfp : './user.png'"
                                     alt="Profile Picture">
                             </picture>
                             <h4>{{c.creator}}</h4>

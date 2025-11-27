@@ -31,7 +31,7 @@ public class Users {
     private Long id;
     @Email
     private String email;
-    @Column(length = 8)
+    @Column()
     private String password;
     @Column(name = "username", nullable = false, unique = true)
     private String username;

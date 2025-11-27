@@ -12,6 +12,7 @@
 /* 👥 Friends Grid Container */
 .friendsContainer {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     padding: 12px;
     /* max-width: max-content; */

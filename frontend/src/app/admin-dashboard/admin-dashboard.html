@@ -60,9 +60,9 @@
           <td>{{ user.id }}</td>
 
           <td>
-            <img [src]="user.filepath
+            <img [src]="(user.filepath && user.filepath != '')
                 ? 'http://localhost:8080/app-uploads/pfp/' + user.filepath
-                : '/user.png'" alt="Profile Picture" class="Profile-Picture">
+                : './user.png'" alt="Profile Picture" class="Profile-Picture">
           </td>
 
           <td>{{ user.username }}</td>

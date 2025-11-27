@@ -1,23 +1,19 @@
 <app-home-page></app-home-page>
-<!-- <div> -->
 
-<!-- <div class="content"> -->
-<!-- <h1 *ngIf="err" style="color: red; top: 40%; left: 40%; position: absolute;">{{err}}</h1> -->
-
-<!-- <div *ngIf="posts.length != 0 "> -->
-<h1 *ngIf="err" style="color: rgb(255, 255, 255); top: 40%; left: 40%; position: absolute;">
+@if (err != '') {
+<h1 style="color: rgb(255, 255, 255); top: 40%; left: 40%; position: absolute;">
     <p>{{err}}</p>
 </h1>
+} @else {
 
-<div *ngIf="!err" class="posts" (scroll)="onWindowScroll()">
+<div class="posts" (scroll)="onWindowScroll()">
 
-    <div *ngFor="let post of posts " class="post">
-        <!-- <p>{{post.id}}</p> -->
+    <div *ngFor="let post of posts() " class="post">
         <div [id]="post.id">
             <div class="creator">
                 <picture>
-                    <!-- <img src="/user.png" alt="creator"> -->
-                    <img [src]="'http://localhost:8080/' + post.post_pfp" alt="Profile Picture" class="profile-pic">
+                    <img [src]="post.post_pfp ? 'http://localhost:8080/' + post.post_pfp : './user.png'"
+                        alt="Profile Picture" class="profile-pic">
                 </picture>
                 <h4>{{post.creator}}</h4>
                 @if (post.creator != user) {
@@ -84,11 +80,10 @@
             </button>
 
             <form class="createComment" [formGroup]="commentForm" (ngSubmit)="submitComment(post.id)">
-                <img [src]="pfp ? 'http://localhost:8080/' + pfp : '/user.png'" alt="Profile Picture"
+                <img [src]="(pfp && pfp != '') ? 'http://localhost:8080/' + pfp : '/user.png'" alt="Profile Picture"
                     class="commentator">
                 <input type="text" name="content" formControlName="content" class="comment-content"
                     placeholder="Add a Comment.." required>
-                <!-- <p *ngIf="errEmptyCom" style="color: red;">{{errEmptyCom}}</p> -->
                 <button class="publish-comment" type="submit">
                     <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24">
                         <path fill="currentColor"
@@ -117,7 +112,7 @@
                     <div class="content-inside">
                         <div class="comment-creator">
                             <picture>
-                                <img [src]="c.comment_pfp ? 'http://localhost:8080/' + c.comment_pfp : '/user.png'"
+                                <img [src]="(c.comment_pfp && c.comment_pfp != '') ? 'http://localhost:8080/' + c.comment_pfp : './user.png'"
                                     alt="Profile Picture">
                                 <!-- <img src="/user.png" alt="creator"> -->
                             </picture>
@@ -137,9 +132,6 @@
         </div>
     </div>
 </div>
+}
 
-<!-- </div> -->
-
-<!-- </div> -->
 <app-sidebar></app-sidebar>
-<!-- </div> -->

@@ -31,7 +31,7 @@ import { AuthService } from '../services/authService/auth-service';
   styleUrl: './feed.css',
 })
 export class Feed implements OnInit {
-  posts: Post[] = [];
+  posts = signal<any[]>([]);
   commentsMap: {
     [postId: number]: {
       comments: Comment[];
@@ -64,7 +64,7 @@ export class Feed implements OnInit {
   fb = inject(FormBuilder);
 
   // pagination
-  postPage = 0;
+  postPage = 1;
   commentPage = 0;
   postSize = 10;
   commentSize = 5;
@@ -102,7 +102,7 @@ export class Feed implements OnInit {
     // reset pagination
     this.postPage = 0;
     this.noMorePosts = false;
-    this.posts = [];
+    this.posts.set([]);
     this.err = '';
 
     this.getPosts();
@@ -132,13 +132,13 @@ export class Feed implements OnInit {
     this.router.navigate([`/report/post/${id}`]);
   }
   reportUser(username: string) {
-      this.router.navigate([`/report/user/${username}`]);
+    this.router.navigate([`/report/user/${username}`]);
   }
   deletePost(id: number) {
     if (this.isAdmin) {
       this.postsService.deletePostByID(id).subscribe({
         next: () => {
-          this.posts = this.posts.filter((p) => p.id !== id);
+          this.posts.set(this.posts().filter((p) => p.id !== id));
           this.cd.detectChanges();
         },
         error: (err) => {
@@ -157,26 +157,28 @@ export class Feed implements OnInit {
     this.postsService.getFeedPosts(this.postPage, this.postSize).subscribe({
       next: (res: any) => {
         console.log('posts res ===========+++>', res);
-
+        if (res) {
+          this.err = ''
+        }
         const pageContent: Post[] = Array.isArray(res?.content)
           ? res.content
           : [];
 
         if (pageContent.length === 0 && this.postPage === 0) {
           this.err = 'No Posts available.';
-          this.posts = [];
+          this.posts.set([]);
           this.commentsMap = {};
           this.isLoading = false;
           this.cd.detectChanges();
           return;
         }
 
-        this.err = '';
+        // this.err = '';
 
         if (this.postPage === 0) {
-          this.posts = [...pageContent];
+          this.posts.set([...pageContent]);
         } else {
-          this.posts = [...this.posts, ...pageContent];
+          this.posts.set([...this.posts(), ...pageContent]);
         }
 
         this.postPage++;
@@ -184,10 +186,10 @@ export class Feed implements OnInit {
           this.noMorePosts = true;
         }
 
-        this.posts = this.posts.map((post) => {
+        this.posts.set(this.posts().map((post) => {
           this.canEdit = this.user === post.creator;
 
-          if (post.post_pfp) {
+          if (post.post_pfp || post.post_pfp != "") {
             const temp = post.post_pfp.split('/');
             post.post_pfp =
               'app-uploads/pfp/' + temp[temp.length - 1];
@@ -206,16 +208,18 @@ export class Feed implements OnInit {
           }
 
           return post;
-        });
+        }));
 
         console.log('posts used in template => ', this.posts);
         this.isLoading = false;
+        this.err = ''
         this.cd.detectChanges();
       },
 
       error: (err) => {
         this.isLoading = false;
         this.err = err.message;
+        console.log("ERRRRRRRRRRRRRRRRRO ==< ", this.err)
         this.cd.detectChanges();
       },
     });
@@ -286,7 +290,7 @@ export class Feed implements OnInit {
             newPost.fileType = 'unknown';
           }
 
-          this.posts.unshift(newPost);
+          this.posts().unshift(newPost);
           this.postForm.reset();
           this.fileUrl = '';
           this.fileType2 = '';
@@ -330,7 +334,7 @@ export class Feed implements OnInit {
 
         newComment.comment_pfp = this.pfp;
 
-        if (newComment.comment_pfp) {
+        if (newComment.comment_pfp && newComment.comment_pfp != '') {
           const temp = newComment.comment_pfp.split('/');
           newComment.comment_pfp =
             'app-uploads/pfp/' + temp[temp.length - 1];
@@ -379,7 +383,7 @@ export class Feed implements OnInit {
           }
 
           info.comments = info.comments.map((c) => {
-            if (c.comment_pfp) {
+            if (c.comment_pfp || c.comment_pfp != "") {
               const temp = c.comment_pfp.split('/');
               c.comment_pfp =
                 'app-uploads/pfp/' + temp[temp.length - 1];
@@ -405,7 +409,7 @@ export class Feed implements OnInit {
       this.shownPostId === postId ? null : postId;
 
 
-    const post = this.posts.find((p) => p.id === postId);
+    const post = this.posts().find((p) => p.id === postId);
     if (post && this.shownPostId === postId) {
       this.getComments(post);
     }

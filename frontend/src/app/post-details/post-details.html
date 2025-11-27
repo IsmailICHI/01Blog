@@ -54,8 +54,8 @@
     <div class="content-inside">
         <div class="comment-creator">
             <picture>
-                <img [src]="comment.comment_pfp ? 'http://localhost:8080/app-uploads/pfp/' + comment.comment_pfp.split('/').pop()
-                    : '/user.png'" alt=" comment Picture">
+                <img [src]="(comment.comment_pfp && comment.comment_pfp != '') ? 'http://localhost:8080/app-uploads/pfp/' + comment.comment_pfp.split('/').pop()
+                    : './user.png'" alt=" comment Picture">
             </picture>
             <h4>{{comment.creator}}</h4>
             <p>{{dateFormatter(comment.date)}}</p>

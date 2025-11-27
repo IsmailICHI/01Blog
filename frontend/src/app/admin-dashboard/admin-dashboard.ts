@@ -50,7 +50,9 @@ export class AdminDashboard implements OnInit {
         this.users = res
         this.users.map((user) => {
           // this.userBanned = user.status
-          user.filepath = user.filepath.split("/").pop() || ''
+          if (user.filepath && user.filepath != "") {
+            user.filepath = user.filepath.split("/").pop() || ''
+          }
         })
         this.cd.detectChanges()
         console.log("res for users : ", res)
@@ -94,9 +96,9 @@ export class AdminDashboard implements OnInit {
           console.log("error getting the posts")
         }
       })
-      if (this.posts && this.reports) {
-        this.percent = Math.round((this.reports.length / this.posts.length) * 100);
-      }
+    if (this.posts && this.reports) {
+      this.percent = Math.round((this.reports.length / this.posts.length) * 100);
+    }
   }
   banUsers(id: number) {
     // user.status = 'banned';

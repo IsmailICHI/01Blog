@@ -53,6 +53,8 @@ export class Register {
     // Check if a file was selected and append to FormData
     if (this.file) {
       formData.append('file', this.file);
+    } else {
+      formData.append('file', "./user.png");
     }
     this.registerService.register(formData).subscribe(
       {

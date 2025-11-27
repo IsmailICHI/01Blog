@@ -1,7 +1,7 @@
 package com.example.demo.controllers;
 
 import java.io.IOException;
-import java.util.Date;
+// import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +10,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -36,6 +37,7 @@ public class AuthController {
     private final UserService userService;
     private final UserRepository userRepo;
     private final JwtService jwtService;
+    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder(12);
 
     public AuthController(UserService userService, JwtService jwtService, UserRepository userRepo) {
         this.userService = userService;
@@ -48,15 +50,14 @@ public class AuthController {
             @RequestParam("username") String username,
             @RequestParam("email") String email,
             @RequestParam("password") String password,
-            @RequestParam("file") MultipartFile profilePicture) {
+            @RequestParam(value = "file", required = false) MultipartFile profilePicture) {
 
         Users user = new Users();
         user.setUsername(username);
         user.setEmail(email);
-        user.setPassword(password);
+        user.setPassword(encoder.encode(password));
         user.setRole("user");
         user.setStatus("active");
-        // user.setCreatd_at("zbi");
         try {
             Users newUser = userService.register(user, profilePicture);
             return ResponseEntity.ok(Map.of("user", newUser));

@@ -42,8 +42,10 @@ export class FriendsComponent implements OnInit {
       next: (res: any[]) => {
         this.allUsers = res;
         this.allUsers.map((user) => {
-          let temp = user.filepath.split("/")
-          user.filepath = "app-uploads/pfp/" + temp[temp.length - 1]
+          if (user.filepath && user.filepath != '') {
+            let temp = user.filepath.split("/")
+            user.filepath = "app-uploads/pfp/" + temp[temp.length - 1]
+          }
 
         })
         this.loadRequests()

@@ -91,7 +91,10 @@ export class Profile implements OnInit {
       this.profileService.getClientData(this.userQuery()).subscribe({
         next: () => {
           this.username.set(this.profileService.username);
-          this.filepath.set(this.profileService.filepath);
+          if (this.profileService.filepath) {
+            console.log("file path ===> ", this.profileService.filepath)
+            this.filepath.set(this.profileService.filepath);
+          }
           if (this.userNotFound()) {
             this.userNotFound.set(false);
           }
@@ -175,9 +178,12 @@ export class Profile implements OnInit {
         }
 
         this.posts.update(posts => posts.map(post => {
-          const temp = post.post_pfp.split("/");
-          post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1];
-          post.postFilePath = String(post.postFile).split("/").pop() || '';
+          if (post.post_pfp) {
+
+            const temp = post.post_pfp.split("/");
+            post.post_pfp = "app-uploads/pfp/" + temp[temp.length - 1];
+            post.postFilePath = String(post.postFile).split("/").pop() || '';
+          }
 
           const fileStr = String(post.postFile);
           if (fileStr.includes("/images/")) {
