@@ -8,14 +8,23 @@
     --radius: 10px;
     --font-main: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
     --sidebar-width: 70px;
-    /* width of fixed left sidebar on desktop */
     --sidebar-topbar-height: 70px;
-    /* height of top bar on mobile */
 }
 
 /* 🧩 General Reset */
+
 * {
     box-sizing: border-box;
+    transition: all 0.25s ease-in-out;
+    scroll-behavior: smooth;
+}
+
+button,
+a,
+input,
+textarea,
+div {
+    transition: 0.25s ease;
 }
 
 body {
@@ -90,6 +99,7 @@ textarea {
 }
 
 .containerComment {
+    transition: all 0.3s ease-in-out;
     max-height: 250px;
     overflow-y: auto;
     scroll-behavior: smooth;
@@ -97,11 +107,13 @@ textarea {
 
 .comment-content {
     width: 90%;
-    border-radius: 15px;
+    border-radius: 5px;
     padding: 5px;
+    border: none;
+    height: 35px;
     color: #f5f5f5;
     font-size: 12px;
-    background-color: var(--light-bg);
+    background-color: black;
 }
 
 /* 🧠 Comment Creator */
@@ -131,7 +143,7 @@ textarea {
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 20px;
+    gap: 10px;
 }
 
 .publish-comment {
@@ -179,20 +191,17 @@ textarea {
     grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     gap: 16px;
     max-width: 1300px;
-    /* margin: auto; */
-    /* margin-left: 90px; */
     justify-self: center;
-    padding: 80px;
+    padding: 100px;
 }
 
 /* 📰 Post Card */
 .post {
     position: relative;
     padding: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.274);
-    border-radius: var(--radius);
+    border-radius: 7px;
     color: aliceblue;
-    background-color: var(--primary-color);
+    background-color: rgb(15, 15, 15, 1);
     height: auto;
     word-break: break-word;
 }
@@ -257,10 +266,11 @@ textarea {
 }
 
 svg path {
-  transition: fill 0.25s ease, transform 0.15s ease;
+    transition: fill 0.25s ease, transform 0.15s ease;
 }
+
 svg path:active {
-  transform: scale(1.2);
+    transform: scale(1.2);
 }
 
 /* ✏️ Edit Button */
@@ -278,9 +288,6 @@ a {
 
 /* 📱 RESPONSIVE DESIGN */
 @media (max-width: 900px) {
-    .create-post {
-        width: 80%;
-    }
 
     .content {
         width: 80%;
@@ -314,6 +321,7 @@ a {
 
     .posts {
         grid-template-columns: 1fr;
+        padding: 100px 0px 0px 0;
     }
 
 }

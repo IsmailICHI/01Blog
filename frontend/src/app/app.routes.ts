@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
+import { MatIcon, MatIconModule } from '@angular/material/icon';
 
 import { Login } from './login/login';
 import { HomePage } from './home-page/home-page';

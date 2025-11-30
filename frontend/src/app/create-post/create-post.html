@@ -1,14 +1,19 @@
 <app-home-page></app-home-page>
+<button mat-icon-button (click)="goBack()" class="back" aria-label="Go back">
+    <mat-icon>arrow_back</mat-icon>
+</button>
 <form class="create-post" [formGroup]="postForm" (ngSubmit)="submitPost()">
     @if (isEditMode) {
     <div class="publisher">
-        <img [src]="(pfp && pfp != '') ? 'http://localhost:8080/' + pfp : './user.png'" alt="Profile Picture" class="profile-pic">
+        <img [src]="(pfp && pfp != '') ? 'http://localhost:8080/' + pfp : './user.png'" alt="Profile Picture"
+            class="profile-pic">
         <input type="text" placeholder="Title" name="title" formControlName="title" class="post-title">
     </div>
     <textarea formControlName="content" type="text" placeholder="What are you thinking about?"></textarea>
     } @else {
     <div class="publisher">
-        <img [src]="(pfp && pfp != '') ? 'http://localhost:8080/' + pfp : './user.png'" alt="Profile Picture" class="profile-pic">
+        <img [src]="(pfp && pfp != '') ? 'http://localhost:8080/' + pfp : './user.png'" alt="Profile Picture"
+            class="profile-pic">
         <input type="text" placeholder="Title" name="title" formControlName="title" class="post-title">
     </div>
     <textarea formControlName="content" type="text" placeholder="What are you thinking about?"></textarea>

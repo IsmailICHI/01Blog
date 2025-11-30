@@ -1,5 +1,7 @@
 <app-home-page></app-home-page>
-
+<button mat-icon-button (click)="goBack()" class="back" aria-label="Go back">
+    <mat-icon>arrow_back</mat-icon>
+</button>
 @if (userNotFound()) {
 <div>
     <div class="userNotFound">
@@ -10,18 +12,18 @@
 <div class="profile">
     <div class="profile-container">
         <picture class="profile-tag">
-            <img [src]="(filepath() && filepath() != '') ? 'http://localhost:8080/' + filepath() : './user.png'" alt="Profile Picture"
-                class="profile-pic">
+            <img [src]="(filepath() && filepath() != '') ? 'http://localhost:8080/' + filepath() : './user.png'"
+                alt="Profile Picture" class="profile-pic">
             <h1>{{ username() }}</h1>
         </picture>
         <div>
             @if (!myProfile()) {
             <button title="Report user" class="reportUser" id="report" (click)="reportUser(username())">
-                report
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
                     <path fill="red"
                         d="M12 17q.425 0 .713-.288T13 16q0-.425-.288-.713T12 15q-.425 0-.713.288T11 16q0 .425.288.713T12 17Zm-1-4h2V7h-2v6Zm-2.75 8L3 15.75v-7.5L8.25 3h7.5L21 8.25v7.5L15.75 21h-7.5Z" />
                 </svg>
+                report
             </button>
             }
             <div class="profile-data">
@@ -140,11 +142,17 @@
                 <input type="text" name="content" formControlName="content" class="comment-content"
                     placeholder="Add a Comment..">
                 <div style="display:flex; align-items: center;">
+                    <button class="publish-comment" type="submit">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="25" height="25" viewBox="0 0 24 24">
+                            <path fill="white"
+                                d="M.292 1.665L24.002 12L.293 22.336L3.94 12L.292 1.665ZM5.708 13l-2 5.665L18.999 12L3.708 5.336l2 5.664H11v2H5.708Z" />
+                        </svg>
+                    </button>
                     <button type="button" title="show comments"
                         (click)="showComment(post.id); $event.stopPropagation(); $event.preventDefault();"
                         class="publish-comment">
                         <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 16 16">
-                            <path fill="blue" fill-rule="evenodd"
+                            <path fill="white" fill-rule="evenodd"
                                 d="M2 0a2 2 0 0 0-2 2v10.06l1.28-1.28l1.53-1.53H4V11a2 2 0 0 0 2 2h7l1.5 1.5L16 16V6a2 2 0 0 0-2-2h-2V2a2 2 0 0 0-2-2H2Zm8.5 4V2a.5.5 0 0 0-.5-.5H2a.5.5 0 0 0-.5.5v6.44l.47-.47l.22-.22H4V6a2 2 0 0 1 2-2h4.5Zm3.56 7.94l.44.439V6a.5.5 0 0 0-.5-.5H6a.5.5 0 0 0-.5.5v5a.5.5 0 0 0 .5.5h7.621l.44.44Z"
                                 clip-rule="evenodd" />
                         </svg>
@@ -161,19 +169,14 @@
                     <div class="content-inside">
                         <div class="comment-creator">
                             <picture>
-                                <img [src]="(c.comment_pfp && c.comment_pfp != '') ? 'http://localhost:8080/' + c.comment_pfp : './user.png'"
+                                <img [src]="((c.comment_pfp && c.comment_pfp != '') || filepath()) ? 'http://localhost:8080/' + c.comment_pfp : './user.png'"
                                     alt="Profile Picture">
                             </picture>
+                            <p>{{c.comment_pfp}}</p>
                             <h4>{{c.creator}}</h4>
                             <p>{{dateFormatter(c.date)}}</p>
                         </div>
                         <p>{{c.content}}</p>
-                        <button class="liked">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
-                                <path fill="white"
-                                    d="m8.962 18.91l.464-.588l-.464.589ZM12 5.5l-.54.52a.75.75 0 0 0 1.08 0L12 5.5Zm3.038 13.41l.465.59l-.465-.59Zm-5.612-.588C7.91 17.127 6.253 15.96 4.938 14.48C3.65 13.028 2.75 11.334 2.75 9.137h-1.5c0 2.666 1.11 4.7 2.567 6.339c1.43 1.61 3.254 2.9 4.68 4.024l.93-1.178ZM2.75 9.137c0-2.15 1.215-3.954 2.874-4.713c1.612-.737 3.778-.541 5.836 1.597l1.08-1.04C10.1 2.444 7.264 2.025 5 3.06C2.786 4.073 1.25 6.425 1.25 9.137h1.5ZM8.497 19.5c.513.404 1.063.834 1.62 1.16c.557.325 1.193.59 1.883.59v-1.5c-.31 0-.674-.12-1.126-.385c-.453-.264-.922-.628-1.448-1.043L8.497 19.5Zm7.006 0c1.426-1.125 3.25-2.413 4.68-4.024c1.457-1.64 2.567-3.673 2.567-6.339h-1.5c0 2.197-.9 3.891-2.188 5.343c-1.315 1.48-2.972 2.647-4.488 3.842l.929 1.178ZM22.75 9.137c0-2.712-1.535-5.064-3.75-6.077c-2.264-1.035-5.098-.616-7.54 1.92l1.08 1.04c2.058-2.137 4.224-2.333 5.836-1.596c1.659.759 2.874 2.562 2.874 4.713h1.5Zm-8.176 9.185c-.526.415-.995.779-1.448 1.043c-.452.264-.816.385-1.126.385v1.5c.69 0 1.326-.265 1.883-.59c.558-.326 1.107-.756 1.62-1.16l-.929-1.178Z" />
-                            </svg>
-                            <span>{{c.likes}}</span></button>
                     </div>
                 </div>
             </div>

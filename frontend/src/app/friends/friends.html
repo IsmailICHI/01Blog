@@ -1,8 +1,12 @@
 <app-home-page></app-home-page>
+<button mat-icon-button (click)="goBack()" class="back" aria-label="Go back">
+    <mat-icon>arrow_back</mat-icon>
+</button>
 <div
     style="display: grid;grid-template-columns: repeat(auto-fill, minmax(500px, 1000px));align-self: center;justify-self: center">
+
+    <p>People you might know:</p>
     <div class="friendsContainer">
-        <p>People you might know:</p>
         <div *ngFor="let user of allUsers" class="userSugg" id="userSugg">
             <div [id]="user.username">
                 <!-- <img src="./user.png" alt=""> -->
@@ -15,8 +19,8 @@
             </div>
         </div>
     </div>
+    <p>Followers</p>
     <div class="friendsContainer">
-        <p>Followers</p>
         <div *ngFor="let user of followers" class="userSugg">
             <div [id]="user.sender.username">
                 <!-- <img src="./user.png" alt=""> -->
@@ -30,13 +34,12 @@
         </div>
     </div>
 
+    <p>Followings</p>
     <div class="friendsContainer">
         <div>
-            <p>Followings</p>
         </div>
         <div *ngFor="let user of followings" class="userSugg" id="userSugg">
             <div [id]="user.receiver.username">
-                <!-- <img src="./user.png" alt=""> -->
                 <img [src]="user.receiver.file ? 'http://localhost:8080/app-uploads/pfp/' + user.receiver.file.split('/').pop() : './user.png'"
                     alt="Profile Picture">
                 <h3>{{user.receiver.username}}</h3>

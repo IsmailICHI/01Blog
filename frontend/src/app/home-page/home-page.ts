@@ -24,6 +24,7 @@ import { NgClass } from '@angular/common';
 
 export class HomePage {
   err = ''
+  username = "";
   NotifEx = false
   posts: Post[] = [];
   isAdmin: boolean = false;
@@ -48,7 +49,7 @@ export class HomePage {
 
     this.profileService.getClientData(this.user).subscribe({
       next: () => {
-        // this.username = this.profileService.username;
+        this.username = this.profileService.username;
         this.pfp = this.profileService.filepath;
         this.isLoading = false
       },

@@ -1,12 +1,13 @@
 import { ChangeDetectorRef, Component, OnInit, signal } from '@angular/core';
 import { HomePage } from "../home-page/home-page";
 import { NgForm } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { Users } from '../services/usersService/users';
 import { Posts, Post } from '../services/postsService/posts';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { AuthService } from '../services/authService/auth-service';
+import { MatIcon } from '@angular/material/icon';
 
 
 export interface User {
@@ -20,7 +21,7 @@ export interface User {
 @Component({
   standalone: true,
   selector: 'app-admin-dashboard',
-  imports: [HomePage, CommonModule],
+  imports: [HomePage, CommonModule, MatIcon],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css'
 })
@@ -37,12 +38,15 @@ export class AdminDashboard implements OnInit {
     private http: HttpClient,
     private auth: AuthService,
     private cd: ChangeDetectorRef,
-    private postService: Posts
+    private postService: Posts,
+    private location: Location,
   ) { }
   ngOnInit(): void {
     this.dashboardData()
   }
-
+  goBack() {
+    this.location.back()
+  }
   dashboardData() {
     //users
     this.userService.getAllUsersForAdmin().subscribe(

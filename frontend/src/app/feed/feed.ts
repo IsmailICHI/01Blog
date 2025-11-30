@@ -148,6 +148,22 @@ export class Feed implements OnInit {
       );
     }
   }
+  deleteComment(id: number, postId: number) {
+    console.log("Triggered !!!!!!!!")
+    this.commentsService.deleteComment(id).subscribe({
+      next: (res) => {
+        console.log("response of deleting the comment ==> ", res)
+        this.commentsMap[postId].comments = (this.commentsMap[postId].comments.filter((c) => c.id !== id));
+        const commentDiv = document.getElementById(`${id}`);
+        commentDiv?.remove()
+        this.cd.detectChanges();
+      },
+      error: (err) => {
+        this.err = err.message;
+      },
+    }
+    );
+  }
 
   // ---------------- POSTS ----------------
 
@@ -314,6 +330,7 @@ export class Feed implements OnInit {
     }
 
     const comment: Comment = this.commentForm.value;
+    console.log("the comment is =)====> ", comment)
     comment.postId = postId;
 
     this.commentsService.createComment(comment).subscribe({
@@ -323,6 +340,7 @@ export class Feed implements OnInit {
           this.errEmptyCom = 'Failed to create comment!';
           return;
         }
+        console.log("new comment ==> ", newComment)
 
         if (!this.commentsMap[postId]) {
           this.commentsMap[postId] = {

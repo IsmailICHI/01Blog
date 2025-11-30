@@ -41,4 +41,11 @@ export class Comments {
     });
     return this.http.get<Comment[]>(`${environment.apiUrl}/comments?postId=${postId}&page=${page}&size=${size}`, { headers });
   }
+  public deleteComment(commentId: number) {
+    const token = this.getToken();
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`
+    });
+    return this.http.delete(`${environment.apiUrl}/comments/${commentId}`, { headers });
+  }
 }

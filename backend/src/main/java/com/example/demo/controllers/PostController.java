@@ -131,7 +131,6 @@ public class PostController {
         } catch (Exception e) {
             return ResponseEntity.status(500).body(Map.of("Error: ", e.getMessage()));
         }
-        // Post saved = postService.save(post);
     }
 
     @GetMapping("/posts/profile/{user}")

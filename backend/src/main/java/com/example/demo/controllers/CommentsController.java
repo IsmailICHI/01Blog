@@ -9,7 +9,9 @@ import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -25,7 +27,7 @@ import com.example.demo.service.CommentService;
 // import com.example.demo.service.PostService;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/comments")
 // @RequestMapping("/posts")
 @CrossOrigin(origins = "http://localhost:4200", allowCredentials = "true", allowedHeaders = { "Authorization",
         "Content-Type" })
@@ -44,13 +46,10 @@ public class CommentsController {
 
     }
 
-    @PostMapping("/comments")
+    @PostMapping()
     public ResponseEntity<?> createPost(
             @RequestBody Comment comment,
             @RequestHeader("Authorization") String authHeader) {
-        // System.out.println("comments creation TRIGGERED");
-        // System.out.println("auth => " + authHeader);
-        // System.out.println("comment => " + comment.getContent());
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             return ResponseEntity.status(401).body("Missing or invalid Authorization header");
@@ -65,26 +64,19 @@ public class CommentsController {
         comment.getPostId();
         comment.setCreator(creator);
         Optional<Users> comment_creator = userRepository.findByUsername(creator);
-        // System.out.println("=====================user_CREATOR================\n" +
-        // comment_creator.toString());
 
-        // for (Users user : comment_creator) {
-        // System.out.println("=====================user================\n" +
-        // user.getUsername());
-        // System.out.println("=====================user================\n" +
-        // user.getUsername());
         comment.setComment_pfp(comment_creator.get().getFile());
-        // }
         comment.setDate(LocalDateTime.now());
         comment.setLikes(0);
-        if (comment.getContent().isEmpty()) {
-            return ResponseEntity.ok().body(Map.of("Message", "No Comments"));
+        if (comment.getContent().trim().isEmpty()) {
+            System.out.println("Insert somthing !!!!!!!!!!!!!!!!!!!!!!!!!!");
+            return ResponseEntity.ok().body(Map.of("Message", "Insert Something."));
         }
         Comment saved = commentService.save(comment);
         return ResponseEntity.ok(saved);
     }
 
-    @GetMapping("/comments")
+    @GetMapping()
     public ResponseEntity<?> getCommentByPostId(
             @RequestParam Long postId,
             @RequestParam(defaultValue = "0") int page,
@@ -106,6 +98,17 @@ public class CommentsController {
         Page<Comment> commentsPage = commentService.getCommentByPostId(postId, page, size);
 
         return ResponseEntity.ok(commentsPage);
+    }
+
+    @DeleteMapping("/{commentId}")
+    public ResponseEntity<?> DeleteComment(@PathVariable Long commentId) {
+        System.out.println("<------------------DELETE Comments Triggered -------------->");
+        try {
+            commentService.deleteComment(commentId);
+        } catch (Exception e) {
+            return ResponseEntity.status(404).body(Map.of("message", "Error deletting the comment."));
+        }
+        return ResponseEntity.ok().body(Map.of("message", "comment deleted successfully."));
     }
 
 }

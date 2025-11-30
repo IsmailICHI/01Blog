@@ -1,6 +1,6 @@
 /* 🌈 Base variables */
 :root {
-    --header-bg: #3130367c;
+    /* --header-bg: #3130367c; */
     --text-light: #ffffff;
     --accent: rgb(38, 38, 201);
     --shadow: 0px 2px 8px 1px rgba(0, 0, 0, 0.15);
@@ -12,7 +12,8 @@ header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background-color: black;
+    /* background-color: rgba(0, 0, 0, 0.24); */
+    background-color: #000000e1;
     box-shadow: var(--shadow);
     height: 60px;
     color: var(--text-light);
@@ -104,7 +105,7 @@ header {
     left: 50%;
     background-color: black;
     z-index: 1000;
-    border: 1px solid white ;
+    border: 1px solid white;
     color: #ffffff;
     height: auto;
     width: 220px;
@@ -113,7 +114,7 @@ header {
     padding: 15px;
     gap: 20px;
     justify-self: center;
-    align-self:center ;
+    align-self: center;
     font-size: 14px;
 
 }
@@ -156,11 +157,13 @@ header {
         padding: 10px 15px;
         gap: 10px;
     }
+
     .notifs {
         top: 200px;
         left: 20%;
         z-index: 1000;
     }
+
     .search_bar {
         width: 100%;
         max-width: 100%;

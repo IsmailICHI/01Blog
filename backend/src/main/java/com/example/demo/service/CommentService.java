@@ -20,8 +20,6 @@ public class CommentService {
     }
 
     public Comment save(Comment comment) {
-        // System.out.println("Comment ==> " + Comment.getTitle() + " " +
-        // Comment.getContent());
         return commentRepository.save(comment);
     }
 
@@ -37,5 +35,9 @@ public class CommentService {
 
     public int getCommentsCount(Long postId) {
         return commentRepository.countByPostId(postId);
+    }
+
+    public void deleteComment(Long commentId) {
+        commentRepository.deleteById(commentId);
     }
 }

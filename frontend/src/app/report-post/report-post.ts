@@ -1,15 +1,16 @@
 import { ChangeDetectorRef, Component, NgModule, OnInit, signal } from '@angular/core';
 import { PostDetailsComponent } from "../post-details/post-details"
 import { FormsModule, NgModel } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { Report } from '../services/reportService/report';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../services/authService/auth-service';
 import { ProfileService } from '../services/profileService/profile-service';
+import { MatIcon } from '@angular/material/icon';
 @Component({
   // standalone: true,
   selector: 'app-report-post',
-  imports: [PostDetailsComponent, FormsModule, CommonModule],
+  imports: [PostDetailsComponent, FormsModule, CommonModule, MatIcon],
   templateUrl: './report-post.html',
   styleUrl: './report-post.css'
 })
@@ -31,9 +32,13 @@ export class ReportComponent implements OnInit {
     private cd: ChangeDetectorRef,
     private profileService: ProfileService,
     private activeRoute: ActivatedRoute,
+    private location : Location
     // private auth : AuthService,
   ) {
 
+  }
+  goBack() {
+    this.location.back();
   }
   ngOnInit(): void {
     const url = this.router.url;  // "/report/user/sam"

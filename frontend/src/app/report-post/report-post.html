@@ -6,7 +6,9 @@
 </div>
 } @else {
 
-
+<button mat-icon-button (click)="goBack()" class="back" aria-label="Go back">
+    <mat-icon>arrow_back</mat-icon>
+</button>
 @if (!isUserReport() ){
 <app-post-details></app-post-details>
 }

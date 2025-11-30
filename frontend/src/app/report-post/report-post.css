@@ -22,7 +22,14 @@ form {
     /* height: 120px; */
 
 }
-
+.back {
+    border: none;
+    width : 5%;
+    border-radius: 5px;
+    background-color: transparent;
+    color: white;
+    cursor: pointer;
+}
 button {
     background-color: rgb(255, 0, 0);
     border: 1px white solid;

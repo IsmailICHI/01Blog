@@ -1,18 +1,19 @@
 import { ChangeDetectorRef, Component, Inject, OnInit, PLATFORM_ID } from '@angular/core';
 import { FriendService, User, FriendRequest } from '../services/friendService/friend-service';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { AuthService } from '../services/authService/auth-service';
 import { Users } from '../services/usersService/users';
 import { HomePage } from '../home-page/home-page';
 import { NotifServices } from '../services/notifService/notif-services';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MatIcon } from '@angular/material/icon';
 // import { Router } from 'express';
 
 
 @Component({
   selector: 'app-friends',
   templateUrl: './friends.html',
-  imports: [CommonModule, HomePage],
+  imports: [CommonModule, HomePage, MatIcon],
   styleUrls: ['./friends.css']
 })
 export class FriendsComponent implements OnInit {
@@ -23,13 +24,16 @@ export class FriendsComponent implements OnInit {
     private usersService: Users,
     private cd: ChangeDetectorRef,
     private route: Router,
+    private location: Location
 
   ) { }
   username = ''; // replace with actual logged-in user ID
   allUsers: any[] = [];
   followers: any[] = []
   followings: any[] = []
-
+  goBack() {
+    this.location.back();
+  }
   ngOnInit(): void {
     this.username = this.auth.getUsername() || ''
     this.loadRequests()

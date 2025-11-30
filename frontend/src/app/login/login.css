@@ -5,8 +5,6 @@
     transform: translate(-50%, -50%);
     align-self: center;
     border-radius: 10px;
-    /* color: aliceblue; */
-    /*here is display flex*/
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -16,8 +14,8 @@
     width: 25%;
     height: 50%;
     border: 0.5px solid white;
-    /* box-shadow: 4px 4px 15px 0px rgb(11, 0, 160); */
     box-shadow: 4px 4px 15px 0px rgba(0, 7, 17, 0.87);
+    
 }
 
 

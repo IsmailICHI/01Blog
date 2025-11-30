@@ -1,0 +1,6 @@
+* {
+  transition: all 0.25s ease-in-out;
+}
+button, a, div, img, input {
+  transition: all 0.25s ease;
+}

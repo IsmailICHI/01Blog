@@ -40,7 +40,9 @@ public class LikesService {
         }
 
         likes newLike = new likes();
+        // if (!post.getCreator().equals(user.getUsername())) {
         newLike.setLikedBy(user);
+        // }
         newLike.setPost(post);
         likesRepo.save(newLike);
 
@@ -49,7 +51,8 @@ public class LikesService {
         postRepo.save(post);
 
         // Optional: trigger notification to post owner
-        if (post.getCreator() != user.getUsername()) {
+        System.out.println("Liked by =+++> " + post.getCreator() + "  the user is ==> " + user.getUsername() + "\n\n");
+        if (!post.getCreator().equals(user.getUsername())) {
             notificationService.createNotification(post.getCreator(), user.getUsername() + " liked your post.");
         }
 

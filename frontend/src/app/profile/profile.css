@@ -36,12 +36,12 @@ html {
 }
 
 .profile-container {
-    /* position: relative; */
-    /*here is display flex*/
     border: 1px solid rgba(255, 255, 255, 0.274);
     border-radius: var(--radius);
     color: aliceblue;
-    background-color: var(--primary-color);
+    /* background-color: var(--primary-color); */
+    background-color: rgb(15, 15, 15, 1);
+
     justify-self: center;
     display: flex;
     flex-direction: row;
@@ -160,10 +160,11 @@ html {
 .post {
     position: relative;
     padding: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.274);
-    border-radius: var(--radius);
+    /* border: 1px solid rgba(255, 255, 255, 0.274); */
+    border-radius: 10px;
     color: aliceblue;
-    background-color: var(--primary-color);
+    /* background-color: var(--primary-color); */
+    background-color: rgb(15, 15, 15, 1);
     height: auto;
     word-break: break-word;
 }
@@ -246,6 +247,26 @@ html {
     border-radius: 50%;
 }
 
+.back {
+    border: none;
+    width: 5%;
+    border-radius: 5px;
+    background-color: transparent;
+    color: white;
+    cursor: pointer;
+}
+
+.comment-content {
+    width: 90%;
+    border-radius: 5px;
+    padding: 5px;
+    border: none;
+    height: 35px;
+    color: #f5f5f5;
+    font-size: 12px;
+    background-color: black;
+}
+
 .reportUser {
     border: none;
     background-color: transparent;
@@ -257,7 +278,6 @@ html {
     font-size: large;
     gap: 10px;
     font-family: Arial, Helvetica, sans-serif;
-    border: 1px solid white;
     border-radius: 5px;
     padding: 7px;
 }
@@ -288,7 +308,7 @@ html {
 }
 
 
-
+/* 
 .comment-content {
     width: 90%;
     border-radius: 15px;
@@ -296,7 +316,7 @@ html {
     resize: none;
     font-size: 12px;
     background-color: rgb(255, 255, 255);
-}
+} */
 
 .comment-creator {
     color: rgb(38, 38, 201);

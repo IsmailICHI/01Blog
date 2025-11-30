@@ -1,6 +1,6 @@
 <div class="container">
     <h2>friends</h2>
-    <div *ngFor="let user of users" class="userButtonContainer">
+    <div *ngFor="let user of users()" class="userButtonContainer">
         <button class="user" type="submit" (click)="getUserProfile(user.sender.username)">
             <img [src]="user.sender.file ? 'http://localhost:8080/' + user.sender.file : './user.png'"
                 alt="Profile Picture" class="profile-pic">

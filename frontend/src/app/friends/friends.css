@@ -9,6 +9,19 @@
     --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
+* {
+    transition: all 0.25s ease-in-out;
+    scroll-behavior: smooth;
+}
+
+button,
+a,
+input,
+textarea,
+div {
+    transition: 0.25s ease;
+}
+
 /* 👥 Friends Grid Container */
 .friendsContainer {
     display: flex;
@@ -19,6 +32,15 @@
     width: 100%;
     margin: 0 auto;
     border-radius: 15px;
+}
+
+.back {
+    border: none;
+    width: 5%;
+    border-radius: 5px;
+    background-color: transparent;
+    color: white;
+    cursor: pointer;
 }
 
 /* 🧑‍🤝‍🧑 Friend Suggestion Card */
@@ -41,6 +63,9 @@
 
 .userSugg:hover {
     transform: translateY(-5px);
+    background-color: #0000005e;
+    transition: all 0.5s ease-in-out;
+    border-radius:15px ;
     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
 }
 

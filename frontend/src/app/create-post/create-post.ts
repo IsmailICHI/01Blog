@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Post, Posts } from '../services/postsService/posts';
@@ -8,12 +8,13 @@ import { HomePage } from '../home-page/home-page';
 import { ActivatedRoute, Route } from '@angular/router';
 import { PostDetailsService } from '../services/postsService/post-details-service';
 import { AuthService } from '../services/authService/auth-service';
+import { MatIcon } from '@angular/material/icon';
 // import { Router } from 'express';
 
 @Component({
   standalone: true,
   selector: 'app-create-post',
-  imports: [CommonModule, ReactiveFormsModule, HomePage,],
+  imports: [CommonModule, ReactiveFormsModule, HomePage, MatIcon],
   templateUrl: './create-post.html',
   styleUrl: './create-post.css'
 })
@@ -41,7 +42,8 @@ export class CreatePost implements OnInit {
     private cd: ChangeDetectorRef,
     private route: ActivatedRoute,
     private postDetailsService: PostDetailsService,
-    private authService: AuthService
+    private authService: AuthService,
+    private location: Location
   ) {
     this.postForm = this.fb.group({
       title: ['', Validators.required],
@@ -49,6 +51,9 @@ export class CreatePost implements OnInit {
       file: [null]
     });
 
+  }
+  goBack() {
+    this.location.back()
   }
   ngOnInit(): void {
     const currentRoute = this.route.snapshot.routeConfig?.path;

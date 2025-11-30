@@ -1,4 +1,4 @@
-import { OnInit } from '@angular/core';
+import { OnInit, signal } from '@angular/core';
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { Users, User } from '../services/usersService/users';
 // import { Users } from "../services/usersService/users";
@@ -18,7 +18,7 @@ import { AuthService } from '../services/authService/auth-service';
 })
 
 export class Sidebar implements OnInit {
-  users: any[] = [];
+  users = signal<any>([]);
   isLoading = false;
   constructor(
     private usersService: Users,
@@ -41,8 +41,8 @@ export class Sidebar implements OnInit {
         }
         this.isLoading = false
         console.log(res)
-        this.users = res
-        this.users.map((user) => {
+        this.users.set(res)
+        this.users().map((user: any) => {
           let temp = user.sender.file.split("/")
           user.sender.file = "app-uploads/pfp/" + temp[temp.length - 1]
         })

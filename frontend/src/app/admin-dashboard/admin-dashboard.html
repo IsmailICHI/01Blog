@@ -1,7 +1,7 @@
 <app-home-page></app-home-page>
-
-
-
+<button mat-icon-button (click)="goBack()" class="back" aria-label="Go back">
+  <mat-icon>arrow_back</mat-icon>
+</button>
 <div class="dashboard">
   <div class="activity-bar">
     <button type="button" class="toggle" (click)="DashboardSection()">
@@ -71,9 +71,17 @@
           <td [id]="user.id">{{ user.status }}</td>
 
           <td>
-            <button class="ban" [id]="user.id"
+            <!-- <button class="ban" [id]="user.id"
               (click)="user.status === 'banned' ? UnbanUsers(user.id) : banUsers(user.id)">
               {{ user.status === 'banned' ? 'Unban' : 'Ban' }}
+            </button> -->
+            <button mat-icon-button class="ban" [id]="user.id"
+              (click)="user.status === 'banned' ? UnbanUsers(user.id) : banUsers(user.id)" aria-label="Ban User"
+              title="Ban user">
+              <p>
+                {{ user.status === 'banned' ? 'Unban' : 'Ban' }}
+              </p>
+              <mat-icon>block</mat-icon>
             </button>
           </td>
         </tr>
@@ -109,12 +117,14 @@
           }
           <td>
             @if(report.postId) {
-            <button type="button" id="delete" (click)="deletePostByReport(report.postId)">
-              Delete post
+            <button mat-icon-button class="delete" (click)="deletePostByReport(report.postId)" aria-label="Delete Post"
+              title="Delete Post">
+              <mat-icon>delete_forever</mat-icon>
             </button>
             } @else {
-            <button type="button" id="delete" (click)="banUsers(report.reportedUserId)">
-              Ban User
+            <button mat-icon-button class="delete" (click)="banUsers(report.reportedUserId)" aria-label="Ban User"
+              title="Ban user">
+              <mat-icon>block</mat-icon>
             </button>
             }
           </td>
