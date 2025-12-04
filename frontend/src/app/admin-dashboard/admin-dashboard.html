@@ -75,7 +75,7 @@
               (click)="user.status === 'banned' ? UnbanUsers(user.id) : banUsers(user.id)">
               {{ user.status === 'banned' ? 'Unban' : 'Ban' }}
             </button> -->
-            <button mat-icon-button class="ban" 
+            <button mat-icon-button class="ban"
               (click)="user.status === 'banned' ? UnbanUsers(user.id) : banUsers(user.id)" aria-label="Ban User"
               title="Ban user">
               <p [id]="user.id">
@@ -102,6 +102,7 @@
           <th>ID</th>
           <th>Reason</th>
           <th>Reported ID</th>
+          <th>Details</th>
           <th>Action</th>
         </tr>
       </thead>
@@ -114,6 +115,15 @@
           <td>{{ report.postId }}</td>
           } @else {
           <td>{{ report.reportedUserId }}</td>
+          }
+          @if (report.postId) {
+          <td>
+            <a style="text-decoration: line; color: aliceblue;" [href]="'/post/' + report.postId">View Post</a>
+          </td>
+          } @else {
+            <td>
+              <p></p>
+            </td>
           }
           <td>
             @if(report.postId) {
