@@ -157,8 +157,4 @@ public class PostService {
         // usernames.add(userLiked.get());
         return postRepository.findPostsLikedByUser(userLiked.get(), pageable);
     }
-
-    // public Post updatePost(Post post) {
-    // return postRepository.
-    // }
 }

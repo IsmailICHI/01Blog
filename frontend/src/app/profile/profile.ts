@@ -323,6 +323,8 @@ export class Profile implements OnInit {
       next: (res: any) => {
         const currentPosts = this.posts();
         this.posts.set([...currentPosts, ...res.content]);
+        // this.posts.set([...currentPosts, ...res.content].reverse());
+        // this.posts().reverse()
         this.err.set('');
         this.likedPage.update(p => p + 1);
 

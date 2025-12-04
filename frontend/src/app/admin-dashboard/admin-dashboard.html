@@ -68,17 +68,17 @@
           <td>{{ user.username }}</td>
           <td>{{ user.email }}</td>
 
-          <td [id]="user.id">{{ user.status }}</td>
+          <td>{{ user.status }}</td>
 
           <td>
             <!-- <button class="ban" [id]="user.id"
               (click)="user.status === 'banned' ? UnbanUsers(user.id) : banUsers(user.id)">
               {{ user.status === 'banned' ? 'Unban' : 'Ban' }}
             </button> -->
-            <button mat-icon-button class="ban" [id]="user.id"
+            <button mat-icon-button class="ban" 
               (click)="user.status === 'banned' ? UnbanUsers(user.id) : banUsers(user.id)" aria-label="Ban User"
               title="Ban user">
-              <p>
+              <p [id]="user.id">
                 {{ user.status === 'banned' ? 'Unban' : 'Ban' }}
               </p>
               <mat-icon>block</mat-icon>

@@ -235,7 +235,7 @@ export class Feed implements OnInit {
       error: (err) => {
         this.isLoading = false;
         this.err = err.message;
-        console.log("ERRRRRRRRRRRRRRRRRO ==< ", this.err)
+        // console.log("ERRRRRRRRRRRRRRRRRO ==< ", this.err)
         this.cd.detectChanges();
       },
     });

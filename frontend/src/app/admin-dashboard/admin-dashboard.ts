@@ -83,8 +83,9 @@ export class AdminDashboard implements OnInit {
           console.log("admin posts : ", this.posts)
           this.cd.detectChanges()
         },
-        error: () => {
-          console.log("error getting the posts")
+        error: (error) => {
+          // console.log("error getting the posts")
+          this.err = error
         }
       })
     //reports
@@ -96,8 +97,9 @@ export class AdminDashboard implements OnInit {
           console.log("res for reports : ", res)
           console.log("admin reports : ", this.reports)
         },
-        error: () => {
-          console.log("error getting the posts")
+        error: (error) => {
+          // console.log("error getting the posts")
+          this.err = error
         }
       })
     if (this.posts && this.reports) {
@@ -117,8 +119,8 @@ export class AdminDashboard implements OnInit {
           alert('user banned succefully!');
           const banDiv = document.getElementById(id.toString())
           console.log("innerHtml in ban ===> ", banDiv)
-          if (banDiv?.innerHTML.trim() == 'Ban') {
-            banDiv.innerHTML = 'Unban'
+          if (banDiv?.innerText.trim() == 'Ban' && banDiv.tagName == 'p') {
+            banDiv.innerText = 'Unban'
             console.log("innerHtml in Unban Afetr chnging ===> ", banDiv)
           }
           this.cd.detectChanges();
@@ -142,8 +144,8 @@ export class AdminDashboard implements OnInit {
           const banDiv = document.getElementById(id.toString())
           console.log("innerHtml in Unban ===> ", banDiv)
 
-          if (banDiv?.innerHTML.trim() == 'Unban') {
-            banDiv.innerHTML = 'Ban'
+          if (banDiv?.innerText.trim() == 'Unban') {
+            banDiv.innerText = 'Ban'
             console.log("innerHtml in Unban Afetr chnging ===> ", banDiv)
           }
           this.cd.detectChanges();
@@ -177,13 +179,15 @@ export class AdminDashboard implements OnInit {
     this.mode.set('reports')
   }
   deletePostByReport(id: Number) {
-    this.postService.deletePostByID(id).subscribe(
-      (res) => {
+    this.postService.deletePostByID(id).subscribe({
+
+      next: (res) => {
         console.log("deleted succefully", res)
       },
-      (err) => {
-        console.log("Error in deleting post :", err)
+      error: (err) => {
+        this.err = err
       }
+    }
     )
   }
 }

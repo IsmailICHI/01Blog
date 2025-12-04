@@ -23,6 +23,7 @@ interface isAdminResponse {
 export class AuthService {
   private readonly tokenKey = 'token';
   private readonly isBrowser: boolean;
+  private err1 = ''
   constructor(private http: HttpClient, @Inject(PLATFORM_ID) private platformId: object,
   ) {
     this.isBrowser = isPlatformBrowser(this.platformId);
@@ -54,7 +55,8 @@ export class AuthService {
           // return res.role
         },
         error: (err) => {
-          console.log("Error : ", err)
+          // console.log("Error : ", err)
+          this.err1 = err
         }
       })
       return decoded.role;

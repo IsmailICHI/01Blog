@@ -110,6 +110,13 @@ export class CreatePost implements OnInit {
   }
 
   submitPost() {
+    const title = this.postForm.value.title?.trim();
+    const content = this.postForm.value.content?.trim();
+
+    if (!title || !content) {
+      this.errEmptyPost = 'Title and content cannot be empty!';
+      return;
+    }
     if (this.postForm.invalid) {
       this.errEmptyPost = 'All fields are required!';
       return;

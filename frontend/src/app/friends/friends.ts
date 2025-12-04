@@ -31,6 +31,7 @@ export class FriendsComponent implements OnInit {
   allUsers: any[] = [];
   followers: any[] = []
   followings: any[] = []
+  err = ''
   goBack() {
     this.location.back();
   }
@@ -57,7 +58,8 @@ export class FriendsComponent implements OnInit {
         console.log("users in fri : ", res)
       },
       error: (err) => {
-        console.log("Error getting friends users :", err)
+        // console.log("Error getting friends users :", err)
+        this.err == err
       }
     })
   }
